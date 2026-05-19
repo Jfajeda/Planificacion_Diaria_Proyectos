@@ -1,0 +1,49 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# Binarios pesados (no versionar)
+*.pdf
+*.xlsx
+*.csv
+*.docx
+
+# Capturas de pantalla
+Biblioteca/
+
+# Node
+node_modules/
+package-lock.json
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+venv/
+.venv/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Sonar
+.scannerwork/
+
+# Datos sensibles (RGPD - NUNCA subir)
+clientes_codanor.json
+Datos/clientes/
+*.sqlite
+*.db
+
+# Secretos
+.env
+.env.*
+auth.json
+
+# Logs
+*.log
+
+# Backups locales
+*.tar.gz
