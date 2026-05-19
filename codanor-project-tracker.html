@@ -4160,15 +4160,17 @@ function renderDashboard() {
 
   document.getElementById('upcomingPanel').innerHTML = upcoming.length === 0
     ? '<p style="color:var(--text-light);font-size:13px">No hay actividades en los proximos 7 dias</p>'
-    : `<table class="data-table"><thead><tr><th>Fecha</th><th>Hora</th><th>Cliente</th><th>Tipo</th><th>Notas</th></tr></thead><tbody>${
+    : `<table class="data-table"><thead><tr><th>Fecha</th><th>Hora</th><th>Cliente</th><th>Tipo</th><th>Notas</th><th style="width:30px"></th></tr></thead><tbody>${
       upcoming.map(s => {
         const c = getClientForSession(s);
-        return `<tr>
+        const uIcons = ((s.actaFileName && s.actaFileData) ? '<span title="Adjunto: '+escHtml(s.actaFileName)+'">\uD83D\uDCCE</span>' : '') + ((s.acta && s.acta.trim()) ? '<span title="Acta">\uD83D\uDCDD</span>' : '');
+        return `<tr onclick="openSessionModal(${s.id})" style="cursor:pointer">
           <td>${formatDateShort(s.date)} ${DAY_NAMES_SHORT[new Date(s.date).getDay()]}</td>
           <td>${s.startTime}-${s.endTime}</td>
           <td>${escHtml(c?.name||'?')}</td>
           <td><span class="phase-badge ${s.type.replace('_','-')}">${PHASE_LABELS[s.type]||s.type}</span></td>
           <td>${escHtml(s.notes||'')}</td>
+          <td style="text-align:center">${uIcons}</td>
         </tr>`;
       }).join('')
     }</tbody></table>`;
@@ -4287,7 +4289,8 @@ function renderGantt() {
         else cellClass += ' scheduled';
 
         if (mainSession.notes && mainSession.notes.toLowerCase().includes('fin')) cellClass = 'gantt-cell fin';
-        cellContent = sessions.length > 1 ? sessions.length : '1';
+        const gHasAttach = sessions.some(ss => ss.actaFileName && ss.actaFileData);
+        cellContent = gHasAttach ? '\uD83D\uDCCE' : (sessions.length > 1 ? sessions.length : '1');
       }
 
       html += `<td class="${cellClass}" onclick="openSessionFromGantt(${c.id},'${d.dateStr}')" title="${escHtml(c.name)} - ${DAY_NAMES[d.dow]} ${d.day}/${d.month+1}">${cellContent}</td>`;
@@ -4364,8 +4367,12 @@ function renderDaily() {
     const height = Math.max((endH - startH) * 60, 30);
     const color = PHASE_COLORS[s.type] || 'var(--accent)';
 
+    const hasAttach = s.actaFileName && s.actaFileData;
+    const hasActa = s.acta && s.acta.trim().length > 0;
+    const attachIcon = hasAttach ? ' <span title="Fichero adjunto: '+escHtml(s.actaFileName)+'" style="opacity:0.9">\uD83D\uDCCE</span>' : '';
+    const actaIcon = hasActa ? ' <span title="Tiene acta" style="opacity:0.9">\uD83D\uDCDD</span>' : '';
     html += `<div class="schedule-event" style="top:${top}px;height:${height}px;background:${color}" onclick="openSessionModal(${s.id})" title="${escHtml(c?.name)}: ${s.startTime}-${s.endTime}">
-      <div class="event-client">${escHtml(c?.name||'?')}</div>
+      <div class="event-client">${escHtml(c?.name||'?')}${attachIcon}${actaIcon}</div>
       <div class="event-type">${PHASE_LABELS[s.type]||s.type} | ${s.startTime}-${s.endTime}</div>
       ${s.notes ? `<div style="font-size:9px;opacity:0.8;margin-top:2px">${escHtml(s.notes)}</div>` : ''}
     </div>`;
@@ -4423,8 +4430,11 @@ function renderWeekly() {
         const proj = getProject(s.projectId);
         const norms = proj ? proj.norms.map(n => `<span class="norm-badge ${n}">${NORM_LABELS[n].split(' ')[0]}</span>`).join('') : '';
         const color = PHASE_COLORS[s.type] || 'var(--accent)';
+        const wHasAttach = s.actaFileName && s.actaFileData;
+        const wHasActa = s.acta && s.acta.trim().length > 0;
+        const wIcons = (wHasAttach ? '<span title="Adjunto: '+escHtml(s.actaFileName)+'">\uD83D\uDCCE</span>' : '') + (wHasActa ? '<span title="Tiene acta">\uD83D\uDCDD</span>' : '');
         html += `<div class="week-event" style="border-left-color:${color}" onclick="openSessionModal(${s.id})">
-          <div class="we-time">${s.startTime} - ${s.endTime}</div>
+          <div class="we-time">${s.startTime} - ${s.endTime}${wIcons ? ' '+wIcons : ''}</div>
           <div class="we-client">${escHtml(c?.name||'?')}</div>
           <div style="font-size:10px;color:var(--text-light)">${PHASE_LABELS[s.type]||s.type}</div>
           <div class="we-norms">${norms}</div>
