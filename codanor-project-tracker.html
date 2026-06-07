@@ -143,10 +143,19 @@ body {
   background: var(--bg-card);
   border-radius: 6px;
   box-shadow: var(--shadow-lg);
-  min-width: 160px;
+  min-width: 220px;
   z-index: 1100;
   overflow: hidden;
   margin-top: 4px;
+}
+.export-menu .menu-note {
+  padding: 8px 12px;
+  border-top: 1px solid var(--border);
+  font-size: 10px;
+  color: var(--text-light);
+  font-style: italic;
+  line-height: 1.4;
+  background: var(--bg);
 }
 .export-menu.show { display: block; }
 .export-menu button {
@@ -204,6 +213,113 @@ body {
 .sidebar-filters input[type="checkbox"] {
   accent-color: var(--accent);
 }
+/* S21 - Badges y mini-toolbar de filtros */
+.filter-badge {
+  display: none;
+  font-size: 9px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  margin-left: 6px;
+  vertical-align: middle;
+  letter-spacing: 0;
+}
+.filter-quick-toggle {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 8px;
+  font-size: 10px;
+  color: var(--text-light);
+}
+.filter-quick-toggle button {
+  background: none;
+  border: none;
+  color: var(--text-light);
+  font-size: 10px;
+  cursor: pointer;
+  padding: 2px 4px;
+  border-radius: 3px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.filter-quick-toggle button:hover {
+  color: var(--accent);
+  background: rgba(0, 180, 216, 0.08);
+}
+/* S22 - Banner critico de almacenamiento */
+.storage-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  background: var(--danger);
+  color: #fff;
+  font-size: 13px;
+  border-bottom: 2px solid rgba(0,0,0,0.15);
+  flex-wrap: wrap;
+}
+.storage-banner.level-warning { background: var(--warning); color: #333; }
+.storage-banner.level-critical { background: var(--danger); color: #fff; }
+.storage-banner.level-fatal { background: #b71c1c; color: #fff; }
+.storage-banner-icon { font-size: 18px; }
+.storage-banner-text { flex: 1; font-weight: 500; min-width: 200px; }
+.storage-banner .btn { font-size: 11px; padding: 4px 10px; }
+.storage-banner-action { background: #fff; color: var(--danger); border: 1px solid #fff; font-weight: 700; }
+.storage-banner-action:hover { background: rgba(255,255,255,0.85); }
+.storage-banner-snooze { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.5); }
+.storage-banner-snooze:hover { background: rgba(255,255,255,0.15); }
+.storage-banner.level-warning .storage-banner-action { color: var(--warning); border-color: #333; }
+.storage-banner.level-warning .storage-banner-snooze { color: #333; border-color: rgba(0,0,0,0.3); }
+/* S22 - Indicador permanente en sidebar */
+.storage-indicator {
+  margin: 0 16px 12px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  cursor: pointer;
+  font-size: 11px;
+  transition: background 0.15s;
+}
+.storage-indicator:hover { background: rgba(0,180,216,0.06); }
+.storage-indicator.level-warning { border-color: var(--warning); background: rgba(255,193,7,0.06); }
+.storage-indicator.level-critical { border-color: var(--danger); background: rgba(231,76,60,0.08); }
+.storage-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-light);
+  margin-bottom: 4px;
+}
+.storage-info-icon { color: var(--accent); font-size: 12px; }
+.storage-bar {
+  height: 5px;
+  background: rgba(0,0,0,0.06);
+  border-radius: 3px;
+  overflow: hidden;
+  margin-bottom: 4px;
+}
+.storage-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  transition: width 0.3s, background 0.3s;
+}
+.storage-indicator.level-warning .storage-bar-fill { background: var(--warning); }
+.storage-indicator.level-critical .storage-bar-fill { background: var(--danger); }
+.storage-info {
+  font-size: 11px;
+  color: var(--text);
+  font-weight: 600;
+  text-align: center;
+}
+.storage-indicator.level-critical .storage-info { color: var(--danger); }
 .client-list {
   list-style: none;
 }
@@ -406,8 +522,25 @@ body {
 .gantt-cell.formacion { background: var(--color-formacion) !important; color: white; }
 .gantt-cell.mantenimiento { background: var(--color-mantenimiento) !important; color: white; }
 .gantt-cell.fin { background: var(--primary-dark) !important; color: white; font-size: 9px; }
-.gantt-cell.today { border: 2px solid var(--danger) !important; }
+.gantt-cell.today {
+  background: rgba(231, 76, 60, 0.10);
+  border-left: 2px solid var(--danger) !important;
+  border-right: 2px solid var(--danger) !important;
+  box-shadow: inset 0 0 0 9999px rgba(231, 76, 60, 0.06);
+}
 .gantt-cell.weekend { background: #f0f0f0; }
+.gantt-table thead th.day-header.today {
+  background: var(--danger) !important;
+  border-left: 2px solid var(--danger) !important;
+  border-right: 2px solid var(--danger) !important;
+}
+.gantt-today-label {
+  display: block;
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  line-height: 1;
+}
 .day-header { font-size: 9px; }
 .week-header { font-size: 10px; font-weight: 600; }
 
@@ -563,6 +696,27 @@ body {
 .data-table td {
   padding: 10px 12px;
   border-bottom: 1px solid var(--border);
+}
+/* S24 - Cabeceras ordenables (affordance visual) */
+.data-table th.th-sortable {
+  cursor: pointer;
+  user-select: none;
+  transition: color 0.15s, background 0.15s;
+}
+.data-table th.th-sortable:hover {
+  color: var(--accent);
+  background: rgba(0, 180, 216, 0.06);
+}
+.data-table th.th-sortable .sort-arrow {
+  opacity: 0.35;
+  font-size: 10px;
+  margin-left: 2px;
+}
+.data-table th.th-sortable.active-sort {
+  color: var(--accent);
+}
+.data-table th.th-sortable.active-sort .sort-arrow {
+  opacity: 1;
 }
 .data-table tr:hover td { background: #f8f9fa; }
 .data-table .text-right { text-align: right; }
@@ -815,6 +969,33 @@ body {
   .panel { box-shadow: none; border: 1px solid #ccc; }
 }
 
+/* ====== TOAST (feedback exportaciones) ====== */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  min-width: 280px;
+  max-width: 420px;
+  padding: 14px 18px;
+  background: var(--bg-card);
+  border-left: 4px solid var(--success);
+  box-shadow: var(--shadow-lg);
+  border-radius: 6px;
+  font-size: 13px;
+  color: var(--text);
+  z-index: 9999;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.25s, transform 0.25s;
+  pointer-events: none;
+}
+.toast.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+.toast .toast-title { font-weight: 700; color: var(--success); margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
+.toast .toast-body { color: var(--text); }
+.toast .toast-file { font-family: monospace; font-size: 11px; color: var(--primary); margin-top: 6px; padding: 4px 8px; background: var(--bg); border-radius: 4px; word-break: break-all; }
+.toast .toast-close { position: absolute; top: 6px; right: 8px; cursor: pointer; color: var(--text-light); font-size: 16px; line-height: 1; }
+.toast .toast-close:hover { color: var(--text); }
+
 /* Tab economico */
 .eco-summary {
   display: grid;
@@ -830,6 +1011,91 @@ body {
 }
 .eco-card .eco-label { font-size: 11px; color: var(--text-light); }
 .eco-card .eco-value { font-size: 22px; font-weight: 700; }
+
+/* ====== HISTORIAL DE SESIONES (Project Modal) ====== */
+.proj-history-kpi {
+  background: var(--bg);
+  padding: 8px 6px;
+  border-radius: 6px;
+  text-align: center;
+}
+.proj-history-kpi .phk-label {
+  font-size: 9px;
+  color: var(--text-light);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 2px;
+}
+.proj-history-kpi .phk-value {
+  font-size: 16px;
+  font-weight: 700;
+}
+.proj-history-item {
+  display: grid;
+  grid-template-columns: 95px 90px 110px 60px 1fr auto 95px;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.proj-history-item:hover { background: rgba(0,180,216,0.08); }
+.proj-history-item:last-child { border-bottom: none; }
+.proj-history-item.completed { opacity: 1; }
+.proj-history-item.pending { background: rgba(255,193,7,0.05); }
+.proj-history-item .phi-date { font-weight: 600; color: var(--primary); }
+.proj-history-item .phi-day { color: var(--text-light); font-size: 11px; text-transform: capitalize; }
+.proj-history-item .phi-time { font-family: monospace; color: var(--text); font-size: 11px; }
+.proj-history-item .phi-jorn { font-weight: 600; text-align: right; font-size: 11px; }
+.proj-history-item .phi-icons { font-size: 14px; }
+.proj-history-empty {
+  padding: 24px 16px;
+  text-align: center;
+  color: var(--text-light);
+  font-size: 12px;
+  font-style: italic;
+}
+.proj-history-filter {
+  padding: 4px 10px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  font-size: 11px;
+  cursor: pointer;
+  color: var(--text-light);
+  transition: all 0.15s;
+  user-select: none;
+}
+.proj-history-filter:hover { background: rgba(0,180,216,0.08); color: var(--text); }
+.proj-history-filter.active {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+  font-weight: 600;
+}
+.proj-history-action-btn {
+  padding: 3px 8px;
+  font-size: 10px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: white;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s;
+  font-family: inherit;
+}
+.proj-history-action-btn.btn-complete {
+  border-color: var(--success);
+  color: var(--success);
+}
+.proj-history-action-btn.btn-complete:hover { background: var(--success); color: white; }
+.proj-history-action-btn.btn-reopen {
+  border-color: var(--text-light);
+  color: var(--text-light);
+}
+.proj-history-action-btn.btn-reopen:hover { background: var(--text-light); color: white; }
 
 /* ====== NORMS VIEW ====== */
 .norm-card {
@@ -900,6 +1166,7 @@ body {
         <button onclick="exportExcel()">Excel (.xlsx)</button>
         <button onclick="exportWord()">Word (.docx)</button>
         <button onclick="exportManual()" style="border-top:1px solid var(--border)">Manual de Usuario (.docx)</button>
+        <div class="menu-note">Los ficheros se descargan en la carpeta <strong>Descargas</strong> de tu navegador.</div>
       </div>
     </div>
     <button class="btn-export" onclick="importData()" style="background:var(--primary-light)">Importar</button>
@@ -907,13 +1174,30 @@ body {
   </div>
 </header>
 
+<!-- S22 - Banner crítico de almacenamiento -->
+<div class="storage-banner" id="storageBanner" role="alert" style="display:none">
+  <span class="storage-banner-icon">&#9888;</span>
+  <span class="storage-banner-text" id="storageBannerText"></span>
+  <button class="btn btn-sm storage-banner-action" onclick="exportData()">Exportar JSON ahora</button>
+  <button class="btn btn-sm" onclick="openStorageDetail()">Ver detalle</button>
+  <button class="btn btn-sm storage-banner-snooze" onclick="snoozeStorageWarning()" title="Ocultar 24 horas">Recordar en 1 dia</button>
+</div>
+
 <!-- ====== APP CONTAINER ====== -->
 <div class="app-container">
 
   <!-- ====== SIDEBAR ====== -->
   <aside class="sidebar">
+    <div id="filterResetBar" style="display:none;padding:8px 10px;background:rgba(255,193,7,0.12);border-bottom:1px solid var(--border)">
+      <button type="button" class="btn btn-sm" onclick="resetAllFilters()" style="width:100%;font-size:11px" title="Volver al estado inicial de los filtros">&#8634; Resetear filtros</button>
+    </div>
     <div class="sidebar-section">
-      <h3>Filtros por Normativa</h3>
+      <h3>Filtros por Normativa <span class="filter-badge" id="badgeNorms"></span></h3>
+      <div class="filter-quick-toggle">
+        <button type="button" onclick="setFilterGroup('norms', true)">Todos</button>
+        <span>&middot;</span>
+        <button type="button" onclick="setFilterGroup('norms', false)">Ninguno</button>
+      </div>
       <div class="sidebar-filters" id="normFilters">
         <label><input type="checkbox" checked value="rgpd" onchange="applyFilters()"> <span class="norm-badge rgpd">RGPD-LOPD</span></label>
         <label><input type="checkbox" checked value="iso9001" onchange="applyFilters()"> <span class="norm-badge iso9001">ISO 9001</span></label>
@@ -926,15 +1210,25 @@ body {
       </div>
     </div>
     <div class="sidebar-section">
-      <h3>Filtros por Origen</h3>
-      <div class="sidebar-filters">
+      <h3>Filtros por Origen <span class="filter-badge" id="badgeOrigin"></span></h3>
+      <div class="filter-quick-toggle">
+        <button type="button" onclick="setFilterGroup('origin', true)">Todos</button>
+        <span>&middot;</span>
+        <button type="button" onclick="setFilterGroup('origin', false)">Ninguno</button>
+      </div>
+      <div class="sidebar-filters" id="originFilters">
         <label><input type="checkbox" checked value="codanor" onchange="applyFilters()"> CODANOR</label>
         <label><input type="checkbox" checked value="govertis" onchange="applyFilters()"> GOVERTIS</label>
       </div>
     </div>
     <div class="sidebar-section">
-      <h3>Filtros por Estado</h3>
-      <div class="sidebar-filters">
+      <h3>Filtros por Estado <span class="filter-badge" id="badgeStatus"></span></h3>
+      <div class="filter-quick-toggle">
+        <button type="button" onclick="setFilterGroup('status', true)">Todos</button>
+        <span>&middot;</span>
+        <button type="button" onclick="setFilterGroup('status', false)">Ninguno</button>
+      </div>
+      <div class="sidebar-filters" id="statusFilters">
         <label><input type="checkbox" checked value="active" onchange="applyFilters()"> <span class="status-dot active"></span> Activos</label>
         <label><input type="checkbox" checked value="pending" onchange="applyFilters()"> <span class="status-dot pending"></span> Pendientes</label>
         <label><input type="checkbox" value="closed" onchange="applyFilters()"> <span class="status-dot closed"></span> Cerrados</label>
@@ -950,6 +1244,12 @@ body {
       </div>
       <ul class="client-list" id="clientList"></ul>
       <button class="btn-add-client" onclick="openClientModal()">+ Nuevo Cliente</button>
+    </div>
+    <!-- S22 - Indicador de uso de localStorage -->
+    <div class="storage-indicator level-normal" id="storageIndicator" onclick="openStorageDetail()" title="Ver detalle de almacenamiento">
+      <div class="storage-label">Almacenamiento navegador <span class="storage-info-icon">&#9432;</span></div>
+      <div class="storage-bar"><div class="storage-bar-fill" id="storageBarFill"></div></div>
+      <div class="storage-info" id="storageInfo">0 B / 5 MB (0%)</div>
     </div>
   </aside>
 
@@ -988,6 +1288,10 @@ body {
         <div class="panel-header">
           <h2>Planificacion Gantt Anual</h2>
           <div class="panel-toolbar">
+            <button class="btn btn-sm" id="ganttTodayBtn" onclick="ganttGoToday()">Hoy</button>
+            <label style="display:flex;align-items:center;gap:4px;font-size:12px;cursor:pointer">
+              <input type="checkbox" id="ganttOnlyActive" onchange="renderGantt()"> Solo con actividad
+            </label>
             <button class="btn btn-sm" onclick="ganttZoom('out')">-</button>
             <span id="ganttZoomLevel" style="font-size:12px;min-width:40px;text-align:center">100%</span>
             <button class="btn btn-sm" onclick="ganttZoom('in')">+</button>
@@ -1068,8 +1372,8 @@ body {
               <tr>
                 <th>Estado</th>
                 <th>Origen</th>
-                <th style="cursor:pointer;user-select:none" onclick="sortClientsTable('num')" id="thClientNum">Num. <span id="thClientNumArrow">↑</span></th>
-                <th style="cursor:pointer;user-select:none" onclick="sortClientsTable('name')" id="thClientName">Cliente <span id="thClientNameArrow"></span></th>
+                <th class="th-sortable" onclick="sortClientsTable('num')" id="thClientNum" title="Ordenar por numero de cliente">Num. <span class="sort-arrow" id="thClientNumArrow">↑</span></th>
+                <th class="th-sortable" onclick="sortClientsTable('name')" id="thClientName" title="Ordenar por nombre de cliente">Cliente <span class="sort-arrow" id="thClientNameArrow">↕</span></th>
                 <th>Normativas</th>
                 <th>Dia/Hora</th>
                 <th>Fases</th>
@@ -1149,14 +1453,14 @@ body {
           <table class="data-table" id="historyTable">
             <thead>
               <tr>
-                <th>Ano</th>
-                <th>Cliente</th>
-                <th>Estado</th>
+                <th class="th-sortable" onclick="sortHistoryTable('year')" id="thHistYear" title="Ordenar por anyo">Ano <span class="sort-arrow" id="thHistYearArrow">↓</span></th>
+                <th class="th-sortable" onclick="sortHistoryTable('name')" id="thHistName" title="Ordenar por cliente">Cliente <span class="sort-arrow" id="thHistNameArrow">↕</span></th>
+                <th class="th-sortable" onclick="sortHistoryTable('status')" id="thHistStatus" title="Ordenar por estado">Estado <span class="sort-arrow" id="thHistStatusArrow">↕</span></th>
                 <th>Normativas</th>
-                <th class="text-center">Jorn. Prev.</th>
-                <th class="text-center">Jorn. Real.</th>
-                <th class="text-right">Vendido</th>
-                <th class="text-right">Margen</th>
+                <th class="text-center th-sortable" onclick="sortHistoryTable('jornadas')" id="thHistJornadas" title="Ordenar por jornadas previstas">Jorn. Prev. <span class="sort-arrow" id="thHistJornadasArrow">↕</span></th>
+                <th class="text-center th-sortable" onclick="sortHistoryTable('realizadas')" id="thHistRealizadas" title="Ordenar por jornadas realizadas">Jorn. Real. <span class="sort-arrow" id="thHistRealizadasArrow">↕</span></th>
+                <th class="text-right th-sortable" onclick="sortHistoryTable('vendido')" id="thHistVendido" title="Ordenar por vendido">Vendido <span class="sort-arrow" id="thHistVendidoArrow">↕</span></th>
+                <th class="text-right th-sortable" onclick="sortHistoryTable('margen')" id="thHistMargen" title="Ordenar por margen">Margen <span class="sort-arrow" id="thHistMargenArrow">↕</span></th>
                 <th>Cierre</th>
                 <th>Motivo</th>
                 <th>Sesiones</th>
@@ -1480,10 +1784,19 @@ body {
           </select>
           <button type="button" class="btn btn-primary btn-sm" id="btnGenerateSessions" style="display:none;white-space:nowrap" onclick="generatePeriodicSessionsFromModal()">Generar sesiones periodicas</button>
         </div>
+        <!-- S30 - Anclaje de la serie periodica (opcional). Permite recalcular las reuniones
+             desde una fecha de referencia (p.ej. la ultima reunion real) sin tocar el historico. -->
+        <div id="seriesAnchorBlock" style="display:none;margin-top:8px">
+          <label style="display:block;font-size:11px;font-weight:600;color:var(--text-light);margin-bottom:4px">Anclar serie desde (opcional)</label>
+          <input type="date" id="fPSeriesAnchor" style="padding:6px 8px;border:1px solid var(--border);border-radius:6px;font-size:12px">
+          <div style="font-size:11px;color:var(--text-light);margin-top:4px;font-style:italic">Fecha de referencia para recalcular las reuniones. Si se deja vacia se usa la Fecha inicio del proyecto. Las sesiones pasadas, realizadas y reprogramadas no se modifican.</div>
+        </div>
       </div>
-      <!-- Fechas arbitrarias (visible solo si periodificacion = none) -->
+      <!-- S29 - Sesiones del proyecto (visible en modo edicion, cualquier periodificacion).
+           Lista todas las sesiones (periodicas + puntuales) con icono para adjuntar documento. -->
       <div id="customDatesBlock" style="display:none;margin-bottom:16px">
-        <label style="display:block;font-size:12px;font-weight:600;color:var(--text-light);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px">Fechas arbitrarias de sesion</label>
+        <label style="display:block;font-size:12px;font-weight:600;color:var(--text-light);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px">Sesiones del proyecto</label>
+        <div style="font-size:11px;color:var(--text-light);margin-bottom:8px;font-style:italic">Anade una fecha puntual o usa "Generar sesiones periodicas". Pulsa el clip para adjuntar el documento/acta de cada sesion.</div>
         <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap">
           <input type="date" id="fPCustomDate" style="padding:6px 8px;border:1px solid var(--border);border-radius:6px;font-size:12px">
           <input type="time" id="fPCustomStart" value="09:00" style="padding:6px 8px;border:1px solid var(--border);border-radius:6px;font-size:12px;width:90px">
@@ -1548,6 +1861,31 @@ body {
           <div id="projEcoMargen" style="font-size:18px;font-weight:700;color:var(--success)">- %</div>
           <div id="projEcoDiff" style="font-size:9px;color:var(--text-light)">Vendido - Coste</div>
         </div>
+      </div>
+      <!-- Historial de sesiones (trazabilidad) - solo visible en modo edicion -->
+      <div id="projHistorySection" style="display:none;margin-bottom:16px">
+        <details id="projHistoryDetails">
+          <summary style="cursor:pointer;font-weight:600;font-size:12px;color:var(--primary);text-transform:uppercase;letter-spacing:0.5px;padding:8px 0;border-bottom:2px solid var(--accent);display:flex;align-items:center;justify-content:space-between;gap:8px">
+            <span>Historial de Sesiones <span id="projHistoryCount" style="color:var(--text-light);font-weight:500;text-transform:none">(0)</span></span>
+            <button type="button" id="btnAddExtraSession" class="btn btn-sm btn-primary"
+                    onclick="event.preventDefault(); event.stopPropagation(); addExtraSessionFromProjectModal();"
+                    title="Anyadir una reunion ad-hoc fuera de la planificacion periodica. Quedara como manual y nunca se eliminara al regenerar."
+                    style="font-size:11px;padding:4px 10px;text-transform:none;letter-spacing:normal;font-weight:600">
+              + Anyadir reunion extra
+            </button>
+          </summary>
+          <div style="padding-top:12px">
+            <!-- Mini KPIs resumen (5 columnas: Realizadas, Pendientes, Vencidas, Avance, Preservadas) -->
+            <div id="projHistoryKPIs" style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px"></div>
+            <!-- Filtros (renderizado dinamicamente con contadores) -->
+            <div id="projHistoryFilters" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px"></div>
+            <!-- Lista cronologica de sesiones -->
+            <div id="projHistoryList" style="max-height:340px;overflow-y:auto;border:1px solid var(--border);border-radius:6px;background:var(--bg-light)"></div>
+            <p style="margin-top:8px;font-size:11px;color:var(--text-light);font-style:italic;line-height:1.5">
+              Haga clic en una sesion para editarla. Iconos: &#9989; completada &middot; &#9201; planificada &middot; &#9888; vencida &middot; &#128274; preservada (no se elimina al regenerar) &middot; &#128221; con acta &middot; &#128206; con adjunto &middot; &#9881; auto-generada
+            </p>
+          </div>
+        </details>
       </div>
       <!-- Cierre del proyecto (solo visible si status=closed) -->
       <div id="projCloseSection" style="display:none">
@@ -1668,11 +2006,90 @@ body {
   </div>
 </div>
 
+<!-- S22 - Modal de detalle de almacenamiento -->
+<div class="modal-overlay" id="storageDetailModal">
+  <div class="modal" style="max-width:720px">
+    <div class="modal-header">
+      <h2>Almacenamiento del navegador</h2>
+      <button class="modal-close" onclick="closeStorageDetail()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div id="sdTotal" style="padding:12px;background:var(--bg);border-radius:6px;margin-bottom:14px;text-align:center"></div>
+      <table class="data-table" style="margin-bottom:14px">
+        <thead><tr><th>Categoria</th><th class="text-center">Registros</th><th class="text-right">Tamano</th></tr></thead>
+        <tbody>
+          <tr id="sdRowClients"></tr>
+          <tr id="sdRowProjects"></tr>
+          <tr id="sdRowSessions"></tr>
+          <tr id="sdRowAttach" style="background:rgba(255,193,7,0.08)"></tr>
+        </tbody>
+      </table>
+      <div style="font-size:12px;color:var(--text-light);margin-bottom:6px">
+        Ultima exportacion JSON: <strong id="sdLastExport" style="color:var(--text)">-</strong>
+      </div>
+      <details style="margin-top:10px">
+        <summary style="cursor:pointer;font-weight:600;color:var(--primary);padding:8px 0">Adjuntos mas pesados (top 20)</summary>
+        <table class="data-table" style="font-size:12px;margin-top:8px">
+          <thead><tr><th>Fecha</th><th>Cliente</th><th>Fichero</th><th class="text-right">Tamano</th><th class="text-center">Accion</th></tr></thead>
+          <tbody id="sdAttachTableBody"></tbody>
+        </table>
+      </details>
+      <div style="margin-top:14px;padding:10px;background:rgba(0,180,216,0.08);border-radius:6px;font-size:12px;color:var(--text-light)">
+        <strong>Consejos para liberar espacio:</strong>
+        <ul style="margin:6px 0 0 18px;padding:0">
+          <li>Exporta una copia JSON, archivala fuera del navegador y luego elimina adjuntos antiguos.</li>
+          <li>Los adjuntos de actas (PDFs en base64) suelen ser el grueso del consumo.</li>
+          <li>Cierra proyectos finalizados; sus sesiones permanecen pero puedes revisar adjuntos uno a uno.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeStorageDetail()">Cerrar</button>
+      <button class="btn btn-primary" onclick="exportData()">Exportar JSON ahora</button>
+    </div>
+  </div>
+</div>
+
+<!-- S22 - Modal bloqueante por fallo de guardado -->
+<div class="modal-overlay" id="storageFatalModal">
+  <div class="modal" style="max-width:520px;border-top:4px solid var(--danger)">
+    <div class="modal-header" style="background:var(--danger);color:#fff">
+      <h2 style="color:#fff">&#9888; ULTIMO CAMBIO NO GUARDADO</h2>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:14px;line-height:1.5;margin-bottom:12px">
+        El almacenamiento del navegador esta lleno. Tu ultimo cambio NO se ha podido guardar en localStorage.
+      </p>
+      <p style="font-size:13px;color:var(--text-light);margin-bottom:12px">
+        Para evitar perder datos:
+      </p>
+      <ol style="font-size:13px;line-height:1.6;padding-left:20px;margin-bottom:12px">
+        <li><strong>Exporta JSON inmediatamente</strong> (la app sigue teniendo tus datos en memoria).</li>
+        <li>Tras exportar, abre el detalle y revisa los adjuntos mas pesados.</li>
+        <li>Elimina adjuntos innecesarios y vuelve a guardar.</li>
+      </ol>
+      <div style="padding:8px;background:var(--bg);border-radius:4px;font-size:11px;color:var(--text-light);font-family:monospace" id="sfErrorMsg"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="openStorageDetail()">Ver detalle</button>
+      <button class="btn btn-primary" onclick="exportData()">Exportar JSON ahora</button>
+    </div>
+  </div>
+</div>
+
 <script>
 // ====================================================================
 // DATA MODEL
 // ====================================================================
 const STORAGE_KEY = 'codanor_project_tracker';
+// S22 - Umbrales y claves auxiliares para aviso de uso de localStorage
+const STORAGE_LIMIT_BYTES = 5 * 1024 * 1024;        // 5 MB (conservador)
+const STORAGE_WARN_BYTES = 3 * 1024 * 1024;         // 3 MB (60%) -> warning naranja
+const STORAGE_CRITICAL_BYTES = 4 * 1024 * 1024;     // 4 MB (80%) -> critical rojo
+const STORAGE_AUTOSNAPSHOT_DAYS = 7;
+const KEY_LAST_EXPORT = 'codanor_last_export_at';
+const KEY_SNOOZE_UNTIL = 'codanor_warning_snooze_until';
+const KEY_FATAL_PENDING = 'codanor_save_fatal_pending';
 const NORMS = ['rgpd','iso9001','iso14001','iso27001','iso27701','ens','tisax','nis2'];
 const NORM_LABELS = {rgpd:'RGPD-LOPD',iso9001:'ISO 9001',iso14001:'ISO 14001',iso27001:'ISO 27001',iso27701:'ISO 27701',ens:'ENS',tisax:'TISAX',nis2:'NIS2'};
 const PHASES = ['consultoria','mantenimiento','formacion','audit_int','audit_cert'];
@@ -1737,9 +2154,16 @@ let ganttZoomPercent = 100;
 function saveData() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+    // S22 - refrescar indicador tras cada guardado
+    if (typeof updateStorageIndicator === 'function') updateStorageIndicator();
   } catch(e) {
     console.error('Error saving data', e);
-    alert('Error al guardar: el almacenamiento local esta lleno o no disponible. Exporta tus datos a JSON para no perderlos.');
+    // S22 - modal bloqueante en lugar de alert
+    if (typeof showStorageFatalModal === 'function') {
+      showStorageFatalModal(e);
+    } else {
+      alert('Error al guardar: el almacenamiento local esta lleno o no disponible. Exporta tus datos a JSON para no perderlos.');
+    }
   }
 }
 
@@ -1769,6 +2193,218 @@ function loadData() {
   } else {
     loadSampleData();
   }
+  // S25 - Sanear proyectos con phases vacio (datos heredados de renovaciones/migraciones)
+  // Invariante: todo proyecto debe tener al menos una fase. Se ejecuta una vez y persiste.
+  let _phasesFixed = false;
+  (appData.projects || []).forEach(p => {
+    if (!Array.isArray(p.phases) || p.phases.length === 0) {
+      p.phases = ['consultoria'];
+      _phasesFixed = true;
+    }
+  });
+  if (_phasesFixed) saveData();
+}
+
+// ====================================================================
+// S22 - STORAGE MONITOR (aviso de uso de localStorage)
+// ====================================================================
+function getStorageStats() {
+  const raw = localStorage.getItem(STORAGE_KEY) || '';
+  // Cada caracter UTF-16 ~= 2 bytes (estimacion conservadora)
+  const bytes = raw.length * 2;
+  const limit = STORAGE_LIMIT_BYTES;
+  const percent = limit > 0 ? (bytes / limit) * 100 : 0;
+  // Desglose por categoria
+  let attachBytes = 0;
+  let attachCount = 0;
+  const sessions = Array.isArray(appData.sessions) ? appData.sessions : [];
+  for (const s of sessions) {
+    if (s && s.actaFileData) {
+      attachBytes += (s.actaFileData.length * 2);
+      attachCount++;
+    }
+  }
+  const clientsJson = JSON.stringify(appData.clients || []);
+  const projectsJson = JSON.stringify(appData.projects || []);
+  const sessionsJson = JSON.stringify(appData.sessions || []);
+  const byCategory = {
+    clients: clientsJson.length * 2,
+    projects: projectsJson.length * 2,
+    sessions: sessionsJson.length * 2 - attachBytes,
+    attachments: attachBytes
+  };
+  let level = 'normal';
+  if (bytes >= STORAGE_CRITICAL_BYTES) level = 'critical';
+  else if (bytes >= STORAGE_WARN_BYTES) level = 'warning';
+  return {
+    bytes, limit, percent, level,
+    attachBytes, attachCount,
+    byCategory,
+    counts: {
+      clients: (appData.clients || []).length,
+      projects: (appData.projects || []).length,
+      sessions: sessions.length
+    }
+  };
+}
+
+function formatBytes(b) {
+  if (b < 1024) return b + ' B';
+  if (b < 1024 * 1024) return (b / 1024).toFixed(1) + ' KB';
+  return (b / 1024 / 1024).toFixed(2) + ' MB';
+}
+
+function isSnoozeActive() {
+  const until = localStorage.getItem(KEY_SNOOZE_UNTIL);
+  if (!until) return false;
+  const t = Date.parse(until);
+  if (isNaN(t)) return false;
+  return t > Date.now();
+}
+
+function snoozeStorageWarning() {
+  const until = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+  try { localStorage.setItem(KEY_SNOOZE_UNTIL, until); } catch(e) {}
+  updateStorageIndicator();
+}
+
+function clearFatalFlag() {
+  try { localStorage.removeItem(KEY_FATAL_PENDING); } catch(e) {}
+  const m = document.getElementById('storageFatalModal');
+  if (m) m.classList.remove('show');
+}
+
+function updateStorageIndicator() {
+  const stats = getStorageStats();
+  // Indicador permanente en sidebar
+  const fill = document.getElementById('storageBarFill');
+  const info = document.getElementById('storageInfo');
+  const indicator = document.getElementById('storageIndicator');
+  if (fill && info && indicator) {
+    const pct = Math.min(100, stats.percent);
+    fill.style.width = pct.toFixed(1) + '%';
+    indicator.classList.remove('level-normal', 'level-warning', 'level-critical');
+    indicator.classList.add('level-' + stats.level);
+    info.textContent = `${formatBytes(stats.bytes)} / ${formatBytes(stats.limit)} (${pct.toFixed(0)}%)`;
+  }
+  // Banner crítico arriba (solo si crítico Y no esta snoozeado, o fatal pendiente)
+  const banner = document.getElementById('storageBanner');
+  const bannerText = document.getElementById('storageBannerText');
+  const fatalPending = localStorage.getItem(KEY_FATAL_PENDING) === '1';
+  if (banner) {
+    if (fatalPending) {
+      banner.style.display = 'flex';
+      banner.classList.remove('level-warning', 'level-critical');
+      banner.classList.add('level-fatal');
+      if (bannerText) bannerText.textContent = 'ULTIMO CAMBIO NO GUARDADO. El almacenamiento del navegador esta lleno. Exporta JSON inmediatamente para no perder datos.';
+    } else if (stats.level === 'critical' && !isSnoozeActive()) {
+      banner.style.display = 'flex';
+      banner.classList.remove('level-warning', 'level-fatal');
+      banner.classList.add('level-critical');
+      if (bannerText) bannerText.textContent = `El almacenamiento del navegador esta al ${stats.percent.toFixed(0)}% (${formatBytes(stats.bytes)} de ${formatBytes(stats.limit)}). Exporta una copia de seguridad JSON antes de continuar.`;
+    } else {
+      banner.style.display = 'none';
+    }
+  }
+}
+
+function openStorageDetail() {
+  const stats = getStorageStats();
+  const modal = document.getElementById('storageDetailModal');
+  if (!modal) return;
+  // Rellenar contenidos
+  const pct = stats.percent.toFixed(1);
+  const lvlLabel = stats.level === 'critical' ? 'CRITICO' : stats.level === 'warning' ? 'AVISO' : 'NORMAL';
+  const lvlColor = stats.level === 'critical' ? 'var(--danger)' : stats.level === 'warning' ? 'var(--warning)' : 'var(--success)';
+  document.getElementById('sdTotal').innerHTML = `<strong style="font-size:20px">${formatBytes(stats.bytes)}</strong> de ${formatBytes(stats.limit)} <span style="color:${lvlColor};font-weight:700">(${pct}%) - ${lvlLabel}</span>`;
+  document.getElementById('sdRowClients').innerHTML = `<td>Clientes</td><td class="text-center">${stats.counts.clients}</td><td class="text-right">${formatBytes(stats.byCategory.clients)}</td>`;
+  document.getElementById('sdRowProjects').innerHTML = `<td>Proyectos</td><td class="text-center">${stats.counts.projects}</td><td class="text-right">${formatBytes(stats.byCategory.projects)}</td>`;
+  document.getElementById('sdRowSessions').innerHTML = `<td>Sesiones (sin adjuntos)</td><td class="text-center">${stats.counts.sessions}</td><td class="text-right">${formatBytes(stats.byCategory.sessions)}</td>`;
+  document.getElementById('sdRowAttach').innerHTML = `<td>Adjuntos a actas</td><td class="text-center">${stats.attachCount}</td><td class="text-right">${formatBytes(stats.byCategory.attachments)}</td>`;
+  // Tabla de adjuntos pesados
+  renderLargeAttachmentsTable();
+  // Ultima exportacion
+  const lastExp = localStorage.getItem(KEY_LAST_EXPORT);
+  const lastExpEl = document.getElementById('sdLastExport');
+  if (lastExpEl) {
+    if (lastExp) {
+      const d = new Date(lastExp);
+      const days = Math.floor((Date.now() - d.getTime()) / (1000 * 60 * 60 * 24));
+      lastExpEl.textContent = `${d.toLocaleString('es-ES')} (hace ${days} dia${days===1?'':'s'})`;
+    } else {
+      lastExpEl.textContent = 'Nunca exportado desde este navegador';
+      lastExpEl.style.color = 'var(--danger)';
+    }
+  }
+  modal.classList.add('show');
+}
+
+function closeStorageDetail() {
+  const modal = document.getElementById('storageDetailModal');
+  if (modal) modal.classList.remove('show');
+}
+
+function renderLargeAttachmentsTable() {
+  const tbody = document.getElementById('sdAttachTableBody');
+  if (!tbody) return;
+  const items = (appData.sessions || [])
+    .filter(s => s.actaFileData)
+    .map(s => {
+      const c = getClientForSession ? getClientForSession(s) : null;
+      const bytes = (s.actaFileData.length || 0) * 2;
+      return { s, c, bytes };
+    })
+    .sort((a, b) => b.bytes - a.bytes)
+    .slice(0, 20);
+  if (items.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--text-light);padding:12px">No hay adjuntos en sesiones</td></tr>';
+    return;
+  }
+  tbody.innerHTML = items.map(it => `
+    <tr>
+      <td style="font-size:11px">${escHtml(it.s.date || '')}</td>
+      <td>${escHtml(it.c?.name || '?')}</td>
+      <td style="font-size:11px">${escHtml(it.s.actaFileName || '')}</td>
+      <td class="text-right" style="font-weight:600">${formatBytes(it.bytes)}</td>
+      <td class="text-center"><button class="btn btn-sm" onclick="goToSessionFromAttachment(${it.s.id})">Ir a sesion</button></td>
+    </tr>
+  `).join('');
+}
+
+function goToSessionFromAttachment(sessionId) {
+  closeStorageDetail();
+  if (typeof openSessionModal === 'function') {
+    setTimeout(() => openSessionModal(sessionId), 150);
+  }
+}
+
+function showStorageFatalModal(error) {
+  try { localStorage.setItem(KEY_FATAL_PENDING, '1'); } catch(e) {}
+  const modal = document.getElementById('storageFatalModal');
+  const msgEl = document.getElementById('sfErrorMsg');
+  if (msgEl) msgEl.textContent = (error && error.message) ? error.message : 'QuotaExceededError';
+  if (modal) modal.classList.add('show');
+  // Actualizar tambien el banner superior para reflejar fatal
+  updateStorageIndicator();
+}
+
+function maybeOfferAutoSnapshot() {
+  const stats = getStorageStats();
+  if (stats.level !== 'critical') return;
+  const last = localStorage.getItem(KEY_LAST_EXPORT);
+  let daysSince = STORAGE_AUTOSNAPSHOT_DAYS + 1;
+  if (last) {
+    const t = Date.parse(last);
+    if (!isNaN(t)) daysSince = Math.floor((Date.now() - t) / (1000 * 60 * 60 * 24));
+  }
+  if (daysSince < STORAGE_AUTOSNAPSHOT_DAYS) return;
+  // Confirmacion al usuario
+  const msg = `El almacenamiento del navegador esta al ${stats.percent.toFixed(0)}% y la ultima copia de seguridad ${last ? 'es de hace ' + daysSince + ' dia(s)' : 'no existe en este navegador'}.\n\n\u00bfDescargar ahora una copia de seguridad JSON?`;
+  setTimeout(() => {
+    if (confirm(msg)) {
+      if (typeof exportData === 'function') exportData();
+    }
+  }, 800);
 }
 
 function migrateV1toV2(oldData) {
@@ -1852,9 +2488,15 @@ function exportData() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `codanor_tracker_${appData.year}_${new Date().toISOString().slice(0,10)}.json`;
+  const filename = `codanor_tracker_${appData.year}_${new Date().toISOString().slice(0,10)}.json`;
+  a.download = filename;
   a.click();
   URL.revokeObjectURL(url);
+  showToast(filename);
+  // S22 - registrar timestamp y limpiar flag fatal si lo hubiera
+  try { localStorage.setItem(KEY_LAST_EXPORT, new Date().toISOString()); } catch(e) {}
+  if (typeof clearFatalFlag === 'function') clearFatalFlag();
+  if (typeof updateStorageIndicator === 'function') updateStorageIndicator();
 }
 
 function exportClientesOSSINT() {
@@ -1893,11 +2535,13 @@ function exportClientesOSSINT() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = 'clientes_codanor.json';
+  const filename = 'clientes_codanor.json';
+  a.download = filename;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
   setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+  showToast(filename);
   alert('Fichero "clientes_codanor.json" descargado con ' + clientesExport.length + ' clientes.\n\nMueva el fichero de Descargas a:\n~/Proyectos/clientes_codanor.json');
 }
 
@@ -1960,7 +2604,29 @@ function handleImport(event) {
         contact: String(c.contact || '').substring(0, maxStr),
         contactName: String(c.contactName || '').substring(0, maxStr),
         web: String(c.web || '').substring(0, maxStr),
-        notes: String(c.notes || '').substring(0, 2000)
+        notes: String(c.notes || '').substring(0, 2000),
+        preceptorName: String(c.preceptorName || '').substring(0, maxStr),
+        preceptorEmail: String(c.preceptorEmail || '').substring(0, maxStr),
+        fechaAlta: String(c.fechaAlta || '').substring(0, 10),
+        logoFileName: typeof c.logoFileName === 'string' ? c.logoFileName.substring(0, 255) : '',
+        logoData: typeof c.logoData === 'string' ? c.logoData : '',
+        logoSize: typeof c.logoSize === 'number' ? c.logoSize : 0,
+        direccion: String(c.direccion || '').substring(0, maxStr),
+        codigoPostal: String(c.codigoPostal || '').substring(0, 20),
+        poblacion: String(c.poblacion || '').substring(0, maxStr),
+        provincia: String(c.provincia || '').substring(0, maxStr),
+        otrasPersonas: Array.isArray(c.otrasPersonas) ? c.otrasPersonas.filter(p => p && typeof p === 'object').map(p => ({
+          nombre: String(p.nombre || '').substring(0, maxStr),
+          email: String(p.email || '').substring(0, maxStr),
+          puesto: String(p.puesto || '').substring(0, maxStr)
+        })).slice(0, 50) : [],
+        idioma: typeof c.idioma === 'string' ? c.idioma.substring(0, 20) : 'ESPAÑOL',
+        contactAdmin: String(c.contactAdmin || '').substring(0, maxStr),
+        emailAdmin: String(c.emailAdmin || '').substring(0, maxStr),
+        mailComunicacion: String(c.mailComunicacion || '').substring(0, 5000),
+        mailPropuesta: String(c.mailPropuesta || '').substring(0, 5000),
+        mailFacturas: String(c.mailFacturas || '').substring(0, 5000),
+        mailConciliacion: String(c.mailConciliacion || '').substring(0, 5000)
       }));
 
       data.projects = (data.projects || []).map(p => ({
@@ -1974,6 +2640,7 @@ function handleImport(event) {
         meetingStart: String(p.meetingStart || '').substring(0, 5),
         meetingEnd: String(p.meetingEnd || '').substring(0, 5),
         periodificacion: PERIOD_OPTIONS.includes(p.periodificacion) ? p.periodificacion : 'none',
+        seriesAnchorDate: String(p.seriesAnchorDate || '').substring(0, 10), // S30 - ancla de la serie periodica
         customDates: Array.isArray(p.customDates) ? p.customDates.filter(d => d && typeof d.date === 'string').map(d => ({
           date: String(d.date||'').substring(0,10),
           startTime: String(d.startTime||'09:00').substring(0,5),
@@ -1999,7 +2666,11 @@ function handleImport(event) {
         jornadaRealizada: typeof s.jornadaRealizada === 'number' ? Math.min(Math.max(s.jornadaRealizada,0),8) : 0.5,
         autoGenerated: Boolean(s.autoGenerated),
         notes: String(s.notes || '').substring(0, 2000),
-        completed: Boolean(s.completed)
+        completed: Boolean(s.completed),
+        acta: String(s.acta || '').substring(0, 50000),
+        actaFileName: typeof s.actaFileName === 'string' ? s.actaFileName.substring(0, 255) : '',
+        actaFileData: typeof s.actaFileData === 'string' ? s.actaFileData : '',
+        actaFileSize: typeof s.actaFileSize === 'number' ? s.actaFileSize : 0
       }));
 
       data.version = DATA_VERSION;
@@ -2038,7 +2709,8 @@ function exportExcel() {
   document.getElementById('exportMenu').classList.remove('show');
 
   const year = appData.year;
-  const cvs = getClientProjectViews();
+  // S23 Fase 2 - una fila por PROYECTO (soporta multiples proyectos por cliente)
+  const cvs = getProjectViews();
   const sessions = appData.sessions;
   const today = new Date().toISOString().slice(0,10);
 
@@ -2468,7 +3140,8 @@ function exportWord() {
   document.getElementById('exportMenu').classList.remove('show');
 
   const year = appData.year;
-  const cvs = getClientProjectViews();
+  // S23 Fase 2 - una entrada por PROYECTO (soporta multiples proyectos por cliente)
+  const cvs = getProjectViews();
   const sessions = appData.sessions;
   const today = new Date().toISOString().slice(0,10);
 
@@ -3178,7 +3851,7 @@ function buildManualDOCX() {
   body += bullet('3. Seleccione la periodificacion (ej: Cada 2 semanas)');
   body += bullet('4. Guarde el proyecto');
   body += bullet('5. Pulse "Generar sesiones periodicas"');
-  body += warningBox('Al regenerar sesiones periodicas, el sistema ELIMINA las sesiones auto-generadas anteriores de tipo "Consultoria" y crea nuevas. Las sesiones manuales NO se eliminan.');
+  body += warningBox('Al regenerar sesiones periodicas, el sistema PRESERVA todas las sesiones MANUALES (creadas a mano), las de otras fases distintas a Consultoria, y las auto-generadas con historico (completadas, con acta, con adjunto, con notas o de fecha pasada). Solo se eliminan las sesiones auto-generadas de tipo Consultoria que estan vacias y son futuras. Las fechas nuevas que coincidan con sesiones existentes (de cualquier fase) se omiten automaticamente para evitar duplicados.');
 
   body += heading('6.4 Fechas arbitrarias (personalizadas)', 2);
   body += para('Si la periodificacion es "Sin periodificar", puede definir fechas individuales con horarios independientes:');
@@ -3202,7 +3875,9 @@ function buildManualDOCX() {
   body += table(['Desde', 'Como', 'Pre-rellena'],
     [['Gantt Anual', 'Clic en celda vacia', 'Proyecto del cliente + fecha'],
      ['Vista Semanal', 'Boton "+ Sesion" en un dia', 'Fecha del dia'],
-     ['Tabla de Clientes', 'Boton "+ Sesion"', 'Proyecto activo + horario habitual']]);
+     ['Tabla de Clientes', 'Boton "+ Sesion"', 'Proyecto activo + horario habitual'],
+     ['Modal Editar Proyecto', 'Boton "+ Anyadir reunion extra" en Historial de Sesiones', 'Proyecto actual (resto en blanco)']]);
+  body += para('La opcion "+ Anyadir reunion extra" del modal Editar Proyecto es la via recomendada cuando el cliente pide una reunion fuera de la planificacion periodica ya generada. La nueva sesion se creara como MANUAL y quedara protegida del regenerador periodico (no se eliminara aunque vuelvas a pulsar "Generar sesiones periodicas"). Tras guardar, se vuelve automaticamente al modal Editar Proyecto con la nueva sesion visible en el Historial (icono de candado).');
 
   body += heading('7.2 Campos de la sesion', 2);
   body += table(['Campo', 'Descripcion', 'Valor por defecto'],
@@ -3224,9 +3899,14 @@ function buildManualDOCX() {
   body += para('Al guardar una sesion, el sistema comprueba si hay otras sesiones en la misma fecha con horario superpuesto. Muestra un aviso y permite forzar el guardado o cancelar.');
   body += warningBox('Aunque el sistema permite forzar solapamientos, es recomendable resolver los conflictos antes de guardar.');
 
-  body += heading('7.5 Sesiones auto-generadas vs. manuales', 2);
-  body += bullet('Al regenerar sesiones periodicas, SOLO se eliminan las auto-generadas de tipo "Consultoria"');
-  body += bullet('Las sesiones manuales (creadas a mano) NUNCA se eliminan automaticamente');
+  body += heading('7.5 Jerarquia de proteccion de sesiones', 2);
+  body += bullet('Las sesiones MANUALES (creadas a mano desde "+ Sesion" en Vista Semanal/Diaria/Clientes, o desde "+ Anyadir reunion extra" en el Historial del modal Editar Proyecto) NUNCA se eliminan automaticamente al regenerar');
+  body += bullet('Las sesiones AUTO-GENERADAS de Consultoria con historico (completadas, con acta, con adjunto, con notas o con fecha pasada) tampoco se eliminan');
+  body += bullet('Las sesiones de OTRAS fases (Mantenimiento, Formacion, Auditorias) no se ven afectadas por la regeneracion de Consultoria');
+  body += bullet('Solo las sesiones auto-generadas de Consultoria que estan vacias y son futuras pueden eliminarse');
+  body += bullet('Todas las sesiones preservadas se identifican con un icono de candado en el Historial de Sesiones del modal Proyecto. El tooltip indica el motivo: manual, con historico o de otra fase');
+  body += bullet('Las fechas nuevas que coincidan con sesiones existentes (de cualquier fase) se omiten para evitar duplicados');
+  body += bullet('No se puede eliminar un proyecto que tenga sesiones preservadas: hay que cerrarlo cambiando su estado a "Cerrado" con motivo (Completado / Cancelado / Renovado)');
   body += pageBreak();
 
   // ── 8. EXPORTACION E IMPORTACION ──
@@ -3393,6 +4073,8 @@ function downloadBlob(uint8Array, filename, mimeType) {
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
+  // Feedback visual: toast con el nombre del fichero descargado
+  if (typeof showToast === 'function') showToast(filename);
 }
 
 // ====================================================================
@@ -3529,6 +4211,24 @@ function escHtml(s) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+}
+
+// Toast de notificacion (feedback tras exportaciones)
+// Muestra un cartel verde abajo a la derecha 5 segundos con el nombre del fichero descargado.
+let _toastTimer = null;
+function showToast(filename) {
+  const t = document.getElementById('globalToast');
+  if (!t) return;
+  const fileEl = document.getElementById('toastFile');
+  if (fileEl) fileEl.textContent = filename || '';
+  t.classList.add('show');
+  if (_toastTimer) clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(hideToast, 5000);
+}
+function hideToast() {
+  const t = document.getElementById('globalToast');
+  if (t) t.classList.remove('show');
+  if (_toastTimer) { clearTimeout(_toastTimer); _toastTimer = null; }
 }
 
 // Strip HTML tags from user input — prevents stored XSS at save time
@@ -3691,29 +4391,79 @@ function addOtraPersona() {
   document.getElementById('fOtraPersonaNombre').value = '';
   document.getElementById('fOtraPersonaEmail').value = '';
   document.getElementById('fOtraPersonaPuesto').value = '';
+  // Descartar cualquier edicion en curso al anyadir
+  window._otrasPersonasEditing = null;
   renderOtrasPersonasList();
 }
 
 function removeOtraPersona(idx) {
   window._otrasPersonasTemp.splice(idx, 1);
+  // Descartar edicion si era esta fila o si idx desplaza la edicion
+  window._otrasPersonasEditing = null;
+  renderOtrasPersonasList();
+}
+
+// Activa el modo edicion inline para una fila del listado de Otras Personas
+function editOtraPersona(idx) {
+  window._otrasPersonasEditing = idx;
+  renderOtrasPersonasList();
+  setTimeout(() => {
+    const el = document.getElementById('fEditOtraNombre_' + idx);
+    if (el) { el.focus(); el.select(); }
+  }, 50);
+}
+
+// Guarda los cambios de la fila en edicion y vuelve a modo lectura
+function saveEditOtraPersona(idx) {
+  const nombreEl = document.getElementById('fEditOtraNombre_' + idx);
+  const emailEl = document.getElementById('fEditOtraEmail_' + idx);
+  const puestoEl = document.getElementById('fEditOtraPuesto_' + idx);
+  if (!nombreEl || !emailEl || !puestoEl) return;
+  const nombre = nombreEl.value.trim();
+  const email = emailEl.value.trim();
+  const puesto = puestoEl.value.trim();
+  if (!nombre) { alert('El nombre es obligatorio'); return; }
+  if (!window._otrasPersonasTemp || !window._otrasPersonasTemp[idx]) return;
+  window._otrasPersonasTemp[idx] = { nombre, email, puesto };
+  window._otrasPersonasEditing = null;
+  renderOtrasPersonasList();
+}
+
+// Cancela la edicion sin guardar
+function cancelEditOtraPersona() {
+  window._otrasPersonasEditing = null;
   renderOtrasPersonasList();
 }
 
 function renderOtrasPersonasList() {
   const container = document.getElementById('otrasPersonasList');
   const list = window._otrasPersonasTemp || [];
+  const editingIdx = (typeof window._otrasPersonasEditing === 'number') ? window._otrasPersonasEditing : null;
   if (list.length === 0) {
     container.innerHTML = '<div style="font-size:11px;color:var(--text-light);padding:4px 0">Sin personas adicionales</div>';
     return;
   }
-  container.innerHTML = list.map((p, i) =>
-    `<div style="display:flex;align-items:center;gap:8px;padding:6px 8px;background:var(--bg);border-radius:6px;margin-bottom:4px;font-size:12px">
+  container.innerHTML = list.map((p, i) => {
+    if (i === editingIdx) {
+      // Modo edicion inline: inputs editables con atajos Enter/Escape
+      const kdHandler = `if(event.key==='Enter'){event.preventDefault();saveEditOtraPersona(${i});}else if(event.key==='Escape'){event.preventDefault();cancelEditOtraPersona();}`;
+      return `<div style="display:flex;align-items:center;gap:6px;padding:6px 8px;background:var(--bg-card);border:1px solid var(--accent);border-radius:6px;margin-bottom:4px;font-size:12px">
+        <input type="text" id="fEditOtraNombre_${i}" value="${escHtml(p.nombre)}" placeholder="Nombre Apellido" onkeydown="${kdHandler}" style="flex:1;min-width:0;padding:4px 6px;border:1px solid var(--border);border-radius:4px;font-size:12px">
+        <input type="text" id="fEditOtraEmail_${i}" value="${escHtml(p.email||'')}" placeholder="email@empresa.com" onkeydown="${kdHandler}" style="flex:1;min-width:0;padding:4px 6px;border:1px solid var(--border);border-radius:4px;font-size:12px">
+        <input type="text" id="fEditOtraPuesto_${i}" value="${escHtml(p.puesto||'')}" placeholder="Puesto" onkeydown="${kdHandler}" style="flex:0.7;min-width:0;padding:4px 6px;border:1px solid var(--border);border-radius:4px;font-size:12px">
+        <button type="button" onclick="saveEditOtraPersona(${i})" style="background:none;border:none;color:var(--success);cursor:pointer;font-size:16px;padding:0 4px" title="Guardar cambios (Enter)">&#10003;</button>
+        <button type="button" onclick="cancelEditOtraPersona()" style="background:none;border:none;color:var(--text-light);cursor:pointer;font-size:16px;padding:0 4px" title="Cancelar (Esc)">&times;</button>
+      </div>`;
+    }
+    // Modo lectura: spans + botones editar y eliminar
+    return `<div style="display:flex;align-items:center;gap:8px;padding:6px 8px;background:var(--bg);border-radius:6px;margin-bottom:4px;font-size:12px">
       <span style="font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escHtml(p.nombre)}</span>
       <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--accent)">${escHtml(p.email||'-')}</span>
       <span style="flex:0.7;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-light)">${escHtml(p.puesto||'-')}</span>
+      <button type="button" onclick="editOtraPersona(${i})" style="background:none;border:none;color:var(--accent);cursor:pointer;font-size:14px;padding:0 4px" title="Editar">&#9998;</button>
       <button type="button" onclick="removeOtraPersona(${i})" style="background:none;border:none;color:var(--danger);cursor:pointer;font-size:14px;padding:0 4px" title="Eliminar">&times;</button>
-    </div>`
-  ).join('');
+    </div>`;
+  }).join('');
 }
 
 // --- Lead Tracking (CRM for pending projects) ---
@@ -3870,54 +4620,87 @@ function getSessionsForDate(dateStr) {
   return appData.sessions.filter(s => s.date === dateStr).sort((a,b) => a.startTime.localeCompare(b.startTime));
 }
 
-// --- Build a "flat" view merging client + active project for filtering/display ---
-function getClientProjectViews() {
-  return appData.clients.map(c => {
-    const p = getActiveProject(c.id);
-    return {
-      client: c,
-      project: p,
-      // Shorthand fields for compatibility with existing render code
-      id: c.id,
-      num: c.num,
-      name: c.name,
-      origin: c.origin,
-      contact: c.contact,
-      // Project fields (may be null if no project)
-      projectId: p?.id,
-      status: p?.status || 'pending',
-      norms: p?.norms || [],
-      phases: p?.phases || [],
-      meetingDay: p?.meetingDay || 0,
-      meetingStart: p?.meetingStart || '',
-      meetingEnd: p?.meetingEnd || '',
-      periodificacion: p?.periodificacion || 'none',
-      startDate: p?.startDate || '',
-      endDate: p?.endDate || '',
-      closeDate: p?.closeDate || '',
-      closeReason: p?.closeReason || '',
-      jornadas: p?.jornadas || 0,
-      costJornada: p?.costJornada || 400,
-      vendido: p?.vendido || 0,
-      notes: p?.notes || c.notes || ''
-    };
-  });
+// --- Build a "flat" view merging client + project for filtering/display ---
+// S23 - helper compartido: construye el objeto plano cliente+proyecto.
+// Si p es null, los campos de proyecto toman valores por defecto (cliente sin proyecto).
+function buildClientProjectView(c, p) {
+  return {
+    client: c,
+    project: p,
+    // Shorthand fields for compatibility with existing render code
+    id: c.id,
+    num: c.num,
+    name: c.name,
+    origin: c.origin,
+    contact: c.contact,
+    // Project fields (may be null if no project)
+    projectId: p?.id,
+    status: p?.status || 'pending',
+    norms: p?.norms || [],
+    phases: p?.phases || [],
+    meetingDay: p?.meetingDay || 0,
+    meetingStart: p?.meetingStart || '',
+    meetingEnd: p?.meetingEnd || '',
+    periodificacion: p?.periodificacion || 'none',
+    startDate: p?.startDate || '',
+    endDate: p?.endDate || '',
+    closeDate: p?.closeDate || '',
+    closeReason: p?.closeReason || '',
+    year: p?.year,
+    jornadas: p?.jornadas || 0,
+    costJornada: p?.costJornada || 400,
+    vendido: p?.vendido || 0,
+    notes: p?.notes || c.notes || ''
+  };
 }
 
-function getFilteredClients() {
-  const normChecks = document.querySelectorAll('#normFilters input:checked');
-  const activeNorms = Array.from(normChecks).map(c => c.value);
-  const originChecks = document.querySelectorAll('.sidebar-filters input[value="codanor"], .sidebar-filters input[value="govertis"]');
-  const activeOrigins = Array.from(originChecks).filter(c=>c.checked).map(c=>c.value);
-  const statusChecks = document.querySelectorAll('.sidebar-filters input[value="active"], .sidebar-filters input[value="pending"], .sidebar-filters input[value="closed"]');
-  const activeStatuses = Array.from(statusChecks).filter(c=>c.checked).map(c=>c.value);
+// Vista a nivel CLIENTE: 1 entrada por cliente (proyecto elegido por getActiveProject).
+// Usada por el sidebar y consumidores que cuentan clientes como entidad.
+function getClientProjectViews() {
+  return appData.clients.map(c => buildClientProjectView(c, getActiveProject(c.id)));
+}
 
-  return getClientProjectViews().filter(cv => {
-    if (!activeOrigins.includes(cv.origin)) return false;
-    if (!activeStatuses.includes(cv.status)) return false;
-    if (cv.norms.length > 0 && !cv.norms.some(n => activeNorms.includes(n))) return false;
-    return true;
+// S23 - Vista a nivel PROYECTO: 1 entrada por cada proyecto del cliente.
+// Soporta N proyectos activos por cliente. Clientes sin proyecto emiten 1 vista con p=null.
+function getProjectViews() {
+  const views = [];
+  appData.clients.forEach(c => {
+    const projects = getProjectsForClient(c.id);
+    if (projects.length === 0) {
+      views.push(buildClientProjectView(c, null));
+    } else {
+      projects.forEach(p => views.push(buildClientProjectView(c, p)));
+    }
   });
+  return views;
+}
+
+// S21/S23 - Lectura centralizada de los filtros del sidebar
+function readSidebarFilters() {
+  const activeNorms = Array.from(document.querySelectorAll('#normFilters input:checked')).map(c => c.value);
+  const activeOrigins = Array.from(document.querySelectorAll('#originFilters input:checked')).map(c => c.value);
+  const activeStatuses = Array.from(document.querySelectorAll('#statusFilters input:checked')).map(c => c.value);
+  return { activeNorms, activeOrigins, activeStatuses };
+}
+
+// Predicado de filtrado compartido por vistas cliente y proyecto
+function passesSidebarFilters(v, f) {
+  if (!f.activeOrigins.includes(v.origin)) return false;
+  if (!f.activeStatuses.includes(v.status)) return false;
+  if (v.norms.length > 0 && !v.norms.some(n => f.activeNorms.includes(n))) return false;
+  return true;
+}
+
+// Filtrado a nivel CLIENTE (1 fila por cliente) - sin cambios de comportamiento
+function getFilteredClients() {
+  const f = readSidebarFilters();
+  return getClientProjectViews().filter(cv => passesSidebarFilters(cv, f));
+}
+
+// S23 - Filtrado a nivel PROYECTO (1 fila por proyecto activo/pendiente/cerrado del cliente)
+function getFilteredProjectViews() {
+  const f = readSidebarFilters();
+  return getProjectViews().filter(pv => passesSidebarFilters(pv, f));
 }
 
 // --- Project lifecycle ---
@@ -3939,11 +4722,13 @@ function renewProject(projectId) {
     year: old.year + 1,
     status: 'active',
     norms: [...old.norms],
-    phases: ['consultoria'],
+    // S25 - Heredar las fases del proyecto anterior (fallback Adecuacion si vacio)
+    phases: (Array.isArray(old.phases) && old.phases.length) ? [...old.phases] : ['consultoria'],
     meetingDay: old.meetingDay,
     meetingStart: old.meetingStart,
     meetingEnd: old.meetingEnd,
     periodificacion: old.periodificacion || 'none',
+    seriesAnchorDate: '', // S30 - nueva planificacion anual: ancla vacia
     customDates: [],
     startDate: '',
     endDate: '',
@@ -3975,6 +4760,59 @@ function getJornadasRealizadas(projectId) {
     .reduce((sum, s) => sum + (s.jornadaRealizada || 0.5), 0);
 }
 
+// Devuelve true si la sesion contiene datos historicos que no deben perderse
+// al regenerar sesiones periodicas o al eliminar el proyecto.
+// Criterios: completada, con acta, con adjunto, con notas, o con fecha pasada.
+function isSessionProtected(s) {
+  if (!s) return false;
+  if (s.completed === true) return true;
+  if (s.acta && String(s.acta).trim() !== '') return true;
+  if (s.actaFileName && s.actaFileData) return true;
+  if (s.notes && String(s.notes).trim() !== '') return true;
+  const todayStr = new Date().toISOString().slice(0, 10);
+  if (s.date && s.date < todayStr) return true;
+  return false;
+}
+
+// Devuelve true si la sesion debe preservarse al regenerar (no eliminarse).
+// Mas amplio que isSessionProtected: incluye TODAS las manuales y las de fases
+// distintas a consultoria. Solo las auto-generadas de consultoria sin historico
+// son candidatas a eliminacion.
+function isSessionPreserved(s) {
+  if (!s) return false;
+  if (!s.autoGenerated) return true;          // Manual: nunca se borra automaticamente
+  if (s.type !== 'consultoria') return true;  // Otra fase: nunca se borra al regenerar consultoria
+  return isSessionProtected(s);                // Auto+consultoria: solo si tiene historico
+}
+
+// S20 - Sincronizacion Sesiones -> customDates
+// Reconstruye project.customDates a partir de TODAS las sesiones del proyecto.
+// S29 - Se aplica en CUALQUIER periodificacion (none Y periodicas: weekly/biweekly/...).
+//   Antes solo funcionaba con 'none', por lo que en proyectos periodicos la lista de
+//   sesiones del modal (con icono de adjuntar documento) quedaba vacia/oculta.
+// Asi la lista de sesiones del modal Editar Proyecto refleja siempre la realidad
+// visible en Vista Semanal / Vista Diaria / Historial / Gantt.
+function syncCustomDatesFromSessions(projectId) {
+  const p = getProject(projectId);
+  if (!p) return;
+  // S29 - eliminado el return temprano para periodificacion !== 'none'.
+  // Reflejar TODAS las sesiones del proyecto (manuales + auto-generadas)
+  // para que la lista de sesiones del modal coincida con el calendario.
+  const relevantSessions = appData.sessions
+    .filter(s => s.projectId === projectId && s.date && s.startTime && s.endTime)
+    .slice()
+    .sort((a, b) => (a.date.localeCompare(b.date)) || (a.startTime.localeCompare(b.startTime)));
+  const seen = new Set();
+  const newCustomDates = [];
+  for (const s of relevantSessions) {
+    const key = `${s.date}|${s.startTime}|${s.endTime}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    newCustomDates.push({ date: s.date, startTime: s.startTime, endTime: s.endTime });
+  }
+  p.customDates = newCustomDates;
+}
+
 // ====================================================================
 // VIEWS
 // ====================================================================
@@ -3985,7 +4823,7 @@ function showView(viewName) {
   document.getElementById('nav-' + viewName).classList.add('active');
 
   if (viewName === 'dashboard') renderDashboard();
-  if (viewName === 'gantt') renderGantt();
+  if (viewName === 'gantt') { renderGantt(); scrollGanttToToday(); }
   if (viewName === 'daily') renderDaily();
   if (viewName === 'weekly') renderWeekly();
   if (viewName === 'clients') renderClientsTable();
@@ -3999,6 +4837,72 @@ function applyFilters() {
   // Re-render active view
   const activeView = document.querySelector('.header-nav button.active');
   if (activeView) showView(activeView.id.replace('nav-',''));
+  updateFilterBadges();
+}
+
+// S21 - Grupos de filtros del sidebar (selectores reutilizables)
+const FILTER_GROUPS = {
+  norms:  '#normFilters input[type=checkbox]',
+  origin: '#originFilters input[type=checkbox]',
+  status: '#statusFilters input[type=checkbox]'
+};
+
+// S21 - Marcar/desmarcar todos los checkboxes de un grupo
+function setFilterGroup(group, value) {
+  const sel = FILTER_GROUPS[group];
+  if (!sel) return;
+  document.querySelectorAll(sel).forEach(cb => cb.checked = !!value);
+  applyFilters();
+}
+
+// S21 - Restaurar filtros al estado inicial:
+//   Normativa: todas marcadas; Origen: todas marcadas; Estado: Activos + Pendientes (Cerrados desmarcado)
+function resetAllFilters() {
+  document.querySelectorAll(FILTER_GROUPS.norms).forEach(cb => cb.checked = true);
+  document.querySelectorAll(FILTER_GROUPS.origin).forEach(cb => cb.checked = true);
+  document.querySelectorAll(FILTER_GROUPS.status).forEach(cb => {
+    cb.checked = (cb.value === 'active' || cb.value === 'pending');
+  });
+  applyFilters();
+}
+
+// S21 - Calcular y mostrar badges contadores (solo cuando hay alguno desmarcado)
+//        + mostrar/ocultar el boton global "Resetear filtros"
+function updateFilterBadges() {
+  const groups = [
+    { id: 'badgeNorms',  sel: FILTER_GROUPS.norms },
+    { id: 'badgeOrigin', sel: FILTER_GROUPS.origin },
+    { id: 'badgeStatus', sel: FILTER_GROUPS.status, defaultClosedUnchecked: true }
+  ];
+  let anyPartial = false;
+  for (const g of groups) {
+    const inputs = document.querySelectorAll(g.sel);
+    const total = inputs.length;
+    const checked = Array.from(inputs).filter(i => i.checked).length;
+    const el = document.getElementById(g.id);
+    // En Estado el "estado inicial" es 2/3 (Cerrados desmarcado), no se considera partial respecto al default
+    // pero el badge si lo muestra para que el usuario vea cuantos hay marcados.
+    if (!el) continue;
+    if (checked === total) {
+      el.style.display = 'none';
+    } else {
+      el.style.display = 'inline-block';
+      el.textContent = `${checked}/${total}`;
+    }
+    // Determinar si este grupo difiere del estado por defecto
+    if (g.defaultClosedUnchecked) {
+      // Default: Activos + Pendientes marcados, Cerrados no
+      const active = document.querySelector(g.sel + '[value="active"]');
+      const pending = document.querySelector(g.sel + '[value="pending"]');
+      const closed = document.querySelector(g.sel + '[value="closed"]');
+      const isDefault = active?.checked && pending?.checked && !closed?.checked;
+      if (!isDefault) anyPartial = true;
+    } else {
+      if (checked !== total) anyPartial = true;
+    }
+  }
+  const resetBar = document.getElementById('filterResetBar');
+  if (resetBar) resetBar.style.display = anyPartial ? 'block' : 'none';
 }
 
 // ====================================================================
@@ -4032,22 +4936,31 @@ function renderClientList() {
 // DASHBOARD
 // ====================================================================
 function renderDashboard() {
+  // Capa CLIENTE: conteo de clientes como entidad (Activos/Pendientes)
   const clients = getFilteredClients();
   const activeClients = clients.filter(c => c.status === 'active');
   const pendingClients = clients.filter(c => c.status === 'pending');
+  // S23 Fase 2 - Capa PROYECTO: KPIs economicos suman TODOS los proyectos activos
+  const projectViews = getFilteredProjectViews();
+  const activeProjects = projectViews.filter(p => p.status === 'active');
   const today = new Date();
   const todayStr = today.toISOString().slice(0,10);
 
-  // Sessions this month
+  // Sessions this month - S21: respetar filtros sidebar
+  const allowedClientIds = new Set(clients.map(c => c.id));
   const monthStr = todayStr.slice(0,7);
-  const sessionsThisMonth = appData.sessions.filter(s => s.date.startsWith(monthStr));
+  const sessionsThisMonth = appData.sessions.filter(s => {
+    if (!s.date.startsWith(monthStr)) return false;
+    const c = getClientForSession(s);
+    return c && allowedClientIds.has(c.id);
+  });
   const completedThisMonth = sessionsThisMonth.filter(s => s.completed);
 
-  // Total jornadas and revenue
-  const totalJornadas = activeClients.reduce((s,c) => s + (c.jornadas || 0), 0);
-  const totalVendido = activeClients.reduce((s,c) => s + (c.vendido || 0), 0);
-  const totalCoste = activeClients.reduce((s,c) => s + ((c.jornadas||0) * 0.5 * (c.costJornada||400)), 0);
-  const totalRealizadas = activeClients.reduce((s,c) => s + (c.projectId ? getJornadasRealizadas(c.projectId) : 0), 0);
+  // Total jornadas and revenue - S23 Fase 2: sobre proyectos activos (no clientes)
+  const totalJornadas = activeProjects.reduce((s,c) => s + (c.jornadas || 0), 0);
+  const totalVendido = activeProjects.reduce((s,c) => s + (c.vendido || 0), 0);
+  const totalCoste = activeProjects.reduce((s,c) => s + ((c.jornadas||0) * 0.5 * (c.costJornada||400)), 0);
+  const totalRealizadas = activeProjects.reduce((s,c) => s + (c.projectId ? getJornadasRealizadas(c.projectId) : 0), 0);
 
   // KPI Cards
   document.getElementById('kpiCards').innerHTML = `
@@ -4175,15 +5088,15 @@ function renderDashboard() {
       }).join('')
     }</tbody></table>`;
 
-  // Norm summary
+  // Norm summary - S23 Fase 2: contar sobre proyectos activos (refleja multi-proyecto)
   const normCounts = {};
   NORMS.forEach(n => normCounts[n] = 0);
-  activeClients.forEach(c => c.norms.forEach(n => normCounts[n]++));
+  activeProjects.forEach(c => (c.norms||[]).forEach(n => { if (normCounts[n] !== undefined) normCounts[n]++; }));
   document.getElementById('normSummaryPanel').innerHTML = `<div style="display:flex;gap:16px;flex-wrap:wrap">${
     NORMS.map(n => `<div style="text-align:center;min-width:80px">
       <span class="norm-badge ${n}" style="font-size:11px;padding:3px 8px">${NORM_LABELS[n]}</span>
       <div style="font-size:24px;font-weight:700;margin-top:4px">${normCounts[n]}</div>
-      <div style="font-size:11px;color:var(--text-light)">clientes</div>
+      <div style="font-size:11px;color:var(--text-light)">proyectos</div>
     </div>`).join('')
   }</div>`;
 }
@@ -4194,12 +5107,31 @@ function renderDashboard() {
 function renderGantt() {
   const container = document.getElementById('ganttContainer');
   const ganttSort = document.getElementById('ganttSortOrder')?.value || 'num';
-  const clients = getFilteredClients().filter(c => c.status !== 'pending').sort((a, b) => {
-    if (ganttSort === 'alpha') return (a.name || '').localeCompare(b.name || '', 'es');
-    return (parseInt(a.num) || 0) - (parseInt(b.num) || 0);
-  });
   const year = appData.year;
   const monthFilter = document.getElementById('ganttMonthFilter').value;
+  const onlyActive = document.getElementById('ganttOnlyActive')?.checked || false;
+
+  // Projects with at least one session in the Gantt's year (for "Solo con actividad")
+  let projectsWithActivity = null;
+  if (onlyActive) {
+    projectsWithActivity = new Set();
+    appData.sessions.forEach(s => {
+      if (String(s.date).startsWith(year + '-')) projectsWithActivity.add(s.projectId);
+    });
+  }
+
+  // S23 Fase 2 - una fila por PROYECTO (soporta multiples proyectos activos por cliente)
+  const clients = getFilteredProjectViews()
+    .filter(c => c.status !== 'pending')
+    .filter(c => !onlyActive || (c.projectId && projectsWithActivity.has(c.projectId)))
+    .sort((a, b) => {
+      let cmp = (ganttSort === 'alpha')
+        ? (a.name || '').localeCompare(b.name || '', 'es')
+        : (parseInt(a.num) || 0) - (parseInt(b.num) || 0);
+      // Desempate estable: filas del mismo cliente juntas, anyo desc
+      if (cmp === 0) cmp = (b.year || 0) - (a.year || 0);
+      return cmp;
+    });
 
   // Build calendar days
   let days = [];
@@ -4219,12 +5151,28 @@ function renderGantt() {
   const _now = new Date();
   const today = `${_now.getFullYear()}-${String(_now.getMonth()+1).padStart(2,'0')}-${String(_now.getDate()).padStart(2,'0')}`;
 
-  // Build session lookup: clientId -> dateStr -> [{type, notes}]
+  // Reference column to scroll to. "today" may not exist as a column when
+  // it falls on a weekend (the Gantt only renders Mon-Fri). In that case we
+  // pick the nearest visible working day so "Hoy" / auto-scroll still works.
+  let todayRef = null;
+  if (days.length) {
+    if (days.some(d => d.dateStr === today)) {
+      todayRef = today;
+    } else {
+      // Nearest day by absolute distance to now
+      let best = null, bestDiff = Infinity;
+      days.forEach(d => {
+        const diff = Math.abs(d.date.getTime() - _now.getTime());
+        if (diff < bestDiff) { bestDiff = diff; best = d.dateStr; }
+      });
+      todayRef = best;
+    }
+  }
+
+  // S23 Fase 2 - Build session lookup por PROYECTO: projectId_dateStr -> [sesiones]
   const sessionMap = {};
   appData.sessions.forEach(s => {
-    const p = getProject(s.projectId);
-    if (!p) return;
-    const key = p.clientId + '_' + s.date;
+    const key = s.projectId + '_' + s.date;
     if (!sessionMap[key]) sessionMap[key] = [];
     sessionMap[key].push(s);
   });
@@ -4255,7 +5203,12 @@ function renderGantt() {
   // Header row 2: days
   days.forEach(d => {
     const isToday = d.dateStr === today;
-    html += `<th class="day-header ${isToday?'today':''}" style="${isToday?'background:var(--danger)':''}" title="${DAY_NAMES[d.dow]} ${d.day}/${d.month+1}">${d.day}</th>`;
+    const isRef = d.dateStr === todayRef;
+    // "today" => real current day (red marker + HOY label).
+    // "today-ref" => nearest working day used as scroll anchor when today
+    // falls on a weekend / is not in the rendered range.
+    const cls = 'day-header' + (isToday ? ' today' : '') + (isRef ? ' today-ref' : '');
+    html += `<th class="${cls}" title="${DAY_NAMES[d.dow]} ${d.day}/${d.month+1}${isToday?' (HOY)':''}">${isToday?'<span class="gantt-today-label">HOY</span>':''}${d.day}</th>`;
   });
   html += '</tr></thead><tbody>';
 
@@ -4272,8 +5225,9 @@ function renderGantt() {
     </td>`;
 
     days.forEach(d => {
-      const key = c.id + '_' + d.dateStr;
-      const sessions = sessionMap[key] || [];
+      // S23 Fase 2 - clave por proyecto (no por cliente)
+      const key = c.projectId + '_' + d.dateStr;
+      const sessions = c.projectId ? (sessionMap[key] || []) : [];
       const isToday = d.dateStr === today;
       let cellClass = 'gantt-cell';
       let cellContent = '';
@@ -4293,7 +5247,8 @@ function renderGantt() {
         cellContent = gHasAttach ? '\uD83D\uDCCE' : (sessions.length > 1 ? sessions.length : '1');
       }
 
-      html += `<td class="${cellClass}" onclick="openSessionFromGantt(${c.id},'${d.dateStr}')" title="${escHtml(c.name)} - ${DAY_NAMES[d.dow]} ${d.day}/${d.month+1}">${cellContent}</td>`;
+      // S23 Fase 2 - pasar projectId exacto (elimina ambiguedad de a que proyecto asignar)
+      html += `<td class="${cellClass}" onclick="openSessionFromGantt(${c.projectId||'null'},'${d.dateStr}')" title="${escHtml(c.name)} - ${DAY_NAMES[d.dow]} ${d.day}/${d.month+1}">${cellContent}</td>`;
     });
 
     html += '</tr>';
@@ -4302,26 +5257,58 @@ function renderGantt() {
   html += '</tbody></table>';
   container.innerHTML = html;
 
-  // Auto-scroll to today's column (only in full-year view)
-  if (monthFilter === 'all') {
-    const todayCell = container.querySelector('th.day-header.today');
-    if (todayCell) {
-      const offset = todayCell.offsetLeft - (container.clientWidth / 3);
-      container.scrollLeft = Math.max(0, offset);
-    }
+  // "Hoy" button hint depending on the year shown
+  const todayBtn = document.getElementById('ganttTodayBtn');
+  if (todayBtn) {
+    todayBtn.title = (year === _now.getFullYear())
+      ? 'Ir al dia de hoy'
+      : 'Cambiar a ' + _now.getFullYear() + ' e ir al dia de hoy';
   }
 }
 
-function openSessionFromGantt(clientId, dateStr) {
-  // Find sessions for this client (via their projects) on the given date
-  const clientProjectIds = getProjectsForClient(clientId).map(p => p.id);
-  const existing = appData.sessions.filter(s => clientProjectIds.includes(s.projectId) && s.date === dateStr);
+// Center the Gantt horizontal scroll on today's column (if visible)
+function scrollGanttToToday() {
+  // Wait two animation frames so the (wide) table is fully laid out and
+  // offsetLeft is accurate; otherwise the scroll can land at 0.
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    const container = document.getElementById('ganttContainer');
+    if (!container) return;
+    // Prefer the real "today" column; fall back to the nearest working day
+    // (today-ref) when today falls on a weekend or is out of range.
+    const todayCell = container.querySelector('th.day-header.today')
+      || container.querySelector('th.day-header.today-ref');
+    if (!todayCell) return;
+    const offset = todayCell.offsetLeft - (container.clientWidth / 2) + (todayCell.offsetWidth / 2);
+    container.scrollLeft = Math.max(0, offset);
+  }));
+}
+
+// "Hoy" button: jump to the current year/month and center on today's column
+function ganttGoToday() {
+  const now = new Date();
+  // If viewing another year, switch to the current one (refreshAll re-renders the Gantt)
+  if (appData.year !== now.getFullYear()) {
+    changeYear(now.getFullYear());
+  }
+  // If a month filter is active and it does not contain today, reset to full-year
+  const monthSel = document.getElementById('ganttMonthFilter');
+  if (monthSel && monthSel.value !== 'all' && parseInt(monthSel.value) !== now.getMonth()) {
+    monthSel.value = 'all';
+    renderGantt();
+  }
+  // scrollGanttToToday defers internally (waits for layout) before scrolling
+  scrollGanttToToday();
+}
+
+function openSessionFromGantt(projectId, dateStr) {
+  // S23 Fase 2 - recibe el projectId EXACTO de la fila del Gantt (sin ambiguedad)
+  if (!projectId) { openSessionModal(null, null, dateStr); return; }
+  // Buscar sesion existente de ESE proyecto en esa fecha
+  const existing = appData.sessions.filter(s => s.projectId === projectId && s.date === dateStr);
   if (existing.length > 0) {
     openSessionModal(existing[0].id);
   } else {
-    // Pass active project's ID for creating new session
-    const activeProj = getActiveProject(clientId);
-    openSessionModal(null, activeProj?.id, dateStr);
+    openSessionModal(null, projectId, dateStr);
   }
 }
 
@@ -4340,7 +5327,12 @@ function renderDaily() {
   const dateStr = currentDailyDate.toISOString().slice(0,10);
   document.getElementById('dailyDateTitle').textContent = formatDate(currentDailyDate);
 
-  const sessions = getSessionsForDate(dateStr);
+  // S21 - Filtrar por sidebar (normativa / origen / estado)
+  const allowedClientIds = new Set(getFilteredClients().map(cv => cv.id));
+  const sessions = getSessionsForDate(dateStr).filter(s => {
+    const c = getClientForSession(s);
+    return c && allowedClientIds.has(c.id);
+  });
   const container = document.getElementById('dailySchedule');
 
   // Time slots from 7:00 to 19:00
@@ -4411,12 +5403,18 @@ function renderWeekly() {
   const today = new Date();
   let html = '';
 
+  // S21 - Pre-calcular clientes visibles (filtros sidebar) una sola vez
+  const allowedClientIds = new Set(getFilteredClients().map(cv => cv.id));
+
   for (let i = 0; i < 5; i++) {
     const dt = new Date(monday);
     dt.setDate(dt.getDate() + i);
     const dateStr = dt.toISOString().slice(0,10);
     const isToday = isSameDay(dt, today);
-    const sessions = getSessionsForDate(dateStr);
+    const sessions = getSessionsForDate(dateStr).filter(s => {
+      const c = getClientForSession(s);
+      return c && allowedClientIds.has(c.id);
+    });
 
     html += `<div class="week-day-col">
       <div class="week-day-header ${isToday?'today':''}">${DAY_NAMES[i+1]} ${dt.getDate()}/${dt.getMonth()+1}</div>
@@ -4477,22 +5475,84 @@ function sortClientsTable(field) {
   renderClientsTable();
 }
 
+// S24 - Ordenacion del Historico de Proyectos
+let historyTableSortField = 'year';
+let historyTableSortDir = 'desc';
+const HISTORY_NUMERIC_FIELDS = ['year', 'jornadas', 'realizadas', 'vendido', 'margen'];
+
+function sortHistoryTable(field) {
+  if (historyTableSortField === field) {
+    historyTableSortDir = historyTableSortDir === 'asc' ? 'desc' : 'asc';
+  } else {
+    historyTableSortField = field;
+    // Numericos arrancan descendente (mas util); texto ascendente
+    historyTableSortDir = HISTORY_NUMERIC_FIELDS.includes(field) ? 'desc' : 'asc';
+  }
+  renderHistory();
+}
+
+// S24 - Actualiza clases active-sort y flechas de las cabeceras del Historico
+function updateHistorySortIndicators() {
+  const cols = [
+    { field: 'year',       th: 'thHistYear',       arrow: 'thHistYearArrow' },
+    { field: 'name',       th: 'thHistName',       arrow: 'thHistNameArrow' },
+    { field: 'status',     th: 'thHistStatus',     arrow: 'thHistStatusArrow' },
+    { field: 'jornadas',   th: 'thHistJornadas',   arrow: 'thHistJornadasArrow' },
+    { field: 'realizadas', th: 'thHistRealizadas', arrow: 'thHistRealizadasArrow' },
+    { field: 'vendido',    th: 'thHistVendido',    arrow: 'thHistVendidoArrow' },
+    { field: 'margen',     th: 'thHistMargen',     arrow: 'thHistMargenArrow' }
+  ];
+  const dirArrow = historyTableSortDir === 'asc' ? '↑' : '↓';
+  cols.forEach(col => {
+    const th = document.getElementById(col.th);
+    const arrow = document.getElementById(col.arrow);
+    if (!th || !arrow) return;
+    if (historyTableSortField === col.field) {
+      th.classList.add('active-sort');
+      arrow.textContent = dirArrow;
+    } else {
+      th.classList.remove('active-sort');
+      arrow.textContent = '↕';
+    }
+  });
+}
+
 function renderClientsTable() {
-  const clients = getFilteredClients().sort((a, b) => {
+  // S23 - una fila por PROYECTO (soporta multiples proyectos activos por cliente)
+  const clients = getFilteredProjectViews().sort((a, b) => {
     let cmp = 0;
     if (clientsTableSortField === 'name') {
       cmp = (a.name || '').localeCompare(b.name || '', 'es');
     } else {
       cmp = (parseInt(a.num) || 0) - (parseInt(b.num) || 0);
     }
-    return clientsTableSortDir === 'desc' ? -cmp : cmp;
+    // Aplicar la direccion SOLO al criterio principal (nombre o num)
+    if (clientsTableSortDir === 'desc') cmp = -cmp;
+    // S23 - Desempate estable: filas del mismo cliente quedan juntas,
+    // ordenadas por anyo del proyecto descendente (mas reciente primero),
+    // independientemente de la direccion del criterio principal.
+    if (cmp === 0) cmp = (b.year || 0) - (a.year || 0);
+    return cmp;
   });
 
-  // Update header arrows
+  // S24 - Indicadores de orden: columna activa resaltada con flecha de direccion,
+  // columna inactiva con flecha neutra (indica que es ordenable)
+  const numTh = document.getElementById('thClientNum');
+  const nameTh = document.getElementById('thClientName');
   const numArrow = document.getElementById('thClientNumArrow');
   const nameArrow = document.getElementById('thClientNameArrow');
-  if (numArrow) numArrow.textContent = clientsTableSortField === 'num' ? (clientsTableSortDir === 'asc' ? '↑' : '↓') : '';
-  if (nameArrow) nameArrow.textContent = clientsTableSortField === 'name' ? (clientsTableSortDir === 'asc' ? '↑' : '↓') : '';
+  const dirArrow = clientsTableSortDir === 'asc' ? '↑' : '↓';
+  if (clientsTableSortField === 'num') {
+    numTh?.classList.add('active-sort');
+    nameTh?.classList.remove('active-sort');
+    if (numArrow) numArrow.textContent = dirArrow;
+    if (nameArrow) nameArrow.textContent = '↕';
+  } else {
+    nameTh?.classList.add('active-sort');
+    numTh?.classList.remove('active-sort');
+    if (nameArrow) nameArrow.textContent = dirArrow;
+    if (numArrow) numArrow.textContent = '↕';
+  }
 
   const tbody = document.getElementById('clientsTableBody');
 
@@ -4532,7 +5592,8 @@ function renderClientsTable() {
 // ECONOMIC VIEW
 // ====================================================================
 function renderEconomic() {
-  const clients = getFilteredClients().filter(c => c.status !== 'pending');
+  // S23 - una fila por PROYECTO (soporta multiples proyectos activos por cliente)
+  const clients = getFilteredProjectViews().filter(c => c.status !== 'pending');
   let totalJornadas = 0, totalCoste = 0, totalVendido = 0, totalRealizadas = 0, totalCosteReal = 0, totalCostePendiente = 0;
 
   const rows = clients.map(c => {
@@ -4557,8 +5618,10 @@ function renderEconomic() {
     const completedSessions = projSessions.filter(s => s.completed);
     const progress = (c.jornadas||0) > 0 ? Math.min((realizadas / (c.jornadas||1)) * 100, 100) : 0;
 
+    // S23 - normas del proyecto como diferenciador cuando un cliente tiene varias filas
+    const ecoNorms = (c.norms || []).map(n => `<span class="norm-badge ${n}" style="font-size:8px;padding:1px 4px;margin-left:3px">${NORM_LABELS[n]?.split(' ')[0] || n}</span>`).join('');
     return `<tr>
-      <td style="font-weight:600">${escHtml(c.name)}</td>
+      <td style="font-weight:600">${escHtml(c.name)}${ecoNorms}</td>
       <td class="text-center">${c.jornadas||0}</td>
       <td class="text-center" style="color:var(--accent);font-weight:600">${realizadas.toFixed(1)}</td>
       <td class="text-right">${formatCurrency(coste)}</td>
@@ -4603,7 +5666,10 @@ function renderEconomic() {
 // NORMS VIEW
 // ====================================================================
 function renderNormsView() {
-  const allProjects = appData.projects.filter(p => p.status !== 'closed');
+  // S21 - Filtrar por sidebar (normativa / origen / estado)
+  const allowedClientIds = new Set(getFilteredClients().map(cv => cv.id));
+  const activeNormsSet = new Set(Array.from(document.querySelectorAll('#normFilters input:checked')).map(c => c.value));
+  const allProjects = appData.projects.filter(p => p.status !== 'closed' && allowedClientIds.has(p.clientId));
 
   // Group projects by norm
   const normData = {};
@@ -4621,8 +5687,8 @@ function renderNormsView() {
     });
   });
 
-  // Sort norms by number of projects (descending)
-  const sortedNorms = [...NORMS].sort((a, b) => normData[b].projects.length - normData[a].projects.length);
+  // Sort norms by number of projects (descending). Solo normativas marcadas en sidebar.
+  const sortedNorms = [...NORMS].filter(n => activeNormsSet.has(n)).sort((a, b) => normData[b].projects.length - normData[a].projects.length);
 
   // Render cards
   const cardsGrid = document.getElementById('normsCardsGrid');
@@ -4667,8 +5733,9 @@ function toggleNormDetail(norm) {
     return;
   }
 
-  // Build detail table
-  const d = appData.projects.filter(p => p.status !== 'closed' && (p.norms || []).includes(norm));
+  // Build detail table - S21: respetar filtros sidebar
+  const allowedClientIds = new Set(getFilteredClients().map(cv => cv.id));
+  const d = appData.projects.filter(p => p.status !== 'closed' && (p.norms || []).includes(norm) && allowedClientIds.has(p.clientId));
   const sorted = d.sort((a, b) => b.year - a.year || (getClient(a.clientId)?.name || '').localeCompare(getClient(b.clientId)?.name || ''));
 
   let totalJ = 0, totalR = 0, totalV = 0, totalC = 0;
@@ -4733,10 +5800,41 @@ function renderHistory() {
   const yearFilter = yearSelect.value;
   const statusFilter = document.getElementById('historyStatusFilter').value;
 
-  let projects = appData.projects.slice();
+  // S21 - Filtrar por sidebar (normativa / origen / estado) ademas de los filtros internos
+  const allowedClientIds = new Set(getFilteredClients().map(cv => cv.id));
+  let projects = appData.projects.filter(p => allowedClientIds.has(p.clientId));
   if (yearFilter !== 'all') projects = projects.filter(p => p.year === parseInt(yearFilter));
   if (statusFilter !== 'all') projects = projects.filter(p => p.status === statusFilter);
-  projects.sort((a,b) => b.year - a.year || (getClient(a.clientId)?.name||'').localeCompare(getClient(b.clientId)?.name||''));
+
+  // S24 - Ordenacion dinamica segun cabecera clicada
+  const histMargenOf = (p) => {
+    if (!(p.vendido > 0)) return -Infinity; // vendido 0 -> al final en desc
+    const coste = (p.jornadas||0) * 0.5 * (p.costJornada||400);
+    return (p.vendido - coste) / p.vendido * 100;
+  };
+  const histDir = historyTableSortDir === 'asc' ? 1 : -1;
+  projects.sort((a, b) => {
+    let cmp = 0;
+    switch (historyTableSortField) {
+      case 'name':       cmp = (getClient(a.clientId)?.name||'').localeCompare(getClient(b.clientId)?.name||'', 'es'); break;
+      case 'status':     cmp = (a.status||'').localeCompare(b.status||'', 'es'); break;
+      case 'jornadas':   cmp = (a.jornadas||0) - (b.jornadas||0); break;
+      case 'realizadas': cmp = getJornadasRealizadas(a.id) - getJornadasRealizadas(b.id); break;
+      case 'vendido':    cmp = (a.vendido||0) - (b.vendido||0); break;
+      case 'margen':     cmp = histMargenOf(a) - histMargenOf(b); break;
+      case 'year':
+      default:           cmp = (a.year||0) - (b.year||0); break;
+    }
+    cmp *= histDir;
+    // Desempate estable: anyo desc + nombre
+    if (cmp === 0) {
+      cmp = (b.year||0) - (a.year||0)
+            || (getClient(a.clientId)?.name||'').localeCompare(getClient(b.clientId)?.name||'', 'es');
+    }
+    return cmp;
+  });
+
+  updateHistorySortIndicators();
 
   const tbody = document.getElementById('historyTableBody');
   let totalJ = 0, totalR = 0, totalV = 0, totalC = 0;
@@ -4812,6 +5910,7 @@ function openClientModal(clientId) {
     document.getElementById('fClientContact').value = c.contact || '';
     document.getElementById('fClientContactName').value = c.contactName || '';
     window._otrasPersonasTemp = Array.isArray(c.otrasPersonas) ? [...c.otrasPersonas] : [];
+    window._otrasPersonasEditing = null;
     renderOtrasPersonasList();
     document.getElementById('fClientWeb').value = c.web || '';
     document.getElementById('fClientNotes').value = c.notes || '';
@@ -4848,6 +5947,7 @@ function openClientModal(clientId) {
     document.getElementById('fClientContact').value = '';
     document.getElementById('fClientContactName').value = '';
     window._otrasPersonasTemp = [];
+    window._otrasPersonasEditing = null;
     renderOtrasPersonasList();
     document.getElementById('fClientWeb').value = '';
     document.getElementById('fClientNotes').value = '';
@@ -4974,7 +6074,7 @@ function saveClient() {
       norms: [],
       phases: ['consultoria'],
       meetingDay: 0, meetingStart: '', meetingEnd: '',
-      periodificacion: 'none', customDates: [],
+      periodificacion: 'none', seriesAnchorDate: '', customDates: [],
       startDate: '', endDate: '',
       closeDate: '', closeReason: '',
       jornadas: 0, costJornada: 400, vendido: 0,
@@ -5050,6 +6150,9 @@ function openProjectModal(projectId) {
   if (isEdit) {
     const p = getProject(projectId);
     if (!p) return;
+    // S20 - Sincronizar customDates con sesiones manuales del proyecto antes de cargar el modal
+    // (garantiza que la lista "Fechas Arbitrarias" refleje sesiones creadas desde Vista Semanal/Diaria/Clientes)
+    syncCustomDatesFromSessions(projectId);
     document.getElementById('btnRenewProject').style.display = (p.status === 'active' || p.status === 'closed') ? 'inline-flex' : 'none';
     document.getElementById('fProjYear').value = p.year;
     document.getElementById('fProjStatus').value = p.status;
@@ -5065,8 +6168,10 @@ function openProjectModal(projectId) {
     document.getElementById('fPMeetingStart').value = p.meetingStart || '09:00';
     document.getElementById('fPMeetingEnd').value = p.meetingEnd || '10:00';
     document.getElementById('fPPeriod').value = p.periodificacion || 'none';
+    document.getElementById('fPSeriesAnchor').value = p.seriesAnchorDate || ''; // S30 - ancla de la serie periodica
     // Load custom dates
     window._customDatesTemp = Array.isArray(p.customDates) ? [...p.customDates] : [];
+    window._customDatesEditing = null;
     renderCustomDatesList();
     // Pre-fill custom date time inputs with project meeting times
     document.getElementById('fPCustomStart').value = p.meetingStart || '09:00';
@@ -5098,7 +6203,9 @@ function openProjectModal(projectId) {
     document.getElementById('fPMeetingStart').value = '09:00';
     document.getElementById('fPMeetingEnd').value = '10:00';
     document.getElementById('fPPeriod').value = 'none';
+    document.getElementById('fPSeriesAnchor').value = ''; // S30
     window._customDatesTemp = [];
+    window._customDatesEditing = null;
     renderCustomDatesList();
     document.getElementById('fPPhaseAdecuacion').checked = true;
     ['fPPhaseMantenimiento','fPPhaseFormacion','fPPhaseAuditInt','fPPhaseAuditCert'].forEach(id => document.getElementById(id).checked = false);
@@ -5123,9 +6230,12 @@ function openProjectModal(projectId) {
     const end = document.getElementById('fPEndDate').value;
     const showPeriodic = period !== 'none' && day && start && end && isEdit;
     document.getElementById('btnGenerateSessions').style.display = showPeriodic ? 'inline-flex' : 'none';
-    // Show custom dates block only when periodificacion = none
-    const showCustom = period === 'none' && isEdit;
-    document.getElementById('customDatesBlock').style.display = showCustom ? 'block' : 'none';
+    // S30 - Campo de anclaje de la serie: visible cuando hay periodificacion y en edicion.
+    document.getElementById('seriesAnchorBlock').style.display = (period !== 'none' && isEdit) ? 'block' : 'none';
+    // S29 - Mostrar el bloque de sesiones SIEMPRE en modo edicion (cualquier periodificacion).
+    // Asi en proyectos periodicos tambien se ve la lista de sesiones generadas para
+    // adjuntar documentos / hacer seguimiento. Antes solo se mostraba con periodificacion = none.
+    document.getElementById('customDatesBlock').style.display = isEdit ? 'block' : 'none';
   }
   document.getElementById('fPPeriod').onchange = updateGenBtnVisibility;
   document.getElementById('fPMeetingDay').onchange = updateGenBtnVisibility;
@@ -5134,6 +6244,14 @@ function openProjectModal(projectId) {
   updateGenBtnVisibility();
 
   updateProjEcoSummary();
+  // Historial solo en modo edicion (cuando ya existe el proyecto)
+  if (isEdit) {
+    _projHistoryFilter = 'all'; // reset filtro al abrir
+    renderProjectSessionsHistory(projectId);
+  } else {
+    const histSec = document.getElementById('projHistorySection');
+    if (histSec) histSec.style.display = 'none';
+  }
   modal.classList.add('show');
 }
 
@@ -5161,6 +6279,255 @@ function updateProjEcoSummary() {
   document.getElementById('projEcoDiff').textContent = formatCurrency(diff);
 }
 
+// Estado del filtro del historial de sesiones en el modal Proyecto
+// Valores posibles: 'all' | 'completed' | 'pending' | 'overdue' | 'with_acta'
+let _projHistoryFilter = 'all';
+
+// Renderiza el historial completo de sesiones del proyecto en el modal de edicion
+// Proporciona trazabilidad: lista cronologica + KPIs + filtros + acciones rapidas
+function renderProjectSessionsHistory(projectId) {
+  const section = document.getElementById('projHistorySection');
+  const listEl = document.getElementById('projHistoryList');
+  const kpisEl = document.getElementById('projHistoryKPIs');
+  const countEl = document.getElementById('projHistoryCount');
+  const filtersEl = document.getElementById('projHistoryFilters');
+  if (!section || !listEl || !kpisEl || !countEl || !filtersEl) return;
+
+  if (!projectId) {
+    section.style.display = 'none';
+    return;
+  }
+  section.style.display = 'block';
+
+  const p = getProject(projectId);
+  if (!p) { section.style.display = 'none'; return; }
+
+  // Recopilar todas las sesiones del proyecto
+  const sessions = appData.sessions
+    .filter(s => s.projectId === projectId)
+    .slice()
+    .sort((a, b) => {
+      // Orden cronologico inverso (mas recientes primero)
+      if (a.date !== b.date) return (b.date || '').localeCompare(a.date || '');
+      return (a.startTime || '').localeCompare(b.startTime || '');
+    });
+
+  countEl.textContent = '(' + sessions.length + ')';
+
+  // Calcular KPIs (siempre sobre TODAS las sesiones, no afectados por el filtro)
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const realizadas = sessions.filter(s => s.completed);
+  const jornadasReal = realizadas.reduce((sum, s) => sum + (s.jornadaRealizada || 0.5), 0);
+  const pendientes = sessions.filter(s => !s.completed && (s.date || '') >= todayStr);
+  const vencidas = sessions.filter(s => !s.completed && (s.date || '') < todayStr);
+  const conActa = sessions.filter(s => (s.acta && s.acta.trim()) || (s.actaFileName && s.actaFileData));
+
+  // Categorias para el KPI "Preservadas" (S17): manuales + auto-historicas + de otras fases
+  const manualSessions = sessions.filter(s => !s.autoGenerated);
+  const otherPhase = sessions.filter(s => s.autoGenerated && s.type !== 'consultoria');
+  const autoWithHist = sessions.filter(s => s.autoGenerated && s.type === 'consultoria' && isSessionProtected(s));
+  const preserved = sessions.filter(isSessionPreserved);
+
+  const jornadasPrev = p.jornadas || 0;
+  const avance = jornadasPrev > 0 ? (jornadasReal / jornadasPrev * 100) : 0;
+  const avanceColor = avance >= 75 ? 'var(--success)' : avance >= 40 ? 'var(--warning)' : 'var(--accent)';
+
+  // Subtexto del KPI Preservadas: desglose compacto
+  const preservedSubtext = [];
+  if (manualSessions.length) preservedSubtext.push(manualSessions.length + ' man.');
+  if (autoWithHist.length) preservedSubtext.push(autoWithHist.length + ' hist.');
+  if (otherPhase.length) preservedSubtext.push(otherPhase.length + ' otras');
+  const preservedSubLine = preservedSubtext.length ? preservedSubtext.join(' \u00B7 ') : '\u2014';
+
+  kpisEl.innerHTML = `
+    <div class="proj-history-kpi">
+      <div class="phk-label">Realizadas</div>
+      <div class="phk-value" style="color:var(--success)">${realizadas.length}</div>
+      <div style="font-size:9px;color:var(--text-light)">${jornadasReal.toFixed(1)} jorn.</div>
+    </div>
+    <div class="proj-history-kpi">
+      <div class="phk-label">Pendientes</div>
+      <div class="phk-value" style="color:var(--accent)">${pendientes.length}</div>
+      <div style="font-size:9px;color:var(--text-light)">planificadas</div>
+    </div>
+    <div class="proj-history-kpi">
+      <div class="phk-label">Vencidas</div>
+      <div class="phk-value" style="color:${vencidas.length>0 ? 'var(--danger)' : 'var(--text-light)'}">${vencidas.length}</div>
+      <div style="font-size:9px;color:var(--text-light)">sin completar</div>
+    </div>
+    <div class="proj-history-kpi">
+      <div class="phk-label">Avance</div>
+      <div class="phk-value" style="color:${avanceColor}">${avance.toFixed(0)}%</div>
+      <div style="font-size:9px;color:var(--text-light)">${conActa.length} con acta</div>
+    </div>
+    <div class="proj-history-kpi" title="Sesiones que NO se eliminan al regenerar">
+      <div class="phk-label">Preservadas</div>
+      <div class="phk-value" style="color:var(--primary)">${preserved.length}</div>
+      <div style="font-size:9px;color:var(--text-light)">${preservedSubLine}</div>
+    </div>
+  `;
+
+  // Renderizar barra de filtros (con contadores reales)
+  const filterDefs = [
+    { key: 'all',       label: 'Todas',                 count: sessions.length },
+    { key: 'completed', label: '\u2705 Realizadas',     count: realizadas.length },
+    { key: 'pending',   label: '\u23F1 Pendientes',     count: pendientes.length },
+    { key: 'overdue',   label: '\u26A0 Vencidas',       count: vencidas.length },
+    { key: 'with_acta', label: '\u{1F4DD} Con acta',    count: conActa.length },
+    { key: 'preserved', label: '\u{1F512} Preservadas', count: preserved.length }
+  ];
+  filtersEl.innerHTML = filterDefs.map(f => `
+    <button type="button" class="proj-history-filter ${_projHistoryFilter===f.key?'active':''}"
+            onclick="setProjectHistoryFilter('${f.key}')">
+      ${f.label} (${f.count})
+    </button>
+  `).join('');
+
+  // Aplicar filtro activo
+  let filtered = sessions;
+  if (_projHistoryFilter === 'completed') filtered = realizadas;
+  else if (_projHistoryFilter === 'pending') filtered = pendientes;
+  else if (_projHistoryFilter === 'overdue') filtered = vencidas;
+  else if (_projHistoryFilter === 'with_acta') filtered = conActa;
+  else if (_projHistoryFilter === 'preserved') filtered = preserved;
+
+  // Empty state contextual segun el filtro
+  if (filtered.length === 0) {
+    const emptyMessages = {
+      all: 'No hay sesiones registradas todavia para este proyecto.',
+      completed: 'No hay sesiones marcadas como completadas.',
+      pending: 'No hay sesiones pendientes (planificadas a futuro).',
+      overdue: '\u00A1No hay sesiones vencidas! Todo al d\u00EDa.',
+      with_acta: 'Ninguna sesion tiene acta o adjunto.',
+      preserved: 'No hay sesiones preservadas. Todas las sesiones auto-generadas estan vacias.'
+    };
+    listEl.innerHTML = '<div class="proj-history-empty">' + (emptyMessages[_projHistoryFilter] || emptyMessages.all) + '</div>';
+    return;
+  }
+
+  const dayNames = ['Dom', 'Lun', 'Mar', 'Mie', 'Jue', 'Vie', 'Sab'];
+  listEl.innerHTML = filtered.map(s => {
+    const dt = s.date ? new Date(s.date + 'T00:00:00') : null;
+    const dayLabel = dt ? dayNames[dt.getDay()] : '';
+    const dateLabel = s.date ? s.date.slice(8, 10) + '/' + s.date.slice(5, 7) + '/' + s.date.slice(0, 4) : '?';
+    const isFuture = (s.date || '') >= todayStr;
+    const stateIcon = s.completed
+      ? '<span title="Completada" style="color:var(--success)">&#9989;</span>'
+      : isFuture
+        ? '<span title="Planificada" style="color:var(--accent)">&#9201;</span>'
+        : '<span title="Vencida sin completar" style="color:var(--danger)">&#9888;</span>';
+    const hasActa = s.acta && s.acta.trim();
+    const hasAttach = s.actaFileName && s.actaFileData;
+    const isPreserved = isSessionPreserved(s);
+    // Tooltip diferenciado segun motivo de preservacion
+    let preservedTooltip = '';
+    if (isPreserved) {
+      if (!s.autoGenerated) {
+        preservedTooltip = 'Sesion manual: nunca se elimina automaticamente al regenerar';
+      } else if (s.type !== 'consultoria') {
+        preservedTooltip = 'Sesion de otra fase: nunca se elimina al regenerar consultoria';
+      } else {
+        preservedTooltip = 'Sesion con historico: preservada (completada, con acta, adjunto, notas o fecha pasada)';
+      }
+    }
+    const icons = (hasActa ? '<span title="Tiene acta">&#128221;</span>' : '') +
+                  (hasAttach ? '<span title="Adjunto: '+escHtml(s.actaFileName)+'">&#128206;</span>' : '') +
+                  (s.autoGenerated ? '<span title="Auto-generada" style="opacity:0.6">&#9881;</span>' : '') +
+                  (isPreserved ? '<span title="'+preservedTooltip+'" style="color:var(--primary)">&#128274;</span>' : '');
+    const phaseLabel = PHASE_LABELS[s.type] || s.type;
+    const phaseCls = (s.type || 'consultoria').replace('_', '-');
+    const stateCls = s.completed ? 'completed' : (isFuture ? '' : 'pending');
+
+    // Boton de accion contextual (Completar / Reabrir / nada si es futura no completada)
+    let actionBtn = '';
+    if (s.completed) {
+      actionBtn = `<button class="proj-history-action-btn btn-reopen" onclick="toggleSessionCompleted(event, ${s.id})" title="Marcar como no completada">&#8634; Reabrir</button>`;
+    } else if (!isFuture) {
+      actionBtn = `<button class="proj-history-action-btn btn-complete" onclick="toggleSessionCompleted(event, ${s.id})" title="Marcar como completada">&#10003; Completar</button>`;
+    }
+
+    return `
+      <div class="proj-history-item ${stateCls}" onclick="openSessionFromProjectModal(${s.id})">
+        <div>
+          <div class="phi-date">${dateLabel}</div>
+          <div class="phi-day">${dayLabel}</div>
+        </div>
+        <div class="phi-time">${escHtml(s.startTime||'')} - ${escHtml(s.endTime||'')}</div>
+        <div><span class="phase-badge ${phaseCls}">${escHtml(phaseLabel)}</span></div>
+        <div class="phi-jorn">${(s.jornadaRealizada ?? 0.5).toFixed(2)}j</div>
+        <div class="phi-icons">${icons}</div>
+        <div style="font-size:16px">${stateIcon}</div>
+        <div>${actionBtn}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+// Cambia el filtro activo del historial de sesiones y re-renderiza
+function setProjectHistoryFilter(filter) {
+  _projHistoryFilter = filter;
+  const projIdVal = document.getElementById('editProjectId').value;
+  const projId = projIdVal ? parseInt(projIdVal) : null;
+  if (projId) renderProjectSessionsHistory(projId);
+}
+
+// Marca/desmarca manualmente una sesion como completada desde el historial del modal proyecto
+// stopPropagation evita que se abra el modal de sesion al pulsar el boton
+function toggleSessionCompleted(event, sessionId) {
+  if (event) event.stopPropagation();
+  const s = appData.sessions.find(x => x.id === sessionId);
+  if (!s) return;
+  s.completed = !s.completed;
+  saveData();
+  // Re-render historial dentro del modal
+  const projIdVal = document.getElementById('editProjectId').value;
+  const projId = projIdVal ? parseInt(projIdVal) : null;
+  if (projId) renderProjectSessionsHistory(projId);
+  // Actualizar resumen economico (jornadas realizadas)
+  updateProjEcoSummary();
+  // Refresh global para propagar a Dashboard, Gantt, Economico, Normas, Historico
+  refreshAll();
+}
+
+// Abre el modal de sesion desde el modal de proyecto (cierra el de proyecto primero).
+// Al cerrar el modal de sesion se reabre automaticamente el modal proyecto (flag _returnToProjectModalId).
+function openSessionFromProjectModal(sessionId) {
+  const projIdVal = document.getElementById('editProjectId').value;
+  const returnProjId = projIdVal ? parseInt(projIdVal) : null;
+  if (returnProjId) window._returnToProjectModalId = returnProjId;
+  closeProjectModal();
+  // Pequeno delay para que la transicion de cierre no interfiera
+  setTimeout(() => openSessionModal(sessionId), 100);
+}
+
+// Abre el modal de sesion para crear una reunion EXTRA ad-hoc del proyecto actual.
+// La sesion se crea con autoGenerated=false (manual), por lo que isSessionPreserved() la
+// protegera del regenerador periodico (S17). Tras guardar/cancelar/eliminar, se reabre
+// el modal Proyecto con el historial refrescado (flag _returnToProjectModalId).
+// Repetible: el boton sigue visible, permitiendo anyadir varias reuniones extra seguidas.
+function addExtraSessionFromProjectModal() {
+  const projIdVal = document.getElementById('editProjectId').value;
+  const projId = projIdVal ? parseInt(projIdVal) : null;
+  if (!projId) {
+    alert('Guarda el proyecto primero antes de anyadir reuniones extra.');
+    return;
+  }
+  window._returnToProjectModalId = projId;
+  closeProjectModal();
+  // Pequeno delay para que la transicion de cierre no interfiera
+  setTimeout(() => openSessionModal(null, projId), 100);
+}
+
+// Si hay un flag de retorno activo, reabre el modal de proyecto correspondiente.
+// Llamado desde saveSession, deleteSession y closeSessionModal para mantener al usuario
+// en el contexto del modal Proyecto cuando vino desde ahi.
+function _returnToProjectModalIfNeeded() {
+  const returnId = window._returnToProjectModalId;
+  if (!returnId) return;
+  window._returnToProjectModalId = null;
+  setTimeout(() => openProjectModal(returnId), 150);
+}
+
 function closeProjectModal() {
   document.getElementById('projectModal').classList.remove('show');
 }
@@ -5176,6 +6543,10 @@ function generatePeriodicSessionsFromModal() {
   const meetingEnd = document.getElementById('fPMeetingEnd').value || '10:00';
   const startDate = document.getElementById('fPStartDate').value;
   const endDate = document.getElementById('fPEndDate').value;
+  // S30 - Ancla de la serie: si se indica, la cadencia se recalcula desde esta fecha;
+  // si esta vacia, se usa la fecha de inicio del proyecto (comportamiento previo).
+  const seriesAnchor = document.getElementById('fPSeriesAnchor').value || '';
+  const anchorDate = seriesAnchor || startDate;
 
   if (!period || period === 'none') { alert('Selecciona una periodificacion'); return; }
   if (!meetingDay) { alert('Selecciona un dia de reunion'); return; }
@@ -5185,29 +6556,53 @@ function generatePeriodicSessionsFromModal() {
   const dayName = DAY_NAMES[meetingDay];
   const periodLabel = PERIOD_LABELS[period];
 
-  // Calculate how many sessions will be generated
-  const dates = calcPeriodicDates(meetingDay, weekInterval, startDate, endDate);
+  // Calcular fechas teoricas a generar (S30 - ancladas en anchorDate, acotadas por endDate)
+  const dates = calcPeriodicDates(meetingDay, weekInterval, anchorDate, endDate);
   if (dates.length === 0) { alert('No se pueden generar sesiones con estos parametros'); return; }
 
-  // Count existing auto-generated sessions that will be removed
-  const existingAuto = appData.sessions.filter(s => s.projectId === projId && s.autoGenerated && s.type === 'consultoria');
+  // Categorizar todas las sesiones del proyecto
+  const projSessions = appData.sessions.filter(s => s.projectId === projId);
+  const manualSessions = projSessions.filter(s => !s.autoGenerated);
+  const otherPhaseSessions = projSessions.filter(s => s.autoGenerated && s.type !== 'consultoria');
+  const autoProtected = projSessions.filter(s => s.autoGenerated && s.type === 'consultoria' && isSessionProtected(s));
+  const removableAuto = projSessions.filter(s => s.autoGenerated && s.type === 'consultoria' && !isSessionProtected(s));
 
-  const msg = existingAuto.length > 0
-    ? `Se eliminaran ${existingAuto.length} sesiones auto-generadas existentes y se crearan ${dates.length} nuevas sesiones (${periodLabel}, ${dayName} ${meetingStart}-${meetingEnd}, del ${startDate} al ${endDate}).\n\nContinuar?`
-    : `Se crearan ${dates.length} sesiones de consultoria (${periodLabel}, ${dayName} ${meetingStart}-${meetingEnd}, del ${startDate} al ${endDate}).\n\nContinuar?`;
+  // Deduplicacion universal: cualquier sesion preservada (cualquier fase) bloquea nuevas fechas iguales
+  const keptSessions = projSessions.filter(isSessionPreserved);
+  const keptKeys = new Set(keptSessions.map(s => `${s.date}|${s.startTime}|${s.endTime}`));
 
-  if (!confirm(msg)) return;
+  const newDates = dates.filter(d => !keptKeys.has(`${d}|${meetingStart}|${meetingEnd}`));
+  const duplicates = dates.length - newDates.length;
 
-  // First save the project with updated periodificacion
+  // Mensaje de confirmacion enriquecido
+  const totalPreserved = manualSessions.length + otherPhaseSessions.length + autoProtected.length;
+  const breakdown = [];
+  if (manualSessions.length) breakdown.push(`${manualSessions.length} manual(es)`);
+  if (autoProtected.length) breakdown.push(`${autoProtected.length} con historico`);
+  if (otherPhaseSessions.length) breakdown.push(`${otherPhaseSessions.length} de otras fases`);
+
+  const msgLines = [];
+  // S30 - indicar el ancla de la serie cuando difiere de la fecha de inicio del proyecto
+  msgLines.push(`\u{1F4C5} La serie se recalcula desde ${anchorDate}${seriesAnchor ? ' (ancla)' : ' (fecha inicio)'}: ${dayName} ${periodLabel}.`);
+  if (totalPreserved > 0) msgLines.push(`\u2705 Se PRESERVARAN ${totalPreserved} sesion(es) (${breakdown.join(', ')}).`);
+  if (removableAuto.length > 0) msgLines.push(`\u{1F5D1}\uFE0F  Se eliminaran ${removableAuto.length} sesion(es) auto-generadas vacias (sin contenido y de fecha futura).`);
+  if (duplicates > 0) msgLines.push(`\u23ED\uFE0F  ${duplicates} fecha(s) coinciden con sesiones ya existentes y se omitiran (sin duplicar).`);
+  msgLines.push(`\u2795 Se crearan ${newDates.length} sesion(es) NUEVAS (${periodLabel}, ${dayName} ${meetingStart}-${meetingEnd}, hasta ${endDate}).`);
+  msgLines.push('');
+  msgLines.push('Continuar?');
+
+  if (!confirm(msgLines.join('\n'))) return;
+
+  // Guardar el proyecto con la nueva periodificacion
   saveProject();
 
-  // Remove existing auto-generated consultoria sessions for this project
-  appData.sessions = appData.sessions.filter(s => !(s.projectId === projId && s.autoGenerated && s.type === 'consultoria'));
+  // Eliminar solo las sesiones auto-generadas de consultoria sin historico (todas las demas se preservan)
+  appData.sessions = appData.sessions.filter(s => s.projectId !== projId || isSessionPreserved(s));
 
-  // Generate new sessions
+  // Anyadir las nuevas (solo las no duplicadas)
   const today = new Date();
   let maxId = appData.sessions.reduce((max, s) => Math.max(max, s.id || 0), 0);
-  for (const d of dates) {
+  for (const d of newDates) {
     appData.sessions.push({
       id: ++maxId,
       projectId: projId,
@@ -5218,18 +6613,36 @@ function generatePeriodicSessionsFromModal() {
       jornadaRealizada: 0.5,
       autoGenerated: true,
       notes: '',
+      acta: '',
+      actaFileName: '',
+      actaFileData: '',
+      actaFileSize: 0,
       completed: new Date(d) < today
     });
   }
 
+  // S29 - sincronizar customDates con las sesiones recien generadas para que la
+  // lista del modal (con clips de documento) refleje las periodicas creadas.
+  syncCustomDatesFromSessions(projId);
+
   saveData();
   refreshAll();
 
-  // Refresh timeline in client modal if open
+  // Refresh timeline en modal cliente si esta abierto
   const cid = document.getElementById('editClientId').value;
   if (cid) renderProjectTimeline(parseInt(cid));
 
-  alert(`${dates.length} sesiones generadas correctamente`);
+  // Resumen final con todos los contadores
+  const summary = [];
+  summary.push(`\u2795 ${newDates.length} sesion(es) nueva(s) creada(s)`);
+  if (totalPreserved > 0) summary.push(`\u2705 ${totalPreserved} sesion(es) preservada(s) (${breakdown.join(', ')})`);
+  if (removableAuto.length > 0) summary.push(`\u{1F5D1}\uFE0F  ${removableAuto.length} sesion(es) vacia(s) reemplazada(s)`);
+  if (duplicates > 0) summary.push(`\u23ED\uFE0F  ${duplicates} duplicado(s) omitido(s)`);
+  alert('Generacion completada:\n' + summary.join('\n'));
+
+  // S29 - saveProject() cerro el modal; lo reabrimos para que el usuario vea
+  // la lista de sesiones periodicas generadas (con los clips para adjuntar documentos).
+  setTimeout(() => openProjectModal(projId), 100);
 }
 
 // Calculate dates for periodic meetings
@@ -5270,13 +6683,83 @@ function addCustomDate() {
   }
   window._customDatesTemp.push({ date, startTime, endTime });
   window._customDatesTemp.sort((a, b) => a.date.localeCompare(b.date));
+  // Descartar cualquier edicion en curso al anyadir nueva fecha
+  window._customDatesEditing = null;
   renderCustomDatesList();
   document.getElementById('fPCustomDate').value = '';
 }
 
 function removeCustomDate(idx) {
   window._customDatesTemp.splice(idx, 1);
+  // Descartar edicion al eliminar (los indices se desplazan)
+  window._customDatesEditing = null;
   renderCustomDatesList();
+}
+
+// Activa el modo edicion inline para una fila del listado de Fechas Arbitrarias
+function editCustomDate(idx) {
+  window._customDatesEditing = idx;
+  renderCustomDatesList();
+  setTimeout(() => {
+    const el = document.getElementById('fEditCustomDate_' + idx);
+    if (el) el.focus();
+  }, 50);
+}
+
+// Guarda los cambios de la fila en edicion y vuelve a modo lectura
+function saveEditCustomDate(idx) {
+  const dateEl = document.getElementById('fEditCustomDate_' + idx);
+  const startEl = document.getElementById('fEditCustomStart_' + idx);
+  const endEl = document.getElementById('fEditCustomEnd_' + idx);
+  if (!dateEl || !startEl || !endEl) return;
+  const date = dateEl.value;
+  const startTime = startEl.value;
+  const endTime = endEl.value;
+  if (!date) { alert('Selecciona una fecha'); return; }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { alert('Formato de fecha invalido'); return; }
+  if (!/^\d{2}:\d{2}$/.test(startTime) || !/^\d{2}:\d{2}$/.test(endTime)) { alert('Formato de hora invalido'); return; }
+  // Duplicado excluyendo el propio indice
+  if (window._customDatesTemp.some((d, i) => i !== idx && d.date === date)) {
+    alert('Esa fecha ya esta en la lista'); return;
+  }
+  window._customDatesTemp[idx] = { date, startTime, endTime };
+  window._customDatesTemp.sort((a, b) => a.date.localeCompare(b.date));
+  window._customDatesEditing = null;
+  renderCustomDatesList();
+}
+
+// Cancela la edicion sin guardar
+function cancelEditCustomDate() {
+  window._customDatesEditing = null;
+  renderCustomDatesList();
+}
+
+// S28 - Localiza la sesion real que corresponde a una fecha arbitraria (misma clave date|start|end)
+function findSessionForCustomDate(projId, d) {
+  if (!projId || !d) return null;
+  return appData.sessions.find(s =>
+    s.projectId === projId &&
+    s.date === d.date && s.startTime === d.startTime && s.endTime === d.endTime
+  ) || null;
+}
+
+// S28 - Abre el modal de sesion para gestionar documentos/acta de una fecha arbitraria.
+// Reutiliza el patron S19 (_returnToProjectModalId) para volver al modal de proyecto al cerrar.
+function openSessionDocFromCustomDate(idx) {
+  const projIdVal = document.getElementById('editProjectId').value;
+  const projId = projIdVal ? parseInt(projIdVal) : null;
+  if (!projId) { alert('Guarda el proyecto primero antes de gestionar documentos.'); return; }
+  const d = (window._customDatesTemp || [])[idx];
+  if (!d) return;
+  const sess = findSessionForCustomDate(projId, d);
+  if (!sess) {
+    alert('Esta fecha aun no tiene sesion generada.\n\nPulsa "Generar sesiones para N fechas" primero y despues podras adjuntar documentos a la reunion.');
+    return;
+  }
+  window._returnToProjectModalId = projId;
+  closeProjectModal();
+  // Abrir el modal de sesion con la seccion de adjuntos auto-expandida (flag S28)
+  setTimeout(() => openSessionModal(sess.id, null, null, true), 100);
 }
 
 function renderCustomDatesList() {
@@ -5288,19 +6771,44 @@ function renderCustomDatesList() {
     d && dateRx.test(d.date) && timeRx.test(d.startTime) && timeRx.test(d.endTime)
   );
   window._customDatesTemp = list; // clean invalid entries
+  const editingIdx = (typeof window._customDatesEditing === 'number') ? window._customDatesEditing : null;
 
   if (list.length === 0) {
     container.innerHTML = '<div style="font-size:11px;color:var(--text-light);padding:4px 0">No hay fechas configuradas</div>';
   } else {
     container.innerHTML = list.map((d, i) => {
+      if (i === editingIdx) {
+        // Modo edicion inline con inputs date/time
+        const kdHandler = `if(event.key==='Enter'){event.preventDefault();saveEditCustomDate(${i});}else if(event.key==='Escape'){event.preventDefault();cancelEditCustomDate();}`;
+        return `<div style="display:flex;align-items:center;gap:6px;padding:4px 8px;background:var(--bg-card);border:1px solid var(--accent);border-radius:4px;margin-bottom:3px;font-size:12px">
+          <input type="date" id="fEditCustomDate_${i}" value="${escHtml(d.date)}" onkeydown="${kdHandler}" style="padding:4px 6px;border:1px solid var(--border);border-radius:4px;font-size:12px">
+          <input type="time" id="fEditCustomStart_${i}" value="${escHtml(d.startTime)}" onkeydown="${kdHandler}" style="padding:4px 6px;border:1px solid var(--border);border-radius:4px;font-size:12px">
+          <span style="color:var(--text-light)">a</span>
+          <input type="time" id="fEditCustomEnd_${i}" value="${escHtml(d.endTime)}" onkeydown="${kdHandler}" style="padding:4px 6px;border:1px solid var(--border);border-radius:4px;font-size:12px">
+          <button type="button" onclick="saveEditCustomDate(${i})" style="margin-left:auto;background:none;border:none;color:var(--success);cursor:pointer;font-size:16px;padding:0 4px" title="Guardar cambios (Enter)">&#10003;</button>
+          <button type="button" onclick="cancelEditCustomDate()" style="background:none;border:none;color:var(--text-light);cursor:pointer;font-size:16px;padding:0 4px" title="Cancelar (Esc)">&times;</button>
+        </div>`;
+      }
       const dt = new Date(d.date);
       const dayName = DAY_NAMES[dt.getDay()]?.substring(0, 3) || '';
+      // S28 - estado de documento de la sesion asociada a esta fecha
+      const _projIdVal = document.getElementById('editProjectId')?.value;
+      const _projId = _projIdVal ? parseInt(_projIdVal) : null;
+      const _sess = findSessionForCustomDate(_projId, d);
+      const _hasDoc = !!(_sess && ((_sess.actaFileName && _sess.actaFileData) || (_sess.acta && _sess.acta.trim())));
+      const _docTitle = !_sess ? 'Sin sesion generada (genera primero)'
+        : (_hasDoc ? ('Documento: ' + escHtml(_sess.actaFileName || 'acta de texto')) : 'Adjuntar documento / acta');
+      const _docStyle = _hasDoc
+        ? 'color:var(--accent);opacity:1'
+        : (_sess ? 'color:var(--text-light);opacity:0.55' : 'color:var(--text-light);opacity:0.3');
       // All values are validated by regex above, safe to interpolate
       return `<div style="display:flex;align-items:center;gap:8px;padding:4px 8px;background:var(--bg);border-radius:4px;margin-bottom:3px;font-size:12px">
         <span style="font-weight:600;min-width:85px">${escHtml(d.date.split('-').reverse().join('/'))}</span>
         <span style="color:var(--text-light)">${escHtml(dayName)}</span>
         <span>${escHtml(d.startTime)} - ${escHtml(d.endTime)}</span>
-        <button type="button" onclick="removeCustomDate(${i})" style="margin-left:auto;background:none;border:none;color:var(--danger);cursor:pointer;font-size:14px;padding:0 4px" title="Eliminar">&times;</button>
+        <button type="button" onclick="openSessionDocFromCustomDate(${i})" style="margin-left:auto;background:none;border:none;cursor:pointer;font-size:14px;padding:0 4px;${_docStyle}" title="${_docTitle}">&#128206;</button>
+        <button type="button" onclick="editCustomDate(${i})" style="background:none;border:none;color:var(--accent);cursor:pointer;font-size:14px;padding:0 4px" title="Editar">&#9998;</button>
+        <button type="button" onclick="removeCustomDate(${i})" style="background:none;border:none;color:var(--danger);cursor:pointer;font-size:14px;padding:0 4px" title="Eliminar">&times;</button>
       </div>`;
     }).join('');
   }
@@ -5319,25 +6827,47 @@ function generateCustomDateSessions() {
   const list = window._customDatesTemp || [];
   if (list.length === 0) { alert('No hay fechas configuradas'); return; }
 
-  // Count existing auto-generated that will be removed
-  const existingAuto = appData.sessions.filter(s => s.projectId === projId && s.autoGenerated && s.type === 'consultoria');
+  // Categorizar todas las sesiones del proyecto
+  const projSessions = appData.sessions.filter(s => s.projectId === projId);
+  const manualSessions = projSessions.filter(s => !s.autoGenerated);
+  const otherPhaseSessions = projSessions.filter(s => s.autoGenerated && s.type !== 'consultoria');
+  const autoProtected = projSessions.filter(s => s.autoGenerated && s.type === 'consultoria' && isSessionProtected(s));
+  const removableAuto = projSessions.filter(s => s.autoGenerated && s.type === 'consultoria' && !isSessionProtected(s));
 
-  const msg = existingAuto.length > 0
-    ? `Se eliminaran ${existingAuto.length} sesiones auto-generadas existentes y se crearan ${list.length} nuevas sesiones con horarios individuales.\n\nContinuar?`
-    : `Se crearan ${list.length} sesiones de consultoria con horarios individuales.\n\nContinuar?`;
+  // Deduplicacion universal: clave fecha + horario INDIVIDUAL (cada custom date tiene su propio start/end)
+  const keptSessions = projSessions.filter(isSessionPreserved);
+  const keptKeys = new Set(keptSessions.map(s => `${s.date}|${s.startTime}|${s.endTime}`));
 
-  if (!confirm(msg)) return;
+  const newList = list.filter(d => !keptKeys.has(`${d.date}|${d.startTime}|${d.endTime}`));
+  const duplicates = list.length - newList.length;
 
-  // Save project first (to persist customDates)
+  // Mensaje de confirmacion enriquecido
+  const totalPreserved = manualSessions.length + otherPhaseSessions.length + autoProtected.length;
+  const breakdown = [];
+  if (manualSessions.length) breakdown.push(`${manualSessions.length} manual(es)`);
+  if (autoProtected.length) breakdown.push(`${autoProtected.length} con historico`);
+  if (otherPhaseSessions.length) breakdown.push(`${otherPhaseSessions.length} de otras fases`);
+
+  const msgLines = [];
+  if (totalPreserved > 0) msgLines.push(`\u2705 Se PRESERVARAN ${totalPreserved} sesion(es) (${breakdown.join(', ')}).`);
+  if (removableAuto.length > 0) msgLines.push(`\u{1F5D1}\uFE0F  Se eliminaran ${removableAuto.length} sesion(es) auto-generadas vacias (sin contenido y de fecha futura).`);
+  if (duplicates > 0) msgLines.push(`\u23ED\uFE0F  ${duplicates} fecha(s) coinciden con sesiones ya existentes y se omitiran (sin duplicar).`);
+  msgLines.push(`\u2795 Se crearan ${newList.length} sesion(es) NUEVAS con horarios individuales.`);
+  msgLines.push('');
+  msgLines.push('Continuar?');
+
+  if (!confirm(msgLines.join('\n'))) return;
+
+  // Guardar el proyecto con las nuevas customDates
   saveProject();
 
-  // Remove existing auto-generated consultoria sessions
-  appData.sessions = appData.sessions.filter(s => !(s.projectId === projId && s.autoGenerated && s.type === 'consultoria'));
+  // Eliminar solo las auto-generadas de consultoria sin historico (las demas se preservan)
+  appData.sessions = appData.sessions.filter(s => s.projectId !== projId || isSessionPreserved(s));
 
-  // Generate sessions
+  // Anyadir las nuevas
   const today = new Date();
   let maxId = appData.sessions.reduce((max, s) => Math.max(max, s.id || 0), 0);
-  for (const d of list) {
+  for (const d of newList) {
     appData.sessions.push({
       id: ++maxId,
       projectId: projId,
@@ -5348,15 +6878,31 @@ function generateCustomDateSessions() {
       jornadaRealizada: 0.5,
       autoGenerated: true,
       notes: '',
+      acta: '',
+      actaFileName: '',
+      actaFileData: '',
+      actaFileSize: 0,
       completed: new Date(d.date) < today
     });
   }
+
+  // S29 - sincronizar customDates con las sesiones recien generadas.
+  syncCustomDatesFromSessions(projId);
 
   saveData();
   refreshAll();
   const cid = document.getElementById('editClientId').value;
   if (cid) renderProjectTimeline(parseInt(cid));
-  alert(`${list.length} sesiones generadas correctamente`);
+
+  const summary = [];
+  summary.push(`\u2795 ${newList.length} sesion(es) nueva(s) creada(s)`);
+  if (totalPreserved > 0) summary.push(`\u2705 ${totalPreserved} sesion(es) preservada(s) (${breakdown.join(', ')})`);
+  if (removableAuto.length > 0) summary.push(`\u{1F5D1}\uFE0F  ${removableAuto.length} sesion(es) vacia(s) reemplazada(s)`);
+  if (duplicates > 0) summary.push(`\u23ED\uFE0F  ${duplicates} duplicado(s) omitido(s)`);
+  alert('Generacion completada:\n' + summary.join('\n'));
+
+  // S29 - saveProject() cerro el modal; lo reabrimos con la lista actualizada.
+  setTimeout(() => openProjectModal(projId), 100);
 }
 
 function saveProject() {
@@ -5380,6 +6926,8 @@ function saveProject() {
   if (document.getElementById('fPPhaseFormacion').checked) phases.push('formacion');
   if (document.getElementById('fPPhaseAuditInt').checked) phases.push('audit_int');
   if (document.getElementById('fPPhaseAuditCert').checked) phases.push('audit_cert');
+  // S25 - Invariante: todo proyecto tiene al menos una fase. Si se desmarcaron todas, forzar Adecuacion.
+  if (phases.length === 0) phases.push('consultoria');
 
   const status = document.getElementById('fProjStatus').value;
   const projData = {
@@ -5392,6 +6940,7 @@ function saveProject() {
     meetingStart: document.getElementById('fPMeetingStart').value,
     meetingEnd: document.getElementById('fPMeetingEnd').value,
     periodificacion: document.getElementById('fPPeriod').value || 'none',
+    seriesAnchorDate: document.getElementById('fPSeriesAnchor').value || '', // S30 - ancla de la serie periodica
     customDates: window._customDatesTemp || [],
     startDate: document.getElementById('fPStartDate').value,
     endDate: document.getElementById('fPEndDate').value,
@@ -5431,7 +6980,30 @@ function saveProject() {
 
 function deleteProject() {
   const id = parseInt(document.getElementById('editProjectId').value);
-  if (!confirm('Eliminar este proyecto y todas sus sesiones?')) return;
+  const projSessions = appData.sessions.filter(s => s.projectId === id);
+
+  // PROTECCION FUERTE: bloquear eliminacion si hay cualquier sesion que se preserve al regenerar
+  // (manuales, con historico, de otras fases). El historico y la planificacion siempre se conservan.
+  const preservedSessions = projSessions.filter(isSessionPreserved);
+  if (preservedSessions.length > 0) {
+    const manualCount = projSessions.filter(s => !s.autoGenerated).length;
+    const historicCount = projSessions.filter(s => s.autoGenerated && s.type === 'consultoria' && isSessionProtected(s)).length;
+    const otherPhaseCount = projSessions.filter(s => s.autoGenerated && s.type !== 'consultoria').length;
+    const detail = [];
+    if (manualCount) detail.push(manualCount + ' manual(es)');
+    if (historicCount) detail.push(historicCount + ' con historico');
+    if (otherPhaseCount) detail.push(otherPhaseCount + ' de otras fases');
+
+    alert('No se puede eliminar este proyecto:\n\n' +
+          'Tiene ' + preservedSessions.length + ' sesion(es) que deben preservarse (' + detail.join(', ') + ').\n\n' +
+          'Para retirar el proyecto sin perder trazabilidad:\n' +
+          '1. Cambia su estado a "Cerrado".\n' +
+          '2. Indica el motivo (Completado / Cancelado / Renovado).\n\n' +
+          'El historico y la planificacion manual siempre se conservan por auditoria.');
+    return;
+  }
+
+  if (!confirm('Eliminar este proyecto y sus ' + projSessions.length + ' sesion(es) planificadas?')) return;
   appData.projects = appData.projects.filter(p => p.id !== id);
   appData.sessions = appData.sessions.filter(s => s.projectId !== id);
   saveData();
@@ -5457,7 +7029,7 @@ function renewProjectFromModal() {
 // ====================================================================
 // SESSION MODAL (now uses projectId)
 // ====================================================================
-function openSessionModal(sessionId, projectId, dateStr) {
+function openSessionModal(sessionId, projectId, dateStr, expandActa) {
   const modal = document.getElementById('sessionModal');
   const isEdit = sessionId != null;
   document.getElementById('btnDeleteSession').style.display = isEdit ? 'block' : 'none';
@@ -5518,21 +7090,41 @@ function openSessionModal(sessionId, projectId, dateStr) {
   renderActaFileInfo();
   updateSessionProgressInfo();
   document.getElementById('sProject').onchange = updateSessionProgressInfo;
+
+  // Auto-expand acta section if there is acta text or an attachment,
+  // o si se solicita explicitamente (S28 - abrir desde Fechas Arbitrarias para gestionar documentos)
+  const actaDetails = modal.querySelector('details');
+  if (actaDetails) {
+    const hasActa = document.getElementById('fSessionActa').value.trim() !== '';
+    const hasAttach = _actaFileName && _actaFileData;
+    actaDetails.open = !!(hasActa || hasAttach || expandActa);
+  }
+
   modal.classList.add('show');
 }
 
 function closeSessionModal() {
   document.getElementById('sessionModal').classList.remove('show');
+  // Si el modal de sesion fue abierto desde el modal de proyecto, volver a el con el historial refrescado
+  _returnToProjectModalIfNeeded();
 }
 
 function saveSession() {
   const id = document.getElementById('sEditIdx').value;
   const isEdit = id !== '';
 
+  // Override manual de completed: si la sesion ya estaba marcada como completada
+  // (manualmente desde el historial del proyecto o automaticamente), se respeta.
+  // Caso contrario, se calcula automaticamente segun la fecha (fecha pasada = completada).
+  const dateValue = document.getElementById('sDate').value;
+  const autoCompleted = dateValue ? new Date(dateValue) < new Date() : false;
+  const existingSession = isEdit ? appData.sessions.find(s => s.id === parseInt(id)) : null;
+  const completedFinal = existingSession?.completed === true ? true : autoCompleted;
+
   const sessionData = {
     projectId: parseInt(document.getElementById('sProject').value),
     type: document.getElementById('sType').value,
-    date: document.getElementById('sDate').value,
+    date: dateValue,
     startTime: document.getElementById('sStart').value,
     endTime: document.getElementById('sEnd').value,
     jornadaRealizada: parseFloat(document.getElementById('sJornada').value) || 0.5,
@@ -5541,7 +7133,7 @@ function saveSession() {
     actaFileName: _actaFileName,
     actaFileData: _actaFileData,
     actaFileSize: _actaFileSize,
-    completed: new Date(document.getElementById('sDate').value) < new Date()
+    completed: completedFinal
   };
 
   if (!sessionData.date) { alert('La fecha es obligatoria'); return; }
@@ -5558,15 +7150,23 @@ function saveSession() {
     if (!confirm(`ATENCION: Esta sesion se solapa con ${c?.name||'?'} (${existing[0].startTime}-${existing[0].endTime}). Guardar de todas formas?`)) return;
   }
 
+  let oldProjectId = null;
   if (isEdit) {
     const idx = appData.sessions.findIndex(s => s.id === parseInt(id));
     if (idx >= 0) {
+      oldProjectId = appData.sessions[idx].projectId;
       appData.sessions[idx] = {...appData.sessions[idx], ...sessionData};
     }
   } else {
     const maxId = appData.sessions.reduce((max, s) => Math.max(max, s.id||0), 0);
     sessionData.id = maxId + 1;
     appData.sessions.push(sessionData);
+  }
+
+  // S20 - Sync Sesion -> customDates (solo proyectos sin periodificar)
+  syncCustomDatesFromSessions(sessionData.projectId);
+  if (oldProjectId != null && oldProjectId !== sessionData.projectId) {
+    syncCustomDatesFromSessions(oldProjectId);
   }
 
   saveData();
@@ -5577,7 +7177,12 @@ function saveSession() {
 function deleteSession() {
   const id = parseInt(document.getElementById('sEditIdx').value);
   if (!confirm('Eliminar esta sesion?')) return;
+  // S20 - capturar projectId ANTES del filtrado para poder sincronizar customDates
+  const sessionToDelete = appData.sessions.find(s => s.id === id);
+  const projIdToSync = sessionToDelete ? sessionToDelete.projectId : null;
   appData.sessions = appData.sessions.filter(s => s.id !== id);
+  // S20 - Sync Sesion -> customDates (solo proyectos sin periodificar)
+  if (projIdToSync != null) syncCustomDatesFromSessions(projIdToSync);
   saveData();
   closeSessionModal();
   refreshAll();
@@ -5740,7 +7345,30 @@ function refreshAll() {
 window.addEventListener('DOMContentLoaded', () => {
   loadData();
   refreshAll();
+  // S21 - Sincronizar badges/bar con estado inicial (Cerrados desmarcado -> bar visible)
+  if (typeof updateFilterBadges === 'function') updateFilterBadges();
+  // S22 - Inicializar indicador de almacenamiento y comprobar flag fatal pendiente
+  if (typeof updateStorageIndicator === 'function') updateStorageIndicator();
+  if (localStorage.getItem(KEY_FATAL_PENDING) === '1') {
+    // Habia un fallo previo no resuelto: reabrir modal fatal
+    const m = document.getElementById('storageFatalModal');
+    if (m) {
+      const msgEl = document.getElementById('sfErrorMsg');
+      if (msgEl) msgEl.textContent = 'Fallo de guardado previo no resuelto. Exporta antes de continuar.';
+      m.classList.add('show');
+    }
+  }
+  // S22 - Oferta de auto-snapshot si critico y sin export reciente
+  if (typeof maybeOfferAutoSnapshot === 'function') maybeOfferAutoSnapshot();
 });
 </script>
+
+<!-- Toast global (feedback de exportaciones) -->
+<div class="toast" id="globalToast" role="status" aria-live="polite">
+  <span class="toast-close" onclick="hideToast()" title="Cerrar">&times;</span>
+  <div class="toast-title" id="toastTitle">&#9989; Descarga completada</div>
+  <div class="toast-body" id="toastBody">El fichero se ha guardado en la carpeta de Descargas de tu navegador.</div>
+  <div class="toast-file" id="toastFile"></div>
+</div>
 </body>
 </html>

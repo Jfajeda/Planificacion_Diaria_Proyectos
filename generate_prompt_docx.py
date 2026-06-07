@@ -466,10 +466,23 @@ def build():
                       'ejemplo (~29 clientes, ~163 sesiones) via '
                       'loadSampleData()')
     bullet_bold_value(doc, 'Export/Import',
-                      'JSON descargable e importable como backup')
+                      'JSON descargable e importable como backup. '
+                      'exportData() actualiza KEY_LAST_EXPORT y limpia '
+                      'flag fatal')
     bullet_bold_value(doc, 'Validacion',
                       'loadData() debe validar estructura tras JSON.parse. '
-                      'saveData() debe capturar QuotaExceededError')
+                      'saveData() debe capturar QuotaExceededError y abrir '
+                      'modal bloqueante (showStorageFatalModal)')
+    bullet_bold_value(doc, 'Claves auxiliares (NO exportadas en JSON)',
+                      'codanor_last_export_at (ISO timestamp), '
+                      'codanor_warning_snooze_until (ISO timestamp), '
+                      'codanor_save_fatal_pending ("1" si save anterior fallo)')
+    bullet_bold_value(doc, 'Monitor de uso (S22)',
+                      'getStorageStats() estima bytes = raw.length * 2 '
+                      '(UTF-16). Umbrales: STORAGE_WARN_BYTES=3MB, '
+                      'STORAGE_CRITICAL_BYTES=4MB, STORAGE_LIMIT_BYTES=5MB. '
+                      'updateStorageIndicator() se llama tras cada saveData '
+                      'exitoso y desde DOMContentLoaded')
 
     h2(doc, '2.3 Imagen corporativa CODANOR')
 
@@ -863,27 +876,96 @@ const MONTH_NAMES = ['Enero','Febrero',...'Diciembre'];''')
 
     para(doc,
          'Panel lateral fijo de 280px. Fondo blanco con borde derecho. '
-         'Contiene secciones de filtrado y lista de clientes.',
+         'Contiene secciones de filtrado, lista de clientes e indicador '
+         'de almacenamiento al pie.',
          size=10)
 
     h2(doc, '6.1 Filtros')
 
     bullet_bold_value(doc, 'Por Normativa',
-                      '7 checkboxes (todos checked por defecto), cada uno '
-                      'con su norm-badge coloreado')
+                      '8 checkboxes en #normFilters (todos checked por '
+                      'defecto), cada uno con su norm-badge coloreado: '
+                      'rgpd, iso9001, iso14001, iso27001, iso27701, ens, '
+                      'tisax, nis2')
     bullet_bold_value(doc, 'Por Origen',
-                      '2 checkboxes: CODANOR, GOVERTIS (ambos checked)')
+                      '2 checkboxes en #originFilters: codanor, govertis '
+                      '(ambos checked)')
     bullet_bold_value(doc, 'Por Estado',
-                      '3 checkboxes con status-dot coloreado: '
-                      'Activos (checked), Pendientes (checked), '
-                      'Cerrados (NO checked por defecto)')
-    bullet_bold_value(doc, 'Logica',
-                      'getFilteredClients(): el cliente debe coincidir con '
-                      'al menos un origen checked, un estado checked, '
-                      'y (si tiene norms) al menos una normativa checked. '
-                      'Clientes sin normativas pasan el filtro de normativa')
+                      '3 checkboxes en #statusFilters con status-dot '
+                      'coloreado: active (checked), pending (checked), '
+                      'closed (NO checked por defecto)')
+    bullet_bold_value(doc, 'Logica getFilteredClients()',
+                      'Lee #normFilters, #originFilters, #statusFilters '
+                      'usando IDs (no selectores por value). El cliente '
+                      'pasa si: (1) su origin esta en activeOrigins, '
+                      '(2) su status esta en activeStatuses, (3) si tiene '
+                      'norms, al menos una coincide con activeNorms. '
+                      'Clientes sin normativas siempre pasan el filtro '
+                      'de normativa')
+    bullet_bold_value(doc, 'Constante FILTER_GROUPS (S21)',
+                      'Centraliza selectores: {norms: "#normFilters input'
+                      '[type=checkbox]", origin: "#originFilters input...", '
+                      'status: "#statusFilters input..."}. Reutilizada por '
+                      'setFilterGroup() y updateFilterBadges()')
 
-    h2(doc, '6.2 Lista de Clientes')
+    h2(doc, '6.2 Vistas afectadas por los filtros (S21)')
+
+    para(doc,
+         'TODAS las vistas que listan clientes/proyectos/sesiones DEBEN '
+         'cruzar con getFilteredClients() para respetar los filtros del '
+         'sidebar:',
+         size=10)
+
+    add_code_block(doc, '''const allowedClientIds = new Set(
+  getFilteredClients().map(cv => cv.id)
+);
+// Para proyectos/clientes
+items.filter(x => allowedClientIds.has(x.clientId));
+// Para sesiones
+sessions.filter(s => {
+  const c = getClientForSession(s);
+  return c && allowedClientIds.has(c.id);
+});''')
+
+    styled_table(doc,
+                 ['Vista', 'Cruza con getFilteredClients()', 'Nota'],
+                 [
+                     ['Sidebar lista', 'Si', 'renderClientList()'],
+                     ['Dashboard', 'Si', 'KPIs + sesiones del mes'],
+                     ['Gantt', 'Si', 'Excluye status=pending'],
+                     ['Vista Diaria', 'Si (S21)', 'Aplicado por sesion'],
+                     ['Vista Semanal', 'Si (S21)', 'Aplicado por sesion'],
+                     ['Tabla Clientes', 'Si', 'directamente'],
+                     ['Economico', 'Si', 'Excluye status=pending'],
+                     ['Vista Normas', 'Si (S21)', 'Ademas oculta tarjetas '
+                      'de normas desmarcadas (cruza con activeNormsSet)'],
+                     ['Vista Historial', 'Si (S21)', 'Cruza ANTES de '
+                      'aplicar filtros internos year/status'],
+                 ],
+                 col_widths=[3, 4, 7])
+
+    h2(doc, '6.3 UX de filtros (S21)')
+
+    bullet_bold_value(doc, 'Botones Todos / Ninguno',
+                      'Bajo el titulo de cada grupo. Llaman a '
+                      'setFilterGroup(group, value) que marca/desmarca '
+                      'todas las casillas y dispara applyFilters()')
+    bullet_bold_value(doc, 'Badges contador',
+                      'Spans con id "badgeNorms", "badgeOrigin", '
+                      '"badgeStatus" junto al h3. Muestran "n/total" '
+                      'cuando hay alguno desmarcado, se ocultan si '
+                      'todos marcados. CSS class .filter-badge')
+    bullet_bold_value(doc, 'Boton Resetear filtros',
+                      'En #filterResetBar arriba del sidebar. Visible '
+                      'solo cuando algun grupo difiere del default. '
+                      'resetAllFilters() restaura: norms all on, origin '
+                      'all on, status = active+pending (closed off)')
+    bullet_bold_value(doc, 'updateFilterBadges()',
+                      'Calcula badges y visibilidad del boton Resetear. '
+                      'Se llama al final de applyFilters() y desde '
+                      'DOMContentLoaded')
+
+    h2(doc, '6.4 Lista de Clientes')
 
     bullet(doc, 'Contador de clientes filtrados')
     bullet(doc, 'Lista scrollable <ul>. Cada item muestra: status-dot '
@@ -891,6 +973,21 @@ const MONTH_NAMES = ['Enero','Febrero',...'Diciembre'];''')
            'badge de origen (C o G)')
     bullet(doc, 'Click en item abre modal de cliente')
     bullet(doc, 'Boton "+ Nuevo Cliente" al final (borde punteado)')
+
+    h2(doc, '6.5 Indicador de almacenamiento (S22)')
+
+    para(doc,
+         'Al pie del sidebar, debajo de la lista de clientes:',
+         size=10)
+    bullet(doc, 'Div #storageIndicator clickeable que abre '
+           'openStorageDetail()')
+    bullet(doc, 'Barra horizontal .storage-bar con .storage-bar-fill '
+           'cuya width refleja el porcentaje')
+    bullet(doc, 'Texto con tamano en MB y porcentaje exacto')
+    bullet(doc, 'Clases CSS .level-normal/warning/critical cambian '
+           'color de fondo, borde y barra (gris/naranja/rojo)')
+    bullet(doc, 'Se actualiza desde updateStorageIndicator() llamada '
+           'tras cada saveData() exitoso y desde DOMContentLoaded')
 
     # ── SECCION 7: HEADER ─────────────────────────────────────────────
     h1(doc, '7. Header')
@@ -1027,16 +1124,122 @@ asi que DAY_NAMES[meetingDay] funciona para 1-5.''')
     h2(doc, '9.5 Filtrado de clientes')
 
     bullet_bold_value(doc, 'getFilteredClients()',
-                      'Lee los checkboxes del sidebar. Cliente pasa si: '
-                      '(1) su origin esta en origenes checked, '
-                      '(2) su status esta en estados checked, '
+                      'Lee los checkboxes del sidebar via IDs '
+                      '(#normFilters, #originFilters, #statusFilters). '
+                      'Cliente pasa si: (1) su origin esta en origenes '
+                      'checked, (2) su status esta en estados checked, '
                       '(3) si tiene norms, al menos una coincide con '
                       'normas checked. Clientes sin normativas siempre '
-                      'pasan el filtro de norma')
+                      'pasan el filtro de norma. Logica OR (incluyente)')
     bullet_bold_value(doc, 'Gantt',
                       'Ademas excluye status="pending"')
     bullet_bold_value(doc, 'Economico',
                       'Ademas excluye status="pending"')
+    bullet_bold_value(doc, 'Todas las vistas (S21)',
+                      'Vista Diaria, Vista Semanal, Vista Normas y Vista '
+                      'Historial cruzan con getFilteredClients(). Vista '
+                      'Normas ademas oculta tarjetas de normas desmarcadas')
+
+    h2(doc, '9.6 Sincronizacion Sesion -> customDates (S20)')
+
+    para(doc,
+         'Para proyectos en modo "Sin periodificar" '
+         '(periodificacion === "none"), la app mantiene '
+         'project.customDates[] sincronizado con las sesiones manuales '
+         'reales del proyecto.',
+         size=10)
+
+    add_code_block(doc, '''function syncCustomDatesFromSessions(projectId) {
+  const p = getProject(projectId);
+  if (!p || p.periodificacion !== 'none') return;
+  // Filtro: solo sesiones manuales validas
+  const manualSessions = appData.sessions
+    .filter(s => s.projectId === projectId && !s.autoGenerated
+               && s.date && s.startTime && s.endTime)
+    .sort((a,b) => a.date.localeCompare(b.date)
+                || a.startTime.localeCompare(b.startTime));
+  // Dedup por (date, startTime, endTime)
+  const seen = new Set();
+  const newCustomDates = [];
+  for (const s of manualSessions) {
+    const key = `${s.date}|${s.startTime}|${s.endTime}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    newCustomDates.push({
+      date: s.date, startTime: s.startTime, endTime: s.endTime
+    });
+  }
+  p.customDates = newCustomDates;  // reemplazo total
+}''')
+
+    para(doc, 'Llamadas obligatorias:', bold=True)
+    bullet(doc, 'saveSession(): tras crear/editar sesion. Si projectId '
+           'cambia, sincronizar ambos (origen y destino)')
+    bullet(doc, 'deleteSession(): tras filtrar, con projectId capturado '
+           'ANTES del filtro')
+    bullet(doc, 'openProjectModal(): para sanear datos legacy al cargar '
+           'el modal')
+
+    h2(doc, '9.7 Navegacion cross-modal Sesion <-> Proyecto (S19)')
+
+    para(doc,
+         'Boton "+ Anyadir reunion extra" en cabecera del Historial del '
+         'modal Editar Proyecto y "editar sesion desde historial" usan '
+         'el mismo flag de retorno.',
+         size=10)
+
+    bullet_bold_value(doc, 'window._returnToProjectModalId',
+                      'Memoriza projectId al que volver tras cerrar '
+                      'sessionModal')
+    bullet_bold_value(doc, 'openSessionFromProjectModal(sessionId)',
+                      'Editar sesion existente desde el historial. Setea '
+                      'el flag antes de cerrar projectModal y abrir '
+                      'sessionModal')
+    bullet_bold_value(doc, 'addExtraSessionFromProjectModal()',
+                      'Crear nueva sesion. Setea flag, cierra projectModal, '
+                      'llama openSessionModal(null, projId)')
+    bullet_bold_value(doc, '_returnToProjectModalIfNeeded()',
+                      'Lee el flag, lo limpia y reabre openProjectModal con '
+                      'setTimeout 150ms. Invocada desde closeSessionModal '
+                      '(unico punto de salida del modal sesion)')
+
+    h2(doc, '9.8 Monitor de almacenamiento (S22)')
+
+    para(doc, 'Componentes principales:', bold=True)
+    bullet_bold_value(doc, 'getStorageStats()',
+                      'Devuelve {bytes, limit, percent, level, '
+                      'attachBytes, attachCount, byCategory, counts}. '
+                      'Estima bytes = (raw.length * 2) por UTF-16. '
+                      'level = "critical"/"warning"/"normal" segun '
+                      'umbrales')
+    bullet_bold_value(doc, 'updateStorageIndicator()',
+                      'Refresca el div #storageIndicator (sidebar) y el '
+                      '#storageBanner (debajo del header). Aplica clases '
+                      '.level-normal/warning/critical/fatal. Si '
+                      'KEY_FATAL_PENDING="1" muestra banner fatal '
+                      'persistente')
+    bullet_bold_value(doc, 'openStorageDetail()',
+                      'Modal con desglose por categoria, ultima '
+                      'exportacion, top-20 adjuntos pesados '
+                      '(renderLargeAttachmentsTable) y botones de '
+                      'accion')
+    bullet_bold_value(doc, 'goToSessionFromAttachment(sessionId)',
+                      'Cierra modal y abre openSessionModal(sessionId) '
+                      'con setTimeout para revisar/borrar adjunto')
+    bullet_bold_value(doc, 'snoozeStorageWarning()',
+                      'Guarda KEY_SNOOZE_UNTIL = now + 24h para ocultar '
+                      'el banner durante 24 horas')
+    bullet_bold_value(doc, 'showStorageFatalModal(error)',
+                      'Modal bloqueante #storageFatalModal cuando '
+                      'localStorage.setItem lanza QuotaExceededError. '
+                      'Setea KEY_FATAL_PENDING="1"')
+    bullet_bold_value(doc, 'clearFatalFlag()',
+                      'Borra KEY_FATAL_PENDING y oculta modal. Llamado '
+                      'desde exportData() tras descarga exitosa')
+    bullet_bold_value(doc, 'maybeOfferAutoSnapshot()',
+                      'Al cargar app (DOMContentLoaded): si level=='
+                      '"critical" Y last_export > 7 dias, confirm() '
+                      'ofreciendo descarga automatica de JSON')
 
     h2(doc, '9.6 Salto de fines de semana')
 
@@ -1086,8 +1289,17 @@ asi que DAY_NAMES[meetingDay] funciona para 1-5.''')
     bullet(doc, 'loadData(): JSON.parse en try/catch, validacion '
            'estructural (Array.isArray + typeof year). Fallback '
            'a loadSampleData() si falla')
-    bullet(doc, 'saveData(): try/catch para QuotaExceededError '
-           'con alerta al usuario')
+    bullet(doc, 'saveData(): try/catch para QuotaExceededError. '
+           'En caso de fallo llama showStorageFatalModal(e) que abre '
+           'modal bloqueante (NO se cierra hasta exportar JSON) y setea '
+           'KEY_FATAL_PENDING="1"')
+    bullet(doc, 'Claves auxiliares: codanor_last_export_at, '
+           'codanor_warning_snooze_until, codanor_save_fatal_pending. '
+           'NO se incluyen en el JSON exportado (metadata local pura). '
+           'handleImport no debe pisar estas claves')
+    bullet(doc, 'updateStorageIndicator() se llama tras CADA saveData '
+           'exitoso. Si anyades flujos que mutan appData masivamente '
+           'fuera de saveData, llama updateStorageIndicator() al final')
 
     # ── SECCION 11: TECNICAS CSS ──────────────────────────────────────
     h1(doc, '11. Tecnicas CSS y Layout')
@@ -1217,23 +1429,68 @@ asi que DAY_NAMES[meetingDay] funciona para 1-5.''')
     bullet(doc, 'getElementById("clientCount", clients.length) en '
            'renderClientList tiene un argumento extra que es no-op. '
            'El conteo real se hace en la linea siguiente con textContent')
+    bullet(doc, 'S17 - isSessionPreserved(s): manual (!autoGenerated) '
+           'OR otra fase (type!=consultoria) OR isSessionProtected '
+           '(completed/acta/adjunto/notes/fecha pasada). Solo '
+           'auto-generadas de consultoria SIN historico se borran al '
+           'regenerar. Dedup universal por (date,startTime,endTime)')
+    bullet(doc, 'S19 - window._returnToProjectModalId: flag de '
+           'navegacion cross-modal. Setear antes de abrir sessionModal '
+           'desde projectModal. closeSessionModal() es el unico punto '
+           'de salida del modal sesion (saveSession/deleteSession lo '
+           'llaman internamente)')
+    bullet(doc, 'S20 - syncCustomDatesFromSessions(projectId): llamar '
+           'tras CUALQUIER mutacion de appData.sessions que afecte '
+           'projectId/date/startTime/endTime de sesion manual. Solo '
+           'aplica si periodificacion==="none". Reemplazo total (limpia '
+           'huerfanos). Llamadas obligatorias en saveSession (origen+'
+           'destino si projectId cambia), deleteSession (capturar '
+           'projectId ANTES del filter), openProjectModal (sanear '
+           'legacy)')
+    bullet(doc, 'S21 - Filtros sidebar globales: TODA vista que liste '
+           'clientes/proyectos/sesiones DEBE cruzar con '
+           'getFilteredClients(). Patron: new Set(getFilteredClients()'
+           '.map(cv=>cv.id)) y filtrar por allowedClientIds.has(...). '
+           'Constante FILTER_GROUPS centraliza los 3 selectores. '
+           'applyFilters() llama updateFilterBadges() al final')
+    bullet(doc, 'S22 - Storage monitor: 3 claves auxiliares en '
+           'localStorage que NO se exportan en JSON (codanor_'
+           'last_export_at, codanor_warning_snooze_until, '
+           'codanor_save_fatal_pending). handleImport NO debe pisarlas. '
+           'updateStorageIndicator() debe llamarse tras CADA mutacion '
+           'masiva fuera de saveData. getStorageStats() estima '
+           'length*2 (UTF-16 conservador)')
 
     h2(doc, '13.2 Funciones auxiliares necesarias')
 
-    add_code_block(doc, '''getClient(id)           → busca cliente por id
-formatCurrency(n)       → Intl.NumberFormat es-ES EUR
-formatDate(d)           → toLocaleDateString es-ES (completo)
-formatDateShort(d)      → DD/MM
-isWeekend(d)            → getDay() == 0 || 6
-isSameDay(d1, d2)       → toDateString comparison
-getWeekNumber(d)        → ISO 8601 week number
-getMondayOfWeek(d)      → Date del lunes de la semana
-getSessionsForDate(str) → filtra y ordena sesiones por fecha
-getFilteredClients()    → aplica filtros del sidebar
-refreshAll()            → actualiza ano, sidebar, vista activa
-showView(name)          → cambia vista activa
-applyFilters()          → re-renderiza sidebar + vista activa
-downloadBlob(blob,name) → crea <a> temporal, click, revoke''')
+    add_code_block(doc, '''getClient(id)               → busca cliente por id
+getProject(id)              → busca proyecto por id
+getActiveProject(clientId)  → proyecto activo del cliente (prioridades S2)
+getClientForSession(s)      → cliente cuyo proyecto contiene la sesion
+formatCurrency(n)           → Intl.NumberFormat es-ES EUR
+formatDate(d)               → toLocaleDateString es-ES (completo)
+formatDateShort(d)          → DD/MM
+formatBytes(b)              → "X B" / "X KB" / "X.XX MB" (S22)
+isWeekend(d)                → getDay() == 0 || 6
+isSameDay(d1, d2)           → toDateString comparison
+getWeekNumber(d)            → ISO 8601 week number
+getMondayOfWeek(d)          → Date del lunes de la semana
+getSessionsForDate(str)     → filtra y ordena sesiones por fecha
+getFilteredClients()        → aplica filtros del sidebar (S21)
+refreshAll()                → actualiza ano, sidebar, vista activa
+showView(name)              → cambia vista activa
+applyFilters()              → re-renderiza + updateFilterBadges (S21)
+setFilterGroup(group,bool)  → marca/desmarca grupo (S21)
+resetAllFilters()           → restaura defaults (S21)
+updateFilterBadges()        → badges n/total + reset button (S21)
+isSessionPreserved(s)       → manual OR otra fase OR protegida (S17)
+syncCustomDatesFromSessions(projId) → sync customDates (S20)
+getStorageStats()           → bytes/percent/level/byCategory (S22)
+updateStorageIndicator()    → refresca barra + banner (S22)
+openStorageDetail()         → modal de uso detallado (S22)
+showStorageFatalModal(err)  → modal bloqueante (S22)
+maybeOfferAutoSnapshot()    → confirm() autobackup en DOMContentLoaded
+downloadBlob(blob,name)     → crea <a> temporal, click, revoke''')
 
     h2(doc, '13.3 Estructura del fichero')
 
@@ -1244,21 +1501,37 @@ downloadBlob(blob,name) → crea <a> temporal, click, revoke''')
 
     add_code_block(doc, '''<style>
   VARIABLES CORPORATIVAS → RESET & BASE → HEADER → SIDEBAR →
+  FILTER BADGES & QUICK TOGGLE (S21) →
+  STORAGE BANNER + INDICATOR (S22) →
   DASHBOARD → KPI CARDS → GANTT → DAILY → WEEKLY → CLIENTS TABLE →
   ECONOMIC → MODAL → FORM → ALERTS → VIEWS → LEGEND →
   PROGRESS BAR → BADGES → TOOLTIPS → RESPONSIVE → PRINT
 </style>
 
 <body>
-  HEADER (nav + logo + export) → SIDEBAR (filtros + clientes) →
-  MAIN (6 vistas) → CLIENT MODAL → SESSION MODAL
+  HEADER (nav + logo + export) →
+  STORAGE BANNER (S22, debajo del header) →
+  SIDEBAR (filter reset bar + filtros + Todos/Ninguno + badges +
+           lista clientes + storage indicator) →
+  MAIN (8 vistas) →
+  CLIENT MODAL → PROJECT MODAL (con historial + boton "+ Reunion
+  extra" S19) → SESSION MODAL →
+  STORAGE DETAIL MODAL (S22) → STORAGE FATAL MODAL (S22)
 </body>
 
 <script>
-  DATA MODEL → PERSISTENCE → EXPORT EXCEL → EXPORT WORD →
-  SAMPLE DATA → HELPERS → VIEWS → SIDEBAR CLIENT LIST →
+  DATA MODEL → PERSISTENCE (saveData/loadData/STORAGE MONITOR S22) →
+  EXPORT EXCEL → EXPORT WORD → EXPORT MANUAL → SAMPLE DATA →
+  HELPERS (isSessionPreserved S17, syncCustomDates S20,
+           getStorageStats S22) →
+  VIEWS → SIDEBAR (getFilteredClients S21, setFilterGroup,
+                   resetAllFilters, updateFilterBadges) →
   DASHBOARD → GANTT → DAILY → WEEKLY → CLIENTS TABLE →
-  ECONOMIC → CLIENT MODAL → SESSION MODAL → REFRESH → INIT
+  ECONOMIC → NORMS VIEW → HISTORY VIEW →
+  CLIENT MODAL → PROJECT MODAL (con historial + reunion extra S19) →
+  SESSION MODAL → STORAGE MONITOR (updateStorageIndicator,
+  openStorageDetail, showStorageFatalModal, maybeOfferAutoSnapshot) →
+  ALERT BADGE → REFRESH → INIT
 </script>''')
 
     # ── PIE FINAL ─────────────────────────────────────────────────────

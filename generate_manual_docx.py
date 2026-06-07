@@ -624,7 +624,9 @@ def build():
 
     para(doc,
          'Los filtros del sidebar afectan a TODAS las vistas '
-         'simultaneamente. Hay tres tipos:')
+         'simultaneamente (Dashboard, Gantt, Vista Diaria, Vista Semanal, '
+         'Tabla Clientes, Economico, Normas, Historico). Hay tres '
+         'grupos de filtros:')
 
     h3(doc, 'Filtro por normativa')
     para(doc,
@@ -632,7 +634,8 @@ def build():
          'Todas activas por defecto. Al desmarcar una normativa, '
          'se ocultan los clientes cuyo proyecto activo solo contenga '
          'normativas desmarcadas. Los clientes con al menos una '
-         'normativa marcada permanecen visibles.')
+         'normativa marcada permanecen visibles. En la Vista Normas, '
+         'ademas, las tarjetas de normativas desmarcadas desaparecen.')
 
     h3(doc, 'Filtro por origen')
     para(doc,
@@ -647,11 +650,45 @@ def build():
          'Active "Cerrados" para ver proyectos finalizados (utiles para '
          'planificar renovaciones).')
 
+    h3(doc, 'Ayudas de manipulacion rapida')
+
+    para(doc,
+         'Cada grupo dispone de dos botones discretos justo debajo del '
+         'titulo:')
+    bullet_bold(doc, 'Todos',
+                'Marca todas las casillas del grupo de una vez. En el '
+                'grupo Estado, marca tambien Cerrados.')
+    bullet_bold(doc, 'Ninguno',
+                'Desmarca todas las casillas del grupo. Util para empezar '
+                'a construir un filtro selectivo (ej. "solo ISO 27001").')
+
+    h3(doc, 'Badges contadores y boton Resetear')
+
+    para(doc,
+         'Junto al titulo de cada grupo aparece un badge "n/total" '
+         '(por ejemplo "3/8") cuando hay al menos una casilla desmarcada. '
+         'Si todas estan marcadas, el badge desaparece para no '
+         'ensuciar la vista.')
+
+    para(doc,
+         'En la parte superior del sidebar aparece un boton "Resetear '
+         'filtros" cuando cualquier grupo difiere del estado por defecto. '
+         'Al pulsarlo, se restauran los valores iniciales: todas las '
+         'normativas marcadas, ambos origenes marcados, Activos+Pendientes '
+         'marcados, Cerrados desmarcado.')
+
     tip_box(doc,
             'Para identificar rapidamente clientes candidatos a renovacion, '
             'active el filtro "Cerrados" y desactive "Activos" y '
             '"Pendientes". Vera solo los proyectos finalizados que '
-            'pueden necesitar un nuevo ciclo.')
+            'pueden necesitar un nuevo ciclo. Cuando termine, use '
+            '"Resetear filtros" para volver al estado normal.')
+
+    tip_box(doc,
+            'Para enfocarse en una sola normativa (ej. preparar un '
+            'informe ISO 27001), pulse "Ninguno" en el grupo Normativa '
+            'y luego marque solo la casilla "ISO 27001". Todas las '
+            'vistas mostraran solo los clientes con esa normativa.')
 
     h2(doc, '3.4 Panel lateral: Lista de clientes')
 
@@ -1258,10 +1295,23 @@ def build():
                       'Fecha del dia seleccionado'],
                      ['Tabla de Clientes', 'Boton "+ Sesion"',
                       'Proyecto activo del cliente + horario habitual'],
-                     ['Cualquier vista', 'Menú o acceso directo',
+                     ['Modal Editar Proyecto',
+                      'Boton "+ Anyadir reunion extra" en cabecera del '
+                      'Historial de Sesiones',
+                      'Proyecto actual (resto en blanco)'],
+                     ['Cualquier vista', 'Menu o acceso directo',
                       'Sin pre-relleno'],
                  ],
                  col_widths=[3, 4.5, 6.5])
+
+    tip_box(doc,
+            'La opcion "+ Anyadir reunion extra" del modal Editar Proyecto '
+            'es la via recomendada cuando el cliente pide una reunion fuera '
+            'de la planificacion periodica ya generada. La sesion se crea '
+            'como MANUAL (protegida del regenerador periodico) y, tras '
+            'guardar, se vuelve automaticamente al modal del proyecto con '
+            'la nueva sesion visible en el Historial (icono de candado). '
+            'Es repetible: puedes anyadir varias reuniones extra seguidas.')
 
     h2(doc, '7.2 Campos de la sesion')
 
@@ -1331,12 +1381,42 @@ def build():
          'Esto es importante porque:')
     bullet(doc, 'Al regenerar sesiones periodicas, SOLO se eliminan las '
            'auto-generadas de tipo "Consultoria"')
-    bullet(doc, 'Las sesiones manuales (creadas a mano) NUNCA se '
-           'eliminan automaticamente')
+    bullet(doc, 'Las sesiones manuales (creadas a mano desde Vista '
+           'Semanal/Diaria/Clientes o desde "+ Anyadir reunion extra" '
+           'en el Historial del modal Editar Proyecto) NUNCA se eliminan '
+           'automaticamente al regenerar')
     bullet(doc, 'En el titulo del formulario, las sesiones auto-generadas '
            'se identifican con "(auto-generada)"')
+    bullet(doc, 'En el Historial del modal Editar Proyecto, las sesiones '
+           'preservadas (manuales, con acta/adjunto, con notas o de fecha '
+           'pasada) se marcan con un icono de candado')
 
-    h2(doc, '7.6 Estado "completada"')
+    h2(doc, '7.6 Sincronizacion Sesiones <-> Fechas Arbitrarias')
+
+    para(doc,
+         'Para proyectos en modo "Sin periodificar", la lista "Fechas '
+         'Arbitrarias de Sesion" del modal Editar Proyecto se mantiene '
+         'sincronizada automaticamente con las sesiones manuales reales:')
+    bullet(doc, 'Al crear una sesion manual desde Vista Semanal/Diaria/'
+           'Clientes/Reunion extra, su fecha aparece automaticamente en '
+           '"Fechas Arbitrarias" la proxima vez que abras el modal del '
+           'proyecto')
+    bullet(doc, 'Al editar la fecha/horario de una sesion manual, la '
+           'entrada se actualiza en "Fechas Arbitrarias"')
+    bullet(doc, 'Al cambiar una sesion de proyecto (mover de Cliente A a '
+           'Cliente B), la fecha sale del proyecto origen y entra en el '
+           'proyecto destino')
+    bullet(doc, 'Al eliminar una sesion manual, su fecha desaparece de '
+           '"Fechas Arbitrarias"')
+
+    tip_box(doc,
+            'La sincronizacion solo aplica a proyectos en modo "Sin '
+            'periodificar". En modos periodicos (Semanal, Quincenal, '
+            'etc.) la seccion "Fechas Arbitrarias" no es visible y las '
+            'sesiones manuales fuera de la pauta siguen apareciendo en '
+            'el Historial pero no se registran en "Fechas Arbitrarias".')
+
+    h2(doc, '7.7 Estado "completada"')
 
     para(doc,
          'Una sesion se marca automaticamente como "completada" cuando '
@@ -1368,7 +1448,11 @@ def build():
                 'Exporte regularmente a JSON. Es la unica forma de '
                 'proteger sus datos contra perdida accidental '
                 '(borrado del navegador, cambio de equipo, etc.). '
-                'Se recomienda como minimo una exportacion semanal.')
+                'Se recomienda como minimo una exportacion semanal. '
+                'La aplicacion registra la fecha de la ultima exportacion '
+                'y mostrara avisos visuales cuando el uso del '
+                'almacenamiento supere los umbrales (vease capitulo '
+                '"Almacenamiento del navegador").')
 
     h2(doc, '8.2 Importar datos')
 
@@ -1541,11 +1625,137 @@ def build():
     doc.add_page_break()
 
     # ──────────────────────────────────────────────────────────────────
-    # 10. RESOLUCION DE PROBLEMAS
+    # 10. ALMACENAMIENTO DEL NAVEGADOR
     # ──────────────────────────────────────────────────────────────────
-    h1(doc, '10. Resolucion de Problemas')
+    h1(doc, '10. Almacenamiento del Navegador')
 
-    h2(doc, '10.1 Problemas frecuentes')
+    para(doc,
+         'La aplicacion guarda todos los datos (clientes, proyectos, '
+         'sesiones, actas, adjuntos) en el localStorage del navegador. '
+         'El navegador impone un limite tipico de 5 MB. Para evitar '
+         'sorpresas, la app dispone de un sistema de aviso progresivo '
+         'que te informa del uso y te invita a exportar copia de '
+         'seguridad antes de llegar al limite.')
+
+    h2(doc, '10.1 Niveles de aviso')
+
+    styled_table(doc,
+                 ['Nivel', 'Umbral', 'Comportamiento'],
+                 [
+                     ['Normal', '< 3 MB (< 60%)',
+                      'Indicador discreto en el pie del sidebar.'],
+                     ['Aviso', '3 a 4 MB (60-80%)',
+                      'Indicador en naranja. Recomendacion de exportar pronto.'],
+                     ['Critico', '>= 4 MB (>= 80%)',
+                      'Indicador en rojo + banner persistente arriba '
+                      'con boton "Exportar JSON ahora".'],
+                     ['Lleno (fatal)', 'El guardado falla',
+                      'Modal bloqueante: solo se cierra exportando JSON. '
+                      'Tu ultimo cambio no se ha guardado en localStorage.'],
+                 ],
+                 col_widths=[2.5, 3.5, 8])
+
+    h2(doc, '10.2 Indicador en el sidebar')
+
+    para(doc,
+         'En el pie del panel lateral hay un indicador permanente con:')
+    bullet(doc, 'Barra horizontal con el porcentaje de uso')
+    bullet(doc, 'Texto con tamano en MB y porcentaje exacto '
+           '(ej. "1.4 MB / 5 MB (28%)")')
+    bullet(doc, 'Cambio de color segun nivel (gris/naranja/rojo)')
+    bullet(doc, 'Es clickeable: abre el modal de detalle')
+
+    h2(doc, '10.3 Modal de detalle')
+
+    para(doc,
+         'Al pulsar el indicador o el boton "Ver detalle" del banner '
+         'critico se abre un modal con:')
+    bullet(doc, 'Uso total con nivel (NORMAL / AVISO / CRITICO)')
+    bullet(doc, 'Desglose por categoria: Clientes, Proyectos, '
+           'Sesiones (sin adjuntos), Adjuntos a actas')
+    bullet(doc, 'Fecha y hora de la ultima exportacion JSON')
+    bullet(doc, 'Tabla "Adjuntos mas pesados (top 20)" ordenada por '
+           'tamano descendente. Cada fila tiene un boton "Ir a sesion" '
+           'para abrir esa sesion concreta y poder revisar o borrar '
+           'su adjunto')
+    bullet(doc, 'Boton "Exportar JSON ahora" para descargar copia '
+           'de seguridad sin salir del modal')
+
+    h2(doc, '10.4 Banner critico')
+
+    para(doc,
+         'Cuando el uso supera el 80% aparece un banner rojo '
+         'debajo de la cabecera de la app con tres botones:')
+    bullet_bold(doc, 'Exportar JSON ahora',
+                'Descarga la copia de seguridad inmediatamente.')
+    bullet_bold(doc, 'Ver detalle',
+                'Abre el modal con desglose de uso.')
+    bullet_bold(doc, 'Recordar en 1 dia',
+                'Oculta el banner durante 24 horas. Reaparece tras ese '
+                'plazo si el uso sigue critico.')
+
+    h2(doc, '10.5 Modal "ULTIMO CAMBIO NO GUARDADO"')
+
+    para(doc,
+         'Si en algun momento el navegador no puede guardar tu cambio '
+         'por almacenamiento lleno, aparece un modal bloqueante rojo '
+         'que NO se puede cerrar con la X. Tu ultimo cambio sigue en '
+         'memoria pero NO se ha persistido en localStorage.')
+
+    para(doc, 'Para recuperar la situacion:', bold=True)
+    bullet(doc, '1. Pulse "Exportar JSON ahora" en el propio modal. '
+           'Esto descarga TODOS los datos (incluido lo no guardado) '
+           'a un fichero')
+    bullet(doc, '2. Abra el modal "Ver detalle" y elimine adjuntos '
+           'pesados desde la tabla top-20')
+    bullet(doc, '3. Recargue la app: si el flag "no guardado" sigue '
+           'pendiente, el modal reaparecera hasta que exporte')
+
+    warning_box(doc,
+                'Si cierra el navegador antes de exportar tras un fallo '
+                'de guardado, perdera el ultimo cambio definitivamente. '
+                'La exportacion es la unica forma de no perder datos en '
+                'esta situacion.')
+
+    h2(doc, '10.6 Auto-snapshot al cargar la app')
+
+    para(doc,
+         'Si al abrir la aplicacion el almacenamiento esta en nivel '
+         'critico Y la ultima exportacion JSON tiene mas de 7 dias, '
+         'la app mostrara un dialogo de confirmacion ofreciendo '
+         'descargar una copia de seguridad inmediatamente. Pulse '
+         '"Aceptar" para descargar o "Cancelar" para posponerlo.')
+
+    h2(doc, '10.7 Como liberar espacio')
+
+    para(doc, 'En orden de eficacia:', bold=True)
+    bullet(doc, '1. Exporte un backup JSON y archivelo fuera del '
+           'navegador (carpeta de Descargas + sincronizacion en la nube)')
+    bullet(doc, '2. Abra el modal de detalle y use la tabla "Adjuntos '
+           'mas pesados". Los adjuntos PDF en base64 suelen ser el '
+           'grueso del consumo (un PDF de 500 KB ocupa ~700 KB '
+           'codificado)')
+    bullet(doc, '3. Pulse "Ir a sesion" en los adjuntos mas grandes '
+           'que ya no necesite, y elimine el adjunto desde la sesion '
+           'o sustituyalo por una referencia externa')
+    bullet(doc, '4. Cierre proyectos finalizados (no elimina sesiones '
+           'pero permite filtrarlos en el sidebar y enfocarse en los '
+           'que importan)')
+
+    tip_box(doc,
+            'No es necesario llegar al 100% para empezar a actuar. '
+            'En cuanto vea el indicador naranja (60%), planifique una '
+            'sesion de limpieza: 30 minutos eliminando adjuntos antiguos '
+            'pueden devolver 1-2 MB de margen.')
+
+    doc.add_page_break()
+
+    # ──────────────────────────────────────────────────────────────────
+    # 11. RESOLUCION DE PROBLEMAS
+    # ──────────────────────────────────────────────────────────────────
+    h1(doc, '11. Resolucion de Problemas')
+
+    h2(doc, '11.1 Problemas frecuentes')
 
     styled_table(doc,
                  ['Problema', 'Causa posible', 'Solucion'],
@@ -1587,14 +1797,26 @@ def build():
                       'El navegador bloquea descargas',
                       'Permita las descargas en la configuracion '
                       'del navegador.'],
-                     ['Error "Almacenamiento lleno"',
-                      'localStorage tiene un limite de ~5 MB',
-                      'Exporte a JSON, borre datos antiguos e '
-                      'importe de nuevo.'],
+                     ['Aparece modal "ULTIMO CAMBIO NO GUARDADO"',
+                      'localStorage del navegador lleno (~5 MB). '
+                      'saveData() ha fallado.',
+                      'Pulse "Exportar JSON ahora" en el modal. Tras '
+                      'descargar, abra "Ver detalle" y elimine adjuntos '
+                      'pesados (vease capitulo 10).'],
+                     ['Banner rojo persistente arriba',
+                      'Uso de almacenamiento >= 80% (4 MB)',
+                      'Exporte JSON, abra el modal de detalle desde el '
+                      'banner, y elimine adjuntos pesados desde la tabla '
+                      'top-20. Use "Recordar en 1 dia" solo de forma '
+                      'temporal.'],
+                     ['Indicador del sidebar naranja',
+                      'Uso de almacenamiento >= 60% (3 MB)',
+                      'No es urgente, pero conviene planificar limpieza. '
+                      'Click sobre el indicador para ver detalle.'],
                  ],
                  col_widths=[3.5, 4, 6.5])
 
-    h2(doc, '10.2 Limitaciones conocidas')
+    h2(doc, '11.2 Limitaciones conocidas')
 
     bullet(doc, 'No se gestionan festivos espanoles ni catalanes: el '
            'Gantt y las vistas saltan fines de semana pero no festivos.')
@@ -1612,9 +1834,9 @@ def build():
     # ──────────────────────────────────────────────────────────────────
     # 11. REFERENCIA RAPIDA
     # ──────────────────────────────────────────────────────────────────
-    h1(doc, '11. Referencia Rapida')
+    h1(doc, '12. Referencia Rapida')
 
-    h2(doc, '11.1 Atajos y accesos directos')
+    h2(doc, '12.1 Atajos y accesos directos')
 
     styled_table(doc,
                  ['Accion', 'Desde donde', 'Como'],
@@ -1642,6 +1864,16 @@ def build():
                       '"Importar" > seleccionar .json'],
                      ['Filtrar por normativa', 'Sidebar',
                       'Marcar/desmarcar casillas de normativa'],
+                     ['Marcar/desmarcar grupo', 'Sidebar',
+                      'Botones "Todos / Ninguno" bajo el titulo del grupo'],
+                     ['Resetear filtros', 'Sidebar',
+                      'Boton "Resetear filtros" arriba del sidebar '
+                      '(visible cuando hay filtros aplicados)'],
+                     ['Anyadir reunion extra', 'Modal Editar Proyecto',
+                      'Boton azul "+ Anyadir reunion extra" en cabecera '
+                      'del Historial de Sesiones'],
+                     ['Ver uso de almacenamiento', 'Sidebar (pie)',
+                      'Clic en el indicador con barra de progreso'],
                      ['Ordenar Gantt', 'Toolbar del Gantt',
                       'Desplegable: N. Cliente o A-Z'],
                      ['Zoom Gantt', 'Toolbar del Gantt',
@@ -1649,7 +1881,7 @@ def build():
                  ],
                  col_widths=[3.5, 4, 6.5])
 
-    h2(doc, '11.2 Formulas economicas')
+    h2(doc, '12.2 Formulas economicas')
 
     styled_table(doc,
                  ['Concepto', 'Formula'],
@@ -1667,7 +1899,7 @@ def build():
                  ],
                  col_widths=[4, 10])
 
-    h2(doc, '11.3 Codigos de color')
+    h2(doc, '12.3 Codigos de color')
 
     h3(doc, 'Normativas')
     styled_table(doc,
