@@ -2,8 +2,8 @@
 
 ## CRITICAL: Performance rules
 
-- **NEVER read `codanor-project-tracker.html` in full.** It is ~6000 lines / ~290 KB. Always use Grep to find the specific function or section you need, then read only that portion (50-100 lines at a time).
-- The JS code is organized with `// ====` comment banners. Use Grep for the section name (e.g. `SESSION MODAL`, `DAILY`, `GANTT`) to jump to the right area.
+- **NEVER read `codanor-project-tracker.html` in full.** It is ~8130 lines / ~400 KB. Always use Grep to find the specific function or section you need, then read only that portion (50-100 lines at a time).
+- The JS code is organized with `// ====` comment banners. Use Grep for the section name (e.g. `SESSION MODAL`, `DAILY`, `GANTT`, `STORE LAYER`) to jump to the right area.
 - **Read Memory.md** before making changes for context and current state.
 - **Update Memory.md** after significant changes.
 - Respond in **Spanish** unless the user switches language.
@@ -12,7 +12,7 @@
 
 ## What this is
 
-Standalone HTML/JS web app (single file, no server, no dependencies) that replaces CODANOR's Excel-based project tracker. Manages clients, projects, sessions, calendar views, and economic control. Persisted in `localStorage`.
+Web app (HTML/JS frontend + Flask :5002 backend + SQLite WAL) that replaces CODANOR's Excel-based project tracker. Manages clients, projects, sessions, calendar views, and economic control. Data persisted in **tracker.db (SQLite)** with localStorage as offline fallback. Adjuntos (actas, logos) stored as physical files in `servidor/uploads/tracker/`.
 
 **Client:** CODANOR (JAFA, SLU, NIF B08358327, codanor.com) — Barcelona, Catalunya.
 
@@ -20,17 +20,31 @@ Standalone HTML/JS web app (single file, no server, no dependencies) that replac
 
 ```
 Planificacion_Diaria_Proyectos/
-  codanor-project-tracker.html   <- THE APP (~6000 lines, single file)
-  AGENTS.md                      <- This file
-  Memory.md                      <- State, decisions, backlog
-  opencode.json                  <- OpenCode config
-  .gitignore                     <- Git exclusions
-  generate_manual_docx.py        <- Python: generates user manual .docx
-  generate_prompt_docx.py        <- Python: generates prompt spec .docx
-  CODANOR_Manual_Plataforma.docx <- Generated manual (11 chapters)
-  CODANOR_Prompt_Especificacion.docx <- Prompt spec (v1, outdated)
-  Prompt.docx                    <- Project specification
-  Planificacion_Diaria_*.xlsx/csv/pdf <- Original Excel (reference only)
+  codanor-project-tracker.html      <- THE APP (~8130 lines)
+  servidor/
+    tracker_server.py               <- Flask :5002 API REST + init_db (~990 lines)
+    tracker.db                      <- SQLite WAL (auto-created on startup)
+    uploads/
+      tracker/
+        sessions/                   <- Session attachments (.docx/.pdf/.txt/.xlsx/.odt/.doc)
+        logos/                      <- Client logos (.png)
+    backups/                        <- DB backups (sqlite3 .backup)
+  AGENTS.md                         <- This file
+  Memory.md                         <- State, decisions, backlog
+  opencode.json                     <- OpenCode config
+  .gitignore                        <- Git exclusions
+  generate_manual_docx.py           <- Python: generates user manual .docx
+  generate_prompt_docx.py           <- Python: generates prompt spec .docx
+  generate_s35_docx.py              <- Python: generates S35 technical doc .docx
+  CODANOR_Manual_Plataforma.docx    <- Generated manual (11 chapters)
+  CODANOR_S35_Arquitectura_Server.docx  <- S35 technical doc (Word)
+  CODANOR_S35_Arquitectura_Server.html  <- S35 technical doc (HTML, with sidebar nav)
+  CODANOR_Prompt_Especificacion.docx    <- Prompt spec (v1, outdated)
+  Prompt.docx                       <- Project specification
+  Planificacion_Diaria_*.xlsx/csv/pdf   <- Original Excel (reference only)
+Desktop:
+  CODANOR - Tracker.command         <- Double-click to start server + open browser
+  CODANOR - Plataforma.command      <- Plataforma ISO (port 5001, separate app)
 ```
 
 ## Key business rules
@@ -39,7 +53,22 @@ Planificacion_Diaria_Proyectos/
 - **8 normativas**: RGPD-LOPD, ISO 9001/14001/27001/27701, ENS, TISAX, NIS2
 - **Client origins**: CODANOR (direct) or GOVERTIS (partner)
 - **Client statuses**: active, pending, closed
-- **Branding**: primary `#1a3a5c`, accent `#00b4d8`, fonts Segoe UI
+- **Branding**: primary `#1a3a5c`, accent `#00b4d8`, fonts Segoe UI, web primary `#178DC2`
+
+## Architecture (desde S35)
+
+```
+Browser (any LAN PC) → http://192.168.0.81:5002/
+  └── codanor-project-tracker.html (served by Flask)
+        └── S35 Store Layer (fetch() calls)
+              └── Flask :5002  tracker_server.py
+                    ├── tracker.db  (SQLite WAL — clients/projects/sessions/attachments/settings)
+                    ├── uploads/tracker/sessions/  (acta attachments as physical files)
+                    └── uploads/tracker/logos/     (client logos as physical files)
+
+Fallback: if server unreachable → localStorage + IndexedDB (offline mode, red indicator in header)
+Coexists with: Plataforma ISO Flask :5001 (separate app, separate DB)
+```
 
 ## Data model v2 (summary)
 
@@ -47,42 +76,69 @@ Planificacion_Diaria_Proyectos/
 Client (permanent) --1:N--> Project (annual cycle) --1:N--> Session
 ```
 
-- **Client**: id, num, name, origin, datos basicos (nif, razonSocial, contact, web), preceptor, fechaAlta, logo (base64 png), domicilio, otrasPersonas[], admin/facturacion, idioma, mails multilingues (4 plantillas x 4 idiomas)
+- **Client**: id, num, name, origin, datos basicos (nif, razonSocial, contact, web), preceptor, fechaAlta, logoFileName/logoSize (metadatos; **binario `logoData` en uploads/tracker/logos/ desde S35, o IndexedDB en modo offline**), domicilio, otrasPersonas[], admin/facturacion, idioma, mails multilingues (4 plantillas x 4 idiomas)
 - **Project**: id, clientId, year, status, norms[], phases[], meetingDay/Start/End, periodificacion, seriesAnchorDate (S30, ancla opcional de la serie periodica), customDates[], startDate, endDate, closeDate, closeReason, jornadas, costJornada, vendido
-- **Session**: id, projectId, type, date, startTime, endTime, jornadaRealizada (default 0.5, step 0.25), autoGenerated, notes, completed, acta (text), actaFileName, actaFileData, actaFileSize (base64 attachment)
+- **Session**: id, projectId, type, date, startTime, endTime, jornadaRealizada (default 0.5, step 0.25), autoGenerated, notes, completed, acta (text), actaFileName, actaFileSize (metadatos; **binario `actaFileData` en uploads/tracker/sessions/ desde S35, o IndexedDB en modo offline**)
 
 ## JS code sections (use Grep to navigate)
 
-`DATA MODEL` > `PERSISTENCE` > `EXPORT EXCEL` > `EXPORT WORD` > `EXPORT MANUAL` > `SAMPLE DATA` > `HELPERS` > `VIEWS` > `SIDEBAR` > `DASHBOARD` > `GANTT` > `DAILY` > `WEEKLY` > `CLIENTS TABLE` > `ECONOMIC` > `NORMS VIEW` > `HISTORY VIEW` > `CLIENT MODAL` > `PROJECT MODAL` > `SESSION MODAL` > `SESSION PROGRESS & ACTA` > `ALERT BADGE` > `REFRESH` > `INIT`
+`S35 - STORE LAYER` > `DATA MODEL` > `PERSISTENCE` > `EXPORT EXCEL` > `EXPORT WORD` > `EXPORT MANUAL` > `SAMPLE DATA` > `HELPERS` > `VIEWS` > `SIDEBAR` > `DASHBOARD` > `GANTT` > `DAILY` > `WEEKLY` > `CLIENTS TABLE` > `ECONOMIC` > `NORMS VIEW` > `HISTORY VIEW` > `CLIENT MODAL` > `PROJECT MODAL` > `SESSION MODAL` > `SESSION PROGRESS & ACTA` > `ALERT BADGE` > `REFRESH` > `INIT`
 
-## Key gotchas
+## tracker_server.py — API REST endpoints (20)
+
+| Grupo | Endpoints |
+|-------|-----------|
+| Sistema | `GET /` (sirve HTML), `GET /api/health`, `GET /api/storage`, `GET/POST /api/settings/<key>` |
+| Clientes | `GET/POST /api/clients`, `DELETE /api/clients/<id>` |
+| Proyectos | `GET/POST /api/projects`, `DELETE /api/projects/<id>` |
+| Sesiones | `GET/POST /api/sessions`, `DELETE /api/sessions/<id>`, `POST /api/sessions/bulk`, `POST /api/sessions/bulk-delete` |
+| Adjuntos | `GET/POST/DELETE /api/attachments/<entity>/<id>`, `GET /api/uploads/<path>` |
+| Datos | `GET /api/export`, `POST /api/import`, `POST /api/migrate` |
+
+Respuesta normalizada: `{"ok": true/false, "data": {...}}`. CORS abierto en `/api/*`. Sin autenticacion en v1.
+
+## S35 Store Layer — gotchas criticos
+
+- **`loadDataFromServer()`**: al arrancar, `DOMContentLoaded` llama esto primero via `GET /api/clients + /projects + /sessions`. Si falla (servidor down), cae a `loadData()` (localStorage). INIT siempre llama tambien `loadAttachmentCache()` para binarios en `_attachCache`.
+- **`_syncX()` helpers son fire-and-forget async**: `saveClient/saveProject/saveSession` llaman `_syncClient/_syncProject/_syncSession` en paralelo con `saveData()` (localStorage). Si el servidor falla, el dato queda en localStorage. No hay retry logic en v1.
+- **`handleImport()` fix (S35)**: DEBE llamar `_apiFetch('POST', '/migrate', payload_rehidratado)` al final — bug real detectado el 31-ago-2026: los datos aparecian en pantalla tras import pero desaparecian al recargar porque nunca llegaban a la BD. El payload rehidrata binarios desde `_attachCache` antes de enviar.
+- **`/api/migrate` es el endpoint de migracion one-shot**: acepta el JSON exportado por la app (con actaFileData/logoData en base64), escribe los binarios como ficheros fisicos en `uploads/`, inserta/reemplaza en BD. Idempotente (INSERT OR REPLACE). Seguro de ejecutar varias veces.
+- **Adjuntos**: `_uploadAttachment(entity, entityId, filename, base64)` envia JSON a `POST /api/attachments/<entity>/<id>`. El servidor escribe el fichero en disco y guarda metadatos en tabla `attachments`. El campo `actaFileData`/`logoData` del objeto JS sigue siendo `''` en memoria y en localStorage.
+- **Indicador de estado**: `<span id="serverStatusIndicator">` en el header. Verde = servidor OK. Rojo = offline (localStorage mode). Clickeable: abre `/api/health` en nueva pestaña.
+
+## Key gotchas (pre-S35, siguen vigentes)
 
 - `getClientProjectViews()` merges Client + active Project into a flat object — all render functions use it
 - `getActiveProject(clientId)` prioritizes: active project for appData.year > any active > pending
 - `periodificacion` and `customDates` are mutually exclusive in UI
 - Session preservation hierarchy (S17): `isSessionPreserved(s)` = manual (autoGenerated=false) OR otra fase (type !== 'consultoria') OR `isSessionProtected(s)` (completed | acta | adjunto | notes | fecha pasada). Only auto-generated consultoria sessions WITHOUT historical content are candidates for deletion on regeneration. Universal deduplication: any (date,startTime,endTime) matching a preserved session is skipped
-- `deleteProject()` is blocked if the project has ANY session matching `isSessionPreserved(s)` — user must close the project (status=closed) instead. Manual sessions and historical content are always preserved
+- `deleteProject()` is blocked if the project has ANY session matching `isSessionPreserved(s)` — user must close the project (status=closed) instead
 - `meetingDay`: 0=unassigned, 1=Monday...5=Friday (NOT Date.getDay() convention)
-- `_customDatesTemp`, `_otrasPersonasTemp`: temporary arrays in modals, saved only on "Guardar". Each list supports inline edit: `_otrasPersonasEditing` / `_customDatesEditing` (idx | null) controls which row is in edit mode. Edit/save/cancel keys: Enter saves, Escape cancels. Only one row can be in edit mode at a time
-- `_returnToProjectModalId` (S19): cross-modal navigation flag. Set when opening sessionModal from projectModal (`openSessionFromProjectModal`, `addExtraSessionFromProjectModal`, or `openSessionDocFromCustomDate`). On `closeSessionModal` (called by Cancel, Save or Delete), `_returnToProjectModalIfNeeded()` reopens projectModal with refreshed history. Allows adding multiple extra sessions in sequence without losing context
-- `openSessionModal(sessionId, projectId, dateStr, expandActa)` (S28): 4th optional param `expandActa=true` auto-expands the Acta/Adjuntos `<details>`. All legacy calls pass <=3 args (undefined = falsy = no change). Used by `openSessionDocFromCustomDate(idx)` which lets the user attach documents to a session directly from the "Fechas Arbitrarias" list in the project modal. `findSessionForCustomDate(projId, d)` locates the session by `date|startTime|endTime` key.
-- `syncCustomDatesFromSessions(projectId)` (S20, ampliado S26, **generalizado S29**): rebuilds `project.customDates[]` from ALL sessions of the project (manual AND auto-generated) for **ANY** periodificacion. S26 removed the `!autoGenerated` filter; **S29 removed the early `return` for `periodificacion !== 'none'`** — before, periodic projects (weekly/biweekly/...) never populated `customDates`, so the modal's session list (with document clips, under "Periodificacion de reuniones") stayed empty/hidden even though the sessions existed in the calendar/Gantt. Total replacement (cleans orphan entries). Dedup by `date|startTime|endTime` (same key as `generateCustomDateSessions`/`generatePeriodicSessionsFromModal`, so no duplicates on regenerate). MUST be called after ANY mutation of `appData.sessions` that touches projectId/date/startTime/endTime. Currently invoked in `saveSession` (both new and old projectId if changed), `deleteSession` (captured before filter), `openProjectModal` (legacy data heal), `generatePeriodicSessionsFromModal` and `generateCustomDateSessions` (S29, after generating). If adding new flows that mutate sessions, remember to call sync
-- **Lista de sesiones del modal proyecto (S29)**: el bloque `#customDatesBlock` (label "Sesiones del proyecto", render `renderCustomDatesList`) se muestra SIEMPRE en modo edicion (`updateGenBtnVisibility`: `display = isEdit ? 'block' : 'none'`), no solo con `periodificacion === 'none'`. Lista todas las sesiones (periodicas + puntuales) con clip para adjuntar documento (`openSessionDocFromCustomDate`). `generatePeriodicSessionsFromModal`/`generateCustomDateSessions` reabren el modal con `setTimeout(() => openProjectModal(projId), 100)` porque `saveProject()` lo cierra (`closeProjectModal`); sin esto el usuario no veria la lista generada
-- **Anclaje de serie periodica (S30)**: `project.seriesAnchorDate` (opcional, YYYY-MM-DD) separa el ANCLA de la cadencia de la `startDate` del proyecto. Input `#fPSeriesAnchor` en bloque `#seriesAnchorBlock` (zona "Periodificacion de reuniones"), visible solo con `periodificacion !== 'none' && isEdit`. En `generatePeriodicSessionsFromModal`: `anchorDate = fPSeriesAnchor || startDate` se pasa a `calcPeriodicDates` (si esta vacio, comportamiento previo). Permite reanclar la serie a la ultima reunion real (festivos, anulaciones, reprogramaciones) sin tocar el historico: solo se recolocan auto-generadas de consultoria vacias y FUTURAS; pasadas/manuales/otras fases siempre preservadas (`isSessionPreserved`). RECORDATORIO: como cualquier campo nuevo del modelo, esta sanitizado en `handleImport` (`String(p.seriesAnchorDate||'').substring(0,10)`), cargado en `openProjectModal`, guardado en `saveProject`, y vacio en `renewProject` (nueva planificacion anual)
-- **Sidebar filters (S21)**: ANY new view rendering clients/projects/sessions MUST respect sidebar filters by crossing with `getFilteredClients()`. Pattern: `const allowedClientIds = new Set(getFilteredClients().map(cv => cv.id)); items.filter(x => allowedClientIds.has(x.clientId))`. For sessions use `getClientForSession(s)` then check `c && allowedClientIds.has(c.id)`. Constant `FILTER_GROUPS` centralizes selectors (`#normFilters`/`#originFilters`/`#statusFilters input[type=checkbox]`). Helpers `setFilterGroup(group, value)` (toggle all/none), `resetAllFilters()` (restores default: norms all on, origin all on, status = active+pending), `updateFilterBadges()` (shows n/total badges and reset button when any group differs from default). `applyFilters()` always calls `updateFilterBadges()` at the end.
-- **Multi-proyecto por cliente (S23)**: un cliente PUEDE tener varios proyectos activos (caso real: proyecto con varias normas + otro proyecto con norma distinta). Dos capas de vistas planas: `getClientProjectViews()`/`getFilteredClients()` = 1 fila por CLIENTE (sidebar, conteos de clientes); `getProjectViews()`/`getFilteredProjectViews()` = 1 fila por PROYECTO (Tabla Clientes, Economico). Helper compartido `buildClientProjectView(c,p)`. Filtros centralizados en `readSidebarFilters()` + `passesSidebarFilters(v,f)`. Si una vista debe mostrar todos los proyectos, usa la capa proyecto; si cuenta clientes como entidad, usa la capa cliente. FASE 2 COMPLETADA (S27): Gantt (fila por proyecto, sessionMap por projectId, openSessionFromGantt recibe projectId), Dashboard (KPIs economicos y normativas sobre activeProjects; conteo Clientes Activos sigue a nivel cliente), exportExcel/exportWord (getProjectViews, 1 fila por proyecto) YA reflejan multiples proyectos. Vistas a nivel cliente que quedan asi a proposito: sidebar (renderClientList) y KPI "Clientes Activos".
-- **Invariante de fases (S25)**: TODO proyecto debe tener al menos una fase en `phases[]`. Garantizado en 3 puntos: `saveProject` (fuerza 'consultoria' si quedan 0 marcadas), `renewProject` (copia `[...old.phases]` con fallback), `loadData` (saneo de proyectos heredados con phases vacio). Si anyades una via nueva de creacion de proyecto, respeta esta invariante o la columna Fases mostrara '-'.
-- **Cabeceras ordenables (S24)**: clase CSS `.th-sortable` + `.active-sort` + `<span class="sort-arrow">`. Tabla Clientes (`sortClientsTable`) y Historico (`sortHistoryTable`/`updateHistorySortIndicators`). La direccion del sort se aplica SOLO al criterio principal; el desempate (anyo desc) es estable para agrupar filas del mismo cliente.
-- **Storage monitor (S22)**: thresholds `STORAGE_WARN_BYTES`=3MB / `STORAGE_CRITICAL_BYTES`=4MB / fatal=setItem throws. Auxiliary localStorage keys NOT exported in JSON: `KEY_LAST_EXPORT` (codanor_last_export_at), `KEY_SNOOZE_UNTIL` (codanor_warning_snooze_until), `KEY_FATAL_PENDING` (codanor_save_fatal_pending). `updateStorageIndicator()` is called automatically after every successful `saveData()` and from `DOMContentLoaded`. ANY new flow that imports/deletes data masively OUTSIDE saveData (e.g. bulk regeneration) MUST call `updateStorageIndicator()` at the end. `getStorageStats()` estimates bytes as `length*2` (UTF-16 conservative). If saveData throws, `showStorageFatalModal(err)` opens a blocking modal that can only be closed by exporting JSON (which calls `clearFatalFlag()`). On app load, the fatal flag is checked and modal reopened if pending. `maybeOfferAutoSnapshot()` triggers a confirm() download offer only when level=critical AND no export in last 7 days.
-- `_actaFileName/_actaFileData/_actaFileSize`: temp vars for session file attachment
+- `_customDatesTemp`, `_otrasPersonasTemp`: temporary arrays in modals, saved only on "Guardar". Each list supports inline edit: `_otrasPersonasEditing` / `_customDatesEditing` (idx | null). Enter saves, Escape cancels. Only one row editable at a time
+- `_returnToProjectModalId` (S19): cross-modal navigation flag. Set when opening sessionModal from projectModal. On `closeSessionModal`, `_returnToProjectModalIfNeeded()` reopens projectModal. Allows adding multiple extra sessions in sequence
+- `openSessionModal(sessionId, projectId, dateStr, expandActa)` (S28): 4th optional param `expandActa=true` auto-expands Acta/Adjuntos `<details>`
+- `syncCustomDatesFromSessions(projectId)` (S20/S26/S29): rebuilds `project.customDates[]` from ALL sessions (manual AND auto-generated) for ANY periodificacion. MUST be called after ANY mutation of `appData.sessions`. Called in `saveSession`, `deleteSession`, `openProjectModal`, `generatePeriodicSessionsFromModal`, `generateCustomDateSessions`
+- **Lista de sesiones del modal proyecto (S29)**: `#customDatesBlock` always visible in edit mode. Shows all sessions (periodic + ad-hoc) with doc-clip button
+- **Anclaje de serie periodica (S30)**: `project.seriesAnchorDate` separates anchor date from `startDate`. Input `#fPSeriesAnchor`, visible only with `periodificacion !== 'none' && isEdit`
+- **Sidebar filters (S21)**: ANY new view MUST cross with `getFilteredClients()`. Constant `FILTER_GROUPS` centralizes selectors. `applyFilters()` always calls `updateFilterBadges()`
+- **Multi-proyecto por cliente (S23/S27)**: `getProjectViews()` = 1 row per project (Clientes table, Economico, Gantt, exports). `getClientProjectViews()` = 1 row per client (sidebar, client counts)
+- **Invariante de fases (S25)**: every project must have at least one phase in `phases[]`. Enforced in `saveProject`, `renewProject`, `loadData`
+- **Storage monitor (S22)**: active in offline mode. In server mode, 5MB limit no longer a risk but monitor remains as safeguard. Thresholds 3MB/4MB. Keys: `KEY_LAST_EXPORT`, `KEY_SNOOZE_UNTIL`, `KEY_FATAL_PENDING`
+- **Adjuntos IDB (S32, modo offline)**: `actaFileData`/`logoData` always `''` in localStorage object. Binary in `_attachCache` (Map, synced from IndexedDB at startup). Rules: (1) check adjunto via `s.actaFileName` never `s.actaFileData`; (2) read binary via `getAttachData(s.id)`; (3) save: `setAttachCache(key,data)` + `idbPut(key,data)`; (4) delete: `setAttachCache(key,'')` + `idbDelete(key)`. In server mode, `_uploadAttachment()` is called additionally
+- **Fechas en hora local (S33)**: ALWAYS use `dateStrToLocal(s)` and `dateToStr(d)`. NEVER `new Date('YYYY-MM-DD')` (UTC midnight) nor `dt.toISOString().slice(0,10)` (UTC reconversion). Exception: `new Date().toISOString()` for timestamps (instants) is correct
+- `_actaFileName/_actaFileData/_actaFileSize`: temp vars for session file attachment in modal
 - `MAIL_TEMPLATES`: 4 languages x 3 templates. `onIdiomaChange()` swaps them
 - Economic/Norms views exclude closed projects from totals
 - Zero external dependencies: XLSX/DOCX exports use pure JS OpenXML + minimal ZIP builder
-- `handleImport()` sanitization (~lines 1953-2030): when adding a new field to Client/Project/Session model, also update the import sanitization or the field will be silently dropped when importing JSON
+- `handleImport()` sanitization: when adding a new field to Client/Project/Session model, also update the import sanitization or the field will be silently dropped
 
 ## When modifying the app
 
-1. All edits go into the single HTML file. Keep it self-contained.
-2. Test by opening in browser — verify localStorage round-trips and exports.
-3. Preserve corporate colors (use CSS custom properties, never hardcode hex).
-4. Update Memory.md after significant changes.
+1. **HTML edits**: use Grep to find section, read 50-100 lines, then Edit. Never read full file.
+2. **Server edits**: `servidor/tracker_server.py` — Flask patterns, always test with `curl /api/health`.
+3. **Adding a new field to the model**: update (a) `saveClient/saveProject/saveSession` JS, (b) `handleImport` sanitization, (c) `upsert_client/project/session` in tracker_server.py (data_json carries it automatically, no ALTER TABLE needed).
+4. **Adding a new persistence point**: call both `saveData()` AND the appropriate `_syncX()` helper.
+5. **Adding a new session mutation flow**: call `syncCustomDatesFromSessions(projectId)` at the end.
+6. Test by opening `http://127.0.0.1:5002/` (server mode) or the .html file directly (offline mode).
+7. Preserve corporate colors (use CSS custom properties, never hardcode hex).
+8. Update Memory.md after significant changes.

@@ -1,15 +1,15 @@
 # Memory.md - CODANOR Project Tracker
-> Ultima actualizacion: 2026-06-07
+> Ultima actualizacion: 2026-08-31
 
 ---
 
 ## 1. Resumen del Proyecto
 
-**Objetivo**: Sustituir el Excel de planificacion diaria de CODANOR por una herramienta web standalone (HTML/JS, localStorage, sin servidor) que gestiona clientes, proyectos, sesiones, calendario y control economico.
+**Objetivo**: Sustituir el Excel de planificacion diaria de CODANOR por una herramienta web con arquitectura cliente-servidor (HTML/JS + Flask + SQLite WAL) que gestiona clientes, proyectos, sesiones, calendario y control economico. Accesible desde cualquier PC de la LAN.
 
 **Origen**: Excel de ~367 columnas (`Planificacion_Diaria_Seguimiento de _Proyectos.xlsx`).
 
-**Version actual**: v3.10 — `codanor-project-tracker.html` (~7283 lineas)
+**Version actual**: v3.13 S35 — `codanor-project-tracker.html` (~8130 lineas) + `servidor/tracker_server.py` (~990 lineas)
 
 ---
 
@@ -17,11 +17,15 @@
 
 | Decision | Elegida | Motivo |
 |----------|---------|--------|
-| Stack | HTML/JS standalone (fichero unico) | Portabilidad, sin dependencias, file:// |
-| Persistencia | localStorage + export/import JSON | Sin servidor |
+| Stack frontend | HTML/JS (fichero unico servido por Flask) | Portabilidad, cero dependencias JS externas |
+| Stack backend | Flask :5002 + SQLite WAL | Mismo patron que Plataforma ISO :5001, conocido, robusto |
+| Persistencia primaria | SQLite tracker.db via API REST | Sin limite de tamaño, acceso LAN, backup automatico |
+| Persistencia offline | localStorage + IndexedDB | Fallback si servidor no disponible |
+| Adjuntos | Ficheros fisicos en uploads/tracker/ | Accesibles desde toda la LAN, sin limite practico |
 | Calendario | Gantt + Diaria (conmutables) | Ambas perspectivas necesarias |
-| Imagen corp. | Primary `#1a3a5c`, accent `#00b4d8`, Segoe UI | Fuente: codanor.com |
+| Imagen corp. | Primary `#1a3a5c`, accent `#00b4d8`, Segoe UI, web `#178DC2` | Fuente: codanor.com |
 | Modelo datos | v2: Cliente (permanente) + Proyectos 1:N (ciclo temporal) | Historico, renovaciones, trazabilidad |
+| Puertos | PSP :5001 / Tracker :5002 | Coexistencia sin conflicto; preparado para proxy nginx |
 
 ---
 
@@ -29,31 +33,56 @@
 
 | Fichero | Proposito | Estado |
 |---------|-----------|--------|
-| `codanor-project-tracker.html` | App web principal | v3.10 ~7283 lineas |
-| `AGENTS.md` | Contexto negocio + instrucciones AI | Actualizado |
-| `Memory.md` | Este fichero | Actualizado |
+| `codanor-project-tracker.html` | App web principal (SPA) | v3.13 S35 ~8130 lineas |
+| `servidor/tracker_server.py` | API REST Flask :5002 + init_db + /api/migrate | Activo S35 ~990 lineas |
+| `servidor/tracker.db` | SQLite WAL (auto-creada al arrancar) | Activo S35 |
+| `servidor/uploads/tracker/sessions/` | Adjuntos de actas (.docx/.pdf/.txt/.xlsx/.odt/.doc) | Activo S35 |
+| `servidor/uploads/tracker/logos/` | Logos de clientes (.png) | Activo S35 |
+| `servidor/backups/` | Backups .db (sqlite3 .backup) | Activo S35 |
+| `AGENTS.md` | Contexto negocio + instrucciones AI | Actualizado S35 |
+| `Memory.md` | Este fichero | Actualizado S35 |
 | `opencode.json` | Config OpenCode | Creado 2026-05-18 |
 | `.gitignore` | Exclusiones Git | Creado 2026-05-18 |
 | `generate_manual_docx.py` | Genera manual .docx con python-docx | Funcional |
-| `generate_prompt_docx.py` | Genera prompt .docx con python-docx | Funcional (desactualizado vs v2) |
+| `generate_prompt_docx.py` | Genera prompt .docx con python-docx | Desactualizado vs v2 |
+| `generate_s35_docx.py` | Genera doc tecnico S35 .docx con python-docx | Nuevo S35 |
 | `CODANOR_Manual_Plataforma.docx` | Manual usuario 11 caps | Generado |
+| `CODANOR_S35_Arquitectura_Server.docx` | Informe tecnico S35: migracion server+BD (Word) | Nuevo S35 134 KB |
+| `CODANOR_S35_Arquitectura_Server.html` | Informe tecnico S35: migracion server+BD (HTML) | Nuevo S35 397 KB |
 | `CODANOR_Prompt_Especificacion.docx` | Prompt completo para reproducir la app | Desactualizado (refleja v1) |
 | `Prompt.docx` | Especificacion del proyecto | Referencia |
 | `Planificacion_Diaria_*.xlsx/csv/pdf` | Excel original | Referencia (no modificar) |
+| `Desktop/CODANOR - Tracker.command` | Arranque servidor + navegador (doble clic) | Nuevo S35 |
+| `Desktop/CODANOR - Plataforma.command` | Arranque PSP :5001 (ya existia) | Sin cambios |
 
 ---
 
 ## 4. Funcionalidades Implementadas
 
+### Arquitectura S35 (desde 2026-08-31)
+
+```
+Browser (cualquier PC LAN)
+  └── codanor-project-tracker.html  (servido por Flask)
+        └── S35 Store Layer (fetch → :5002)
+              └── tracker_server.py  Flask :5002
+                    ├── tracker.db  (SQLite WAL)
+                    ├── uploads/tracker/sessions/
+                    └── uploads/tracker/logos/
+Fallback offline → localStorage + IndexedDB
+```
+
+**Indicador visual en header**: punto verde (servidor OK) / rojo (modo offline). Clickeable → `/api/health`.
+
 ### Modelo de datos v2
-- Cliente: entidad permanente (id, num, name, origin, nif, razonSocial, contacto, web, preceptor, logo base64, otrasPersonas[], idioma, mails plantilla, datos admin/facturacion)
-- Proyecto: ciclo temporal (clientId, year, norms[], phases[], meetingDay/Start/End, periodificacion, customDates[], startDate, endDate, closeDate, closeReason, jornadas, costJornada, vendido)
-- Sesion: vinculada a proyecto (projectId, type, date, start/endTime, jornadaRealizada, autoGenerated, acta texto, actaFile adjunto base64)
+- Cliente: entidad permanente (id, num, name, origin, nif, razonSocial, contacto, web, preceptor, logo — fichero fisico en servidor o IDB offline, otrasPersonas[], idioma, mails plantilla, datos admin/facturacion, lead tracking)
+- Proyecto: ciclo temporal (clientId, year, norms[], phases[], meetingDay/Start/End, periodificacion, seriesAnchorDate, customDates[], startDate, endDate, closeDate, closeReason, jornadas, costJornada, vendido)
+- Sesion: vinculada a proyecto (projectId, type, date, start/endTime, jornadaRealizada, autoGenerated, acta texto, actaFile — fichero fisico en servidor o IDB offline)
 - Migracion automatica v1 → v2 al cargar datos antiguos
 
 ### 8 Vistas
 1. **Dashboard**: KPIs, alertas solapamiento, proximas actividades, resumen normativas
-2. **Gantt Anual**: Mini barra progreso, filtro mes, zoom, selector ordenacion (Num/A-Z), auto-scroll dia actual
+2. **Gantt Anual**: Mini barra progreso, filtro mes, zoom, selector ordenacion (Num/A-Z), auto-scroll dia actual, boton "Solo con actividad"
 3. **Vista Diaria**: Franjas 7h-19h, navegacion salta fines de semana
 4. **Vista Semanal**: 5 columnas L-V, norm-badges, boton "+ Sesion"
 5. **Clientes**: Tabla 12 cols, headers ordenables (Num/A-Z), acciones
@@ -64,7 +93,7 @@
 ### Modales
 - **Modal Cliente**: Datos permanentes ampliados (preceptor, fecha alta, logo .png, domicilio, otras personas de interes, admin/facturacion, mails multilingues via MAIL_TEMPLATES + onIdiomaChange, timeline proyectos)
 - **Modal Proyecto**: Normativas (8: RGPD, ISO9001/14001/27001/27701, ENS, TISAX, NIS2), reunion, periodificacion (semanal/quincenal/triweekly/mensual), fechas arbitrarias, fases, economico con resumen calculado en tiempo real (factor 0.5), cierre con motivo, auto-renovacion, **historial de sesiones colapsable** (4 KPIs Realizadas/Pendientes/Vencidas/Avance + 5 filtros con contadores + lista cronologica con fecha/horario/fase/jornadas/iconos acta/adjunto/estado + boton Completar/Reabrir por sesion, click en fila abre modal sesion)
-- **Modal Sesion**: Cliente/Proyecto, tipo, fecha, horario, jornadaRealizada (step 0.25), linea progreso ("X/Y jornadas Z%"), colapsable "Acta de la Reunion" (textarea + descargar/cargar .txt), fichero adjunto (.docx/.pdf/.txt/.xlsx/.odt/.doc, max 500KB, base64, adjuntar/descargar/eliminar)
+- **Modal Sesion**: Cliente/Proyecto, tipo, fecha, horario, jornadaRealizada (step 0.25), linea progreso ("X/Y jornadas Z%"), colapsable "Acta de la Reunion" (textarea + descargar/cargar .txt), fichero adjunto (.docx/.pdf/.txt/.xlsx/.odt/.doc, max 10MB en servidor / 500KB offline, adjuntar/descargar/eliminar)
 
 ### Generacion de sesiones
 - **Periodificacion**: Semanal/Cada 2-3 semanas/Mensual. Boton genera sesiones con confirm+preview
@@ -78,14 +107,17 @@
 - Selector de ano en header: muestra anos con proyectos, cambia appData.year
 
 ### Exportaciones
-- JSON (datos completos), Excel (.xlsx 4 hojas), Word (.docx 7 secciones)
+- JSON (datos completos, rehidratados con adjuntos), Excel (.xlsx), Word (.docx)
 - Manual Usuario (.docx 11 caps, generado desde app via buildManualDOCX() o Python)
+- Clientes → Plataforma ISO (JSON v2.0 con normativas y proyectos, S34)
+- Clientes → OSSINT/ISO basico (JSON simplificado)
 
 ### Seguridad
 - `escHtml()` en todas las interpolaciones innerHTML
 - Import JSON: validacion esquema, sanitizacion campo a campo, limite 10MB
 - `loadData()` con validacion estructural + migracion automatica
-- `saveData()` con try/catch para QuotaExceeded
+- `saveData()` con try/catch — en modo offline activa modal bloqueante si falla
+- Servidor: path traversal protegido en `/api/uploads/<path>` (resolve + relative_to check)
 
 ---
 
@@ -93,10 +125,10 @@
 
 1. **Festivos**: No hay calendario integrado (nacionales ni Catalunya). Solo salta fines de semana.
 2. **Responsive Gantt**: Dificil de navegar en moviles.
-3. **Sin historial de cambios**: No hay log de auditorias.
-4. **Export Word desactualizado**: No refleja modelo v2 (lee del flat view).
+3. **Sin historial de cambios**: No hay log de auditorias a nivel de campo.
+4. **Export Word desactualizado**: No refleja todos los campos del modelo v2.
 5. **Prompt DOCX desactualizado**: Refleja v1, necesita regenerarse.
-6. **Exports Excel/Word - auditoria pendiente**: Posible mismo patron de bug que el import corregido en S12. Pueden no incluir campos extendidos del cliente (preceptor, logo, domicilio, otrasPersonas, mails) ni de la sesion (acta, actaFile). Pendiente revision sistematica.
+6. **Sin autenticacion**: La API REST esta abierta en la LAN (sin token/sesion). Aceptable en red local aislada; resolver antes de exponer a Internet.
 
 ---
 
@@ -113,13 +145,15 @@
 - [ ] Drag & drop sesiones en calendario diario
 - [ ] Filtro por fase activa en Gantt
 - [ ] Actualizar export Word para modelo v2
-- [ ] Auditar export Excel/Word: verificar que incluyen todos los campos v2 extendidos (correlativo con fix import S12)
+- [ ] Autenticacion JWT en API REST (flask-jwt-extended) antes de exponer fuera de LAN
+- [ ] Script de backup diario automatico (launchd) mismo patron que PSP
 
 ### Prioridad Baja
-- [ ] Sincronizacion Google Calendar (requiere servidor)
-- [ ] Multi-usuario con roles (requiere backend)
+- [ ] Sincronizacion Google Calendar
+- [ ] Multi-usuario con roles (ya posible con servidor)
 - [ ] Modo oscuro
 - [ ] Integracion Sandas GRC (Telefonica)
+- [ ] Proxy nginx para unificar PSP :5001 + Tracker :5002 bajo mismo host
 
 ---
 
@@ -138,55 +172,59 @@
 | 2026-04-29 | S9 | Fechas arbitrarias con horario individual (alternativa a periodificacion) |
 | 2026-04-29 | S10 | Vista Normas (8a), NIS2, campos optativos cliente (nif, razonSocial, web), fix margen (factor 0.5) |
 | 2026-05-14 | S11 | Mejoras masivas: Gantt sort/scroll, selector ano, ficha cliente ampliada (preceptor, logo, domicilio, personas interes, admin/facturacion, mails multilingues 4 idiomas), sesion con acta+adjunto, economico pendientes, manual usuario exportable (+1283 lineas) |
-| 2026-05-19 | S12 | Fix importacion JSON: la sanitizacion descartaba campos de adjuntos (acta, actaFileName, actaFileData, actaFileSize) y campos extendidos de cliente (preceptor, logo, domicilio, otrasPersonas, idioma, mails). Auto-expand details de acta si hay adjunto/acta al abrir sesion |
-| 2026-05-19 | S13 | Trazabilidad en modal Editar Proyecto: nueva seccion colapsable "Historial de Sesiones" con 4 KPIs (Realizadas/Pendientes/Vencidas/Avance) y lista cronologica completa (fecha, dia, horario, fase, jornadas, iconos acta/adjunto/auto, estado completada/planificada/vencida). Click en sesion abre modal sesion para editar (+181 lineas) |
-| 2026-05-19 | S14 | Filtros y acciones rapidas en Historial de Sesiones: 5 filtros con contadores en vivo (Todas/Realizadas/Pendientes/Vencidas/Con acta), boton inline Completar/Reabrir por sesion (toggle s.completed con stopPropagation), empty states contextuales por filtro. Override manual en saveSession() respeta sesiones marcadas manualmente como completadas. refreshAll() propaga el cambio a Dashboard/Gantt/Economico (+120 lineas) |
-| 2026-05-22 | S15 | Feedback visual exportaciones: toast verde abajo-derecha (5s) con nombre exacto del fichero descargado. Integrado en downloadBlob() (cubre Excel/Word/Manual), exportData() y exportClientesOSSINT(). Nota informativa permanente en menu Exportar indicando carpeta Descargas. Toast reutilizable (showToast/hideToast) para futuros feedbacks (+70 lineas) |
-| 2026-05-22 | S16 | Proteccion del historico en regeneracion de sesiones. Nuevo helper `isSessionProtected(s)` (true si completada, con acta, adjunto, notas o fecha pasada). Refactor `generatePeriodicSessionsFromModal()` y `generateCustomDateSessions()`: preservan sesiones protegidas, deduplican por date+startTime+endTime, mensaje confirmacion detallado (preservadas/eliminadas/duplicadas/nuevas). `deleteProject()` bloqueado si hay historico (forza cierre por estado). Icono candado en historial del modal proyecto. Manual de usuario actualizado (+76 lineas) |
-| 2026-05-22 | S17 | Refuerzo de proteccion: nuevo helper `isSessionPreserved(s)` = manual OR otra fase OR `isSessionProtected(s)`. Las sesiones manuales (creadas a mano) y las de otras fases NUNCA se eliminan al regenerar consultoria. Deduplicacion universal (cualquier fase). `deleteProject()` bloquea con manuales planificadas (Opcion A maxima proteccion). Historial: 5o KPI "Preservadas" con desglose (X man. \u00b7 Y hist. \u00b7 Z otras), 6o filtro "\ud83d\udd12 Preservadas", tooltip diferenciado en icono candado, leyenda completa de iconos al pie. Mensajes confirmacion/resumen con desglose por categoria. Manual usuario reescrito (+80 lineas) |
-| 2026-05-22 | S18 | Edicion inline en listas de modales: Otras Personas de Interes (modal Cliente) y Fechas Arbitrarias de Sesion (modal Proyecto). Nuevo boton lapiz (\u270f) por fila, modo edicion con inputs y botones \u2713 (guardar, Enter) / \u00d7 (cancelar, Escape). Vars de estado `_otrasPersonasEditing` y `_customDatesEditing`. Validacion reutilizada (nombre obligatorio / regex fechas / no-duplicado excluyendo propio idx). Reset al abrir modal y al anyadir/eliminar item. Solo una fila en edicion a la vez (+110 lineas) |
-| 2026-05-22 | S19 | Boton "+ Anyadir reunion extra" en cabecera del Historial del modal Editar Proyecto. Para anyadir reuniones fuera de la planificacion periodica sin perder contexto. Nueva funcion `addExtraSessionFromProjectModal()` con pre-rellenado de projectId. Flag `_returnToProjectModalId` y helper `_returnToProjectModalIfNeeded()` permiten navegacion cruzada modal Proyecto -> modal Sesion -> modal Proyecto refrescado. Aplicable tambien a `openSessionFromProjectModal` (edicion desde historial). Manual usuario ampliado con nueva fila en tabla "Crear sesion" y parrafo explicativo (+42 lineas) |
-| 2026-05-27 | S20 | Sincronizacion bidireccional Sesiones <-> customDates para proyectos en modo "Sin periodificar". Nuevo helper `syncCustomDatesFromSessions(projectId)` reconstruye `project.customDates[]` a partir de las sesiones manuales (autoGenerated=false) del proyecto, deduplicando por (date,startTime,endTime). Solo aplica si `periodificacion === 'none'`. Invocado en: (a) `saveSession()` con manejo de cambio de projectId (sync ambos proyectos origen y destino), (b) `deleteSession()` capturando projectId antes del filtrado, (c) `openProjectModal()` para sanear datos legacy. Resuelve bug: al crear sesion desde Vista Semanal/Diaria/Clientes/Reunion extra, la fecha aparece ahora en la seccion "Fechas Arbitrarias de Sesion" del modal Editar Proyecto (+40 lineas) |
-| 2026-05-27 | S21 | Filtros sidebar funcionales en TODAS las vistas + mejoras UX. (A) Filtro normativa/origen/estado se aplica ahora en Vista Diaria, Vista Semanal, Vista Normas y Vista Historial (antes ignoraban el sidebar). Tambien en Dashboard "Sesiones este mes". Patron: `Set` de `clientId` permitidos cruzando con `getClientForSession()`. En Vista Normas: ademas oculta tarjetas y detalles de normas desmarcadas. (C) Botones "Todos / Ninguno" en cada grupo (3 grupos x 2 botones = 6 controles) con funcion `setFilterGroup(group, value)`. (D) Badges contador `n/total` junto al titulo de cada grupo (`#badgeNorms`, `#badgeOrigin`, `#badgeStatus`) que aparecen solo si hay al menos uno desmarcado; boton global "Resetear filtros" arriba del sidebar visible cuando algun grupo difiere del estado por defecto. Estado por defecto: Normativa todo marcado, Origen todo marcado, Estado = Activos+Pendientes (Cerrados desmarcado). Constante `FILTER_GROUPS` con selectores reutilizables. CSS nuevo para `.filter-badge` y `.filter-quick-toggle`. IDs nuevos en HTML: `originFilters`, `statusFilters` (reemplazan selectores por value). `applyFilters()` ahora llama a `updateFilterBadges()` al final. `getFilteredClients()` refactorizada para usar IDs (+145 lineas) |
-| 2026-05-27 | S22 | Aviso visible de uso de localStorage con umbrales y modal bloqueante por fallo de guardado. Umbrales: Aviso 3.0 MB (60%) naranja, Critico 4.0 MB (80%) rojo, Fatal (saveData falla) modal bloqueante. Componentes: (1) Indicador permanente al pie del sidebar con barra horizontal + texto `X.X MB / 5 MB (NN%)`, clase CSS `.level-normal/warning/critical`, clickeable para abrir detalle. (2) Banner superior debajo del header en nivel critico/fatal, descartable 24h con `snoozeStorageWarning()`. (3) Modal de detalle con desglose por categoria (clientes/proyectos/sesiones/adjuntos), ultima exportacion, top-20 adjuntos pesados con boton "Ir a sesion" via `goToSessionFromAttachment(id)`. (4) Modal bloqueante FATAL cuando saveData captura QuotaExceededError - solo se cierra exportando. (5) Auto-snapshot: si critico Y ultima exportacion >7 dias, confirm() al cargar app ofreciendo descarga. Claves auxiliares en localStorage: `codanor_last_export_at`, `codanor_warning_snooze_until`, `codanor_save_fatal_pending`. Constantes `STORAGE_LIMIT_BYTES` (5MB), `STORAGE_WARN_BYTES`, `STORAGE_CRITICAL_BYTES`, `STORAGE_AUTOSNAPSHOT_DAYS`. Funciones nuevas: `getStorageStats()` (devuelve bytes/percent/level/byCategory/counts), `updateStorageIndicator()`, `openStorageDetail()`, `closeStorageDetail()`, `renderLargeAttachmentsTable()`, `goToSessionFromAttachment()`, `showStorageFatalModal()`, `snoozeStorageWarning()`, `clearFatalFlag()`, `isSnoozeActive()`, `formatBytes()`, `maybeOfferAutoSnapshot()`. Modificaciones: `saveData()` usa modal en lugar de alert y refresca indicador; `exportData()` actualiza KEY_LAST_EXPORT y limpia flag fatal; `DOMContentLoaded` reabre modal fatal si quedo pendiente y dispara auto-snapshot (+390 lineas) |
+| 2026-05-19 | S12 | Fix importacion JSON: sanitizacion descartaba campos adjuntos y campos extendidos de cliente. Auto-expand details de acta al abrir sesion con adjunto/acta |
+| 2026-05-19 | S13 | Trazabilidad en modal Editar Proyecto: historial de sesiones colapsable con 4 KPIs y lista cronologica (+181 lineas) |
+| 2026-05-19 | S14 | Filtros y acciones rapidas en Historial de Sesiones: 5 filtros, boton Completar/Reabrir inline, empty states contextuales (+120 lineas) |
+| 2026-05-22 | S15 | Feedback visual exportaciones: toast verde 5s con nombre de fichero. Nota informativa carpeta Descargas (+70 lineas) |
+| 2026-05-22 | S16 | Proteccion historico en regeneracion: isSessionProtected(), deleteProject() bloqueado si historico, icono candado (+76 lineas) |
+| 2026-05-22 | S17 | Refuerzo proteccion: isSessionPreserved() = manual OR otra fase OR isSessionProtected(). Deduplicacion universal (+80 lineas) |
+| 2026-05-22 | S18 | Edicion inline en listas de modales: otrasPersonas + customDates. Un solo row editable a la vez (+110 lineas) |
+| 2026-05-22 | S19 | Boton "+ Anyadir reunion extra" en modal proyecto. Flag _returnToProjectModalId para navegacion cruzada modal (+42 lineas) |
+| 2026-05-27 | S20 | Sync bidireccional Sesiones <-> customDates: helper syncCustomDatesFromSessions(projectId) (+40 lineas) |
+| 2026-05-27 | S21 | Filtros sidebar funcionales en TODAS las vistas. Botones Todos/Ninguno. Badges n/total. Reset global (+145 lineas) |
+| 2026-05-27 | S22 | Monitor de almacenamiento: indicador sidebar, banner critico, modal detalle adjuntos, modal bloqueante FATAL, auto-snapshot (+390 lineas) |
+| 2026-05-31 | S23 | Multi-proyecto por cliente: getProjectViews() 1 fila/proyecto. Migradas: Clientes tabla, Economico |
+| 2026-05-31 | S24 | Ordenacion clicable: Tabla Clientes + Historico. CSS .th-sortable, flechas, .active-sort |
+| 2026-05-31 | S25 | Fix bug fases vacias: invariante en saveProject, renewProject, loadData |
+| 2026-05-31 | S26 | Fix: sesiones auto-generadas no aparecian en lista modal proyecto. Eliminado filtro !autoGenerated |
+| 2026-05-31 | S27 | Fase 2 S23: Gantt fila-por-proyecto, Dashboard KPIs sobre activeProjects, exportExcel/Word con getProjectViews() |
+| 2026-05-31 | S28 | Acceso a actas desde lista sesiones del proyecto: boton clip, openSessionDocFromCustomDate(), expandActa param |
+| 2026-06-04 | S29 | Fix: sesiones periodicas no aparecian en lista modal. syncCustomDatesFromSessions sin return temprano. customDatesBlock siempre visible en isEdit |
+| 2026-06-07 | S31 | Usabilidad Gantt: marca HOY reforzada, boton "Hoy", scrollGanttToToday() factorizado, conmutador "Solo con actividad" |
+| 2026-06-05 | S30 | Campo seriesAnchorDate: ancla opcional de la serie periodica independiente de startDate |
+| 2026-06-21 | S31 | FIX CRITICO Fase 1: localStorage lleno (QuotaExceededError). Gestor de adjuntos en modal detalle: descargar/eliminar/deduplicar adjuntos base64 |
+| 2026-06-21 | S32 | FIX CRITICO Fase 2: migracion binarios a IndexedDB. _attachCache en memoria. Reglas de acceso a adjuntos. Export/import rehidratado |
+| 2026-06-21 | S33 | Fix bug zona horaria: dateStrToLocal() + dateToStr() para todas las fechas de calendario. Elimina desfase UTC+1/+2 |
+| 2026-08-30 | S34 | Integracion con Plataforma_Seguimiento_Proyectos: exportClientesPlataformaISO() — JSON v2.0 con normativas, proyectos y plataformas_destino para importacion masiva en PSP (+179 lineas) |
+| 2026-08-31 | S35 | **MIGRACION A ARQUITECTURA SERVER + BD (SQLite WAL + Flask :5002)**. Ficheros nuevos: `servidor/tracker_server.py` (~990 lineas, 20 endpoints API REST, init_db, /api/migrate idempotente), `tracker.db` (SQLite WAL, 4 tablas + 7 indices), `uploads/tracker/sessions|logos/`, `backups/`, `CODANOR - Tracker.command` en Escritorio. HTML: bloque S35 Store Layer (~200 lineas) con `loadDataFromServer()`, `_syncClient/_syncProject/_syncSession`, `_uploadAttachment`, `_deleteAttachmentServer`, `_updateServerIndicator`. INIT: intenta servidor primero, fallback localStorage. 22 puntos de persistencia adaptados. **Fix bug handleImport**: datos importados no persistian en BD al recargar — corregido añadiendo llamada a `_apiFetch('POST', '/migrate', payload_rehidratado)` al final de handleImport(). Verificado en produccion: 52 clientes, 72 proyectos, 341 sesiones migrados. Documentacion generada: `CODANOR_S35_Arquitectura_Server.docx` (134 KB, 8 caps, python-docx) + `CODANOR_S35_Arquitectura_Server.html` (397 KB, sidebar nav, autocontenido, logo base64 incrustado) |
 
-| 2026-05-31 | S23 | Soporte de MULTIPLES proyectos activos por cliente. Caso de uso: un cliente tiene un proyecto con varias normas y mas adelante pide otro proyecto con una norma distinta (cliente 78, 703). Antes `getClientProjectViews()` emitia 1 fila por cliente (proyecto unico de `getActiveProject`), ocultando los demas. Nuevas funciones: `buildClientProjectView(c,p)` (helper compartido, anyade campo `year`), `getProjectViews()` (1 vista por proyecto; clientes sin proyecto -> 1 vista con p=null), `getFilteredProjectViews()`, `readSidebarFilters()`, `passesSidebarFilters(v,f)`. `getClientProjectViews()` y `getFilteredClients()` se mantienen (sidebar y conteos a nivel cliente). Migradas a vista-por-proyecto: `renderClientsTable` (orden con desempate por anyo desc) y `renderEconomic` (filas+totales por proyecto, normas como diferenciador visual). NO migradas (ya iteraban proyectos/sesiones): Normas, Historico, modal cliente, Diaria, Semanal. PENDIENTE FASE 2: Gantt fila-por-proyecto, Dashboard KPIs economicos, Exports Excel/Word, openSessionFromGantt |
-| 2026-05-31 | S24 | Ordenacion clicable mejorada. Tabla Clientes: cabeceras Num./Cliente con clase `.th-sortable` (cursor, hover cyan, tooltip), flecha siempre visible (`↕` neutra inactiva, `↑`/`↓` activa), clase `.active-sort` resalta columna activa. La direccion se aplica SOLO al criterio principal; desempate estable por anyo desc (filas del mismo cliente quedan juntas en cualquier orden). Historico de Proyectos: 7 columnas ordenables (Anyo, Cliente, Estado, Jorn.Prev, Jorn.Real, Vendido, Margen) con `sortHistoryTable(field)`, `updateHistorySortIndicators()`, variables `historyTableSortField/Dir`, `HISTORY_NUMERIC_FIELDS`. Margen con vendido=0 va al final. Reutiliza CSS `.th-sortable` |
-| 2026-05-31 | S25 | Fix bug Fases vacias en tabla. Invariante: TODO proyecto tiene al menos una fase. (1) `saveProject`: si se desmarcan todas las casillas, fuerza `phases.push('consultoria')`. (2) `renewProject`: copia `[...old.phases]` (antes hardcodeaba `['consultoria']` perdiendo fases al renovar). (3) `loadData`: saneo unico de proyectos con `phases` vacio (datos heredados de renovaciones/migraciones) -> rellena `['consultoria']` y persiste con `saveData()`. Arregla retroactivamente clientes afectados (703 RGPD-LOPD). El codigo de pintado/lectura ya era correcto; el bug eran datos con phases=[] expuestos al mostrar S23 una fila por proyecto |
-
-| 2026-05-31 | S26 | Fix: las sesiones auto-generadas no aparecian en la lista "Fechas Arbitrarias de Sesion" del modal Editar Proyecto, aunque si en el calendario (caso ACENS: 02/06 y 03/06). Causa: `syncCustomDatesFromSessions` (S20) filtraba solo sesiones manuales (`!autoGenerated`) y `openProjectModal` la ejecuta al abrir, machacando customDates y ocultando las generadas. Fix: eliminar el filtro `!autoGenerated` para reflejar TODAS las sesiones del proyecto. Dedup por `date|startTime|endTime` (misma clave que generateCustomDateSessions) evita duplicados al regenerar. 1 linea de cambio + renombrado var manualSessions->relevantSessions |
-
-| 2026-05-31 | S27 | Fase 2 de S23: soporte multi-proyecto completado en las vistas restantes. (1) `renderGantt`: una fila por PROYECTO (`getFilteredProjectViews`), `sessionMap` con clave `projectId_dateStr` (antes `clientId_date` que mezclaba sesiones de todos los proyectos), columna izquierda con normas del proyecto, celdas pasan `c.projectId`. (2) `openSessionFromGantt(projectId, dateStr)`: recibe el projectId EXACTO de la fila (antes recibia clientId y adivinaba con getActiveProject -> ambiguo con varios proyectos). (3) `renderDashboard`: KPIs economicos (jornadas/vendido/coste/realizadas) suman sobre `activeProjects` (proyectos activos) en vez de activeClients; resumen de normativas cuenta proyectos activos (label cambiado a "proyectos"). Conteo "Clientes Activos" sigue a nivel cliente. (4) `exportExcel` hoja Clientes y `exportWord` usan `getProjectViews()` -> una fila/entrada por proyecto, totales correctos. Desempate estable por anyo desc en Gantt |
-
-| 2026-05-31 | S28 | Acceso a documentos/acta desde la lista "Fechas Arbitrarias de Sesion" del modal Editar Proyecto. Cada fila tiene ahora un boton clip (icono documento) ademas de editar/eliminar. Indicador visual: resaltado (accent) si la sesion tiene acta/adjunto, tenue medio si la sesion existe sin documento, muy tenue si aun no hay sesion generada. Nuevo helper `findSessionForCustomDate(projId, d)` (busca sesion por clave date|startTime|endTime). Nueva funcion `openSessionDocFromCustomDate(idx)`: valida proyecto guardado, localiza la sesion; si no existe avisa "Genera la sesion primero"; si existe, usa patron S19 (`_returnToProjectModalId`) para abrir el modal de sesion y volver al de proyecto al cerrar. `openSessionModal` gana 4o parametro opcional `expandActa` que auto-expande el `<details>` de Acta y Adjuntos (retrocompatible: todas las llamadas previas pasan <=3 args). +30 lineas |
-
-| 2026-06-04 | S29 | **FIX**: las sesiones de proyectos con periodificacion periodica (semanal/quincenal/...) NO aparecian en la lista del modal Editar Proyecto debajo de "Periodificacion de reuniones" (donde se adjuntan documentos por sesion). El bloque `customDatesBlock` estaba atado a `periodificacion === 'none'` en dos puntos: (1) `syncCustomDatesFromSessions` hacia `return` temprano si la periodificacion no era 'none' -> nunca rellenaba `customDates`; (2) `updateGenBtnVisibility` ocultaba el bloque (`showCustom = period === 'none'`). Resultado: en proyectos como ENGISOFT (biweekly) las sesiones existian (visibles en tabla/Gantt/calendario) pero la lista con los clips de documento del modal quedaba vacia/oculta. El fix de S26 solo cubrio 'none'. Cambios: (a) `syncCustomDatesFromSessions` sin return temprano -> reconstruye `customDates` desde TODAS las sesiones en cualquier periodificacion (dedup por date\|startTime\|endTime intacta); (b) `updateGenBtnVisibility` muestra `customDatesBlock` SIEMPRE en `isEdit`; (c) etiqueta del bloque renombrada de "Fechas arbitrarias de sesion" a "Sesiones del proyecto" + subtexto explicativo; (d) `generatePeriodicSessionsFromModal` y `generateCustomDateSessions` ahora llaman `syncCustomDatesFromSessions(projId)` tras generar y reabren el modal (`setTimeout openProjectModal`) ya que `saveProject()` lo cerraba -> el usuario ve la lista actualizada con las sesiones periodicas y sus clips. Sin tocar la logica de preservacion (`isSessionPreserved`/`keptKeys`). Validado con JXA `new Function` (SYNTAX OK) |
-
-| 2026-06-07 | S31 | **USABILIDAD Gantt** (menu "Gantt Semanal" / vista `view-gantt`): mejor referencia del dia actual y filtro de ruido. (1) Marca visual de la columna "hoy" reforzada: `.gantt-cell.today` pasa de borde fino a fondo rojo tenue en toda la altura + bordes laterales; cabecera del dia con etiqueta "HOY" (`.gantt-today-label`) y `.gantt-table thead th.day-header.today`. Render de cabecera (antes estilo inline `background:var(--danger)`) ahora anyade el rotulo HOY. (2) Boton "Hoy" en la toolbar (`#ganttTodayBtn`) -> `ganttGoToday()`: si el Gantt muestra otro anyo cambia `appData.year` al actual via `changeYear()`, si hay filtro de mes que no contiene hoy vuelve a "Todo el ano", y centra la columna del dia actual. (3) Auto-scroll a hoy factorizado en `scrollGanttToToday()` (centrado real, antes a 1/3; usa doble `requestAnimationFrame` para esperar el layout de la tabla ancha) y MOVIDO de `renderGantt()` a `showView('gantt')`: solo se reposiciona al entrar a la vista, no en cada render (zoom/orden/abrir sesion ya no resetean el scroll). FIX fin de semana: el Gantt solo dibuja columnas L-V, asi que si HOY cae en sabado/domingo (o fuera de rango) no existe columna `today` y el scroll/boton no hacian nada. Solucion: `renderGantt` calcula `todayRef` = dia laborable visible mas cercano a now; la cabecera marca esa columna con clase `today-ref`; `scrollGanttToToday` usa `th.day-header.today || th.day-header.today-ref`. La marca roja "HOY" sigue apareciendo solo en el dia real (entre semana). (4) Conmutador "Solo con actividad" (`#ganttOnlyActive`): oculta proyectos sin ninguna sesion en el anyo del Gantt; construye un `Set` de `projectId` con sesiones cuya `date` empieza por `anyo-` y filtra los projectViews (modelo S23 fila-por-proyecto, dedup por projectId). IMPORTANTE: estos cambios se aplicaron al fichero real `Proyectos/codanor-project-tracker.html` (no al worktree de opencode). Validado JXA `new Function` (SYNTAX OK) |
-| 2026-06-05 | S30 | **MEJORA**: campo "Anclar serie desde" (`project.seriesAnchorDate`) para reanclar la serie periodica a una fecha de referencia (p.ej. la ultima reunion real) SIN tocar el historico. Caso de uso: la fecha inicio se introdujo mal y/o hay reprogramaciones reales (festivos, anulaciones del cliente). Antes la unica forma de reanclar la cadencia era falsear la Fecha inicio del proyecto (mezclaba dos conceptos). Cambios: (a) nuevo input `#fPSeriesAnchor` en bloque `#seriesAnchorBlock` (zona "Periodificacion de reuniones"), visible solo con `periodificacion !== 'none' && isEdit` (controlado en `updateGenBtnVisibility`); (b) modelo: campo opcional `seriesAnchorDate` (YYYY-MM-DD, default ''); (c) `generatePeriodicSessionsFromModal`: `anchorDate = fPSeriesAnchor || startDate` se pasa a `calcPeriodicDates` (la fecha inicio del proyecto deja de ser la unica ancla); mensaje de confirmacion muestra "La serie se recalcula desde [fecha] (ancla|fecha inicio)"; (d) carga en `openProjectModal` (edit + nuevo=''), guardado en `saveProject`, ancla vacia en `renewProject` (nueva planificacion anual), sanitizacion en `handleImport` (substring 0,10). La logica de preservacion intacta: solo se recolocan auto-generadas de consultoria vacias y FUTURAS; pasadas (fecha < hoy), manuales y de otras fases siempre se conservan (`isSessionPreserved`). Semantica elegida: anclar en la ULTIMA reunion real (la cadencia continua desde ahi; la pasada se conserva/omite y la primera nueva es la siguiente del ciclo). Preview en vivo de fechas: descartado por ahora a peticion del usuario. Validado JXA `new Function` (SYNTAX OK), balance llaves 1268/1268 |
-
-**Estadisticas de crecimiento**: S1 ~3080 lineas → S30 ~7283 lineas
+**Estadisticas de crecimiento**: S1 ~3080 lineas → S35 ~8130 lineas (HTML) + ~990 lineas (tracker_server.py) = ~9120 lineas totales
 
 ---
 
 ## 8. Notas Tecnicas
 
+### S35 — Arquitectura servidor (NUEVO)
+- **TRACKER_API**: detecta automaticamente si la app se sirve desde Flask (`window.location.protocol !== 'file:'`) y construye la URL de la API. En modo file:// usa `http://127.0.0.1:5002/api`.
+- **_serverAvailable**: null=desconocido, true=OK, false=offline. Actualizado por `_updateServerIndicator()` tras cada intento de conexion.
+- **Doble escritura**: todas las mutaciones llaman `saveData()` (localStorage) + `_syncX()` (servidor) en paralelo. localStorage actua como buffer local; el servidor es la fuente de verdad cuando esta disponible.
+- **Adjuntos en servidor**: `_uploadAttachment(entity, entityId, filename, base64)` → `POST /api/attachments/<entity>/<id>` con JSON `{base64, filename}`. El servidor escribe el fichero en `uploads/tracker/` y guarda metadatos en tabla `attachments`. El campo `actaFileData`/`logoData` del objeto JS permanece `''`.
+- **handleImport fix S35**: tras `appData = data; saveData()`, se llama `_apiFetch('POST', '/migrate', payload_rehidratado)` con binarios rehidratados desde `_attachCache`. El alert de confirmacion muestra conteos de la BD.
+- **BD tracker.db**: 4 tablas (clients, projects, sessions, attachments) + tabla settings (active_year). 7 indices. PRAGMA WAL + foreign_keys ON. init_db() idempotente en cada arranque.
+- **Arranque**: `CODANOR - Tracker.command` en Escritorio. Mata puerto 5002, instala Flask si no esta, abre navegador en 1.5s, arranca `python3 tracker_server.py`.
+
+### Modelo y logica de negocio (sin cambios desde S33)
 - **Factor 0.5**: costProyecto = jornadas × 0.5 × costJornada. Una sesion de 2h = 0.5 jornadas
-- **getClientProjectViews()**: Fusiona cliente + proyecto activo para compatibilidad con vistas. Todas las vistas usan esta funcion
+- **getClientProjectViews()**: Fusiona cliente + proyecto activo. 1 fila por cliente. Usada por sidebar y conteos
+- **getProjectViews()**: 1 fila por proyecto. Usada por Tabla Clientes, Economico, Gantt, exportaciones
 - **getActiveProject(clientId)**: Prioriza proyecto activo del ano seleccionado (appData.year)
-- **_customDatesTemp**: Array temporal para fechas arbitrarias en el modal (no se guarda hasta pulsar Guardar). Soporta edicion inline via `_customDatesEditing` (idx | null). Atajos Enter (guardar) / Escape (cancelar)
-- **_otrasPersonasTemp**: Array temporal para personas de interes en modal cliente. Soporta edicion inline via `_otrasPersonasEditing` (idx | null). Atajos Enter (guardar) / Escape (cancelar). Solo una fila editable a la vez
-- **Jerarquia de preservacion sesiones (S16+S17)**: `isSessionPreserved(s)` (S17) = manual (autoGenerated=false) OR otra fase (type !== 'consultoria') OR `isSessionProtected(s)` (S16: completed | acta | adjunto | notes | fecha pasada). Solo auto-generadas de consultoria SIN historico son candidatas a eliminacion. Deduplicacion universal: cualquier (date,startTime,endTime) que coincida con sesion preservada se omite. `deleteProject()` bloqueado si hay cualquier sesion preservada (Opcion A: maxima proteccion, incluye manuales planificadas vacias)
-- **MAIL_TEMPLATES**: Objeto 4 idiomas × 3 textos (propuesta/facturas/conciliacion). onIdiomaChange() recarga si no fueron editadas
-- **Ficheros adjuntos en sesiones**: base64, max 500KB, formatos .docx/.pdf/.txt/.xlsx/.odt/.doc. Campo actaFileData en el modelo de sesion
-- **Logo cliente**: base64, max 200KB, solo .png. Campos logoFileName/logoData/logoSize
-- **Sanitización import**: `handleImport()` reconstruye objetos campo a campo. Al añadir campos al modelo, recordar actualizar la sanitización (líneas ~1953-2030) o se descartan silenciosamente al importar (lección S12).
-- **Historial sesiones en modal Proyecto**: `renderProjectSessionsHistory(projectId)` ordena sesiones por fecha desc, calcula KPIs (realizadas/pendientes/vencidas/avance), pinta lista con estado visual. Click delega via `openSessionFromProjectModal()` que cierra projectModal y abre sessionModal (delay 100ms para transicion).
-- **Filtros historial sesiones**: `_projHistoryFilter` (var modulo) controla la vista: 'all' | 'completed' | 'pending' | 'overdue' | 'with_acta'. Se resetea a 'all' en `openProjectModal()`. Los KPIs se calculan siempre sobre TODAS las sesiones (independientes del filtro), pero la lista se filtra. Empty states contextuales por filtro.
-- **Override manual completed**: `saveSession()` respeta `existingSession?.completed === true` para no sobrescribir marcas manuales hechas desde el historial. La auto-asignacion `new Date(d) < new Date()` solo aplica si la sesion no estaba ya completada o es nueva. Las otras 3 ubicaciones que crean `completed: ...` (renovacion proyecto, periodificacion, fechas arbitrarias - lineas ~3602/5428/5558) NO necesitan el override porque son sesiones nuevas sin estado previo.
-- **toggleSessionCompleted(event, sessionId)**: Toggle manual desde la lista. Usa `event.stopPropagation()` para no abrir el modal de sesion al clicar el boton. Tras toggle: saveData() + re-render historial + updateProjEcoSummary() + refreshAll() para propagar a Dashboard/Gantt/Economico.
-- **Navegacion cross-modal (S19)**: `_returnToProjectModalId` (window) memoriza el proyecto a reabrir cuando se cierra el modal de sesion. Se establece en `openSessionFromProjectModal` (editar sesion existente) y `addExtraSessionFromProjectModal` (nueva reunion extra). El helper `_returnToProjectModalIfNeeded()` se invoca desde `closeSessionModal` (unico punto de salida del modal sesion - tambien usado por saveSession/deleteSession). Si el flag esta activo, reabre el modal Proyecto con setTimeout 150ms y resetea el flag. El boton "+ Anyadir reunion extra" sigue visible al volver, permitiendo anyadir varias seguidas. Importante: si se anyade otro flujo que cierre el modal de sesion, debe asegurarse que pase por closeSessionModal para no romper el retorno.
-- **Sync Sesiones -> customDates (S20, ampliado en S26)**: `syncCustomDatesFromSessions(projectId)` mantiene `project.customDates` en sintonia con las sesiones reales. Filtros (S26): `projectId` match + `date && startTime && endTime` (SIN filtrar por autoGenerated -> incluye TODAS las sesiones, manuales y auto-generadas). Dedup por clave `date|startTime|endTime`. Solo opera si `project.periodificacion === 'none'`. Politica: **reemplazo total** de `customDates`. **S26 fix**: antes solo reflejaba sesiones manuales (`!autoGenerated`), lo que ocultaba en el modal las sesiones generadas (caso ACENS: 02/06 y 03/06 auto-generadas no aparecian en Fechas Arbitrarias aunque si en el calendario). Ahora refleja todas. `generateCustomDateSessions` deduplica por la misma clave, asi que no se crean duplicados al regenerar. Llamadas obligatorias tras CUALQUIER modificacion de `appData.sessions` que afecte projectId/date/startTime/endTime.
-- **Filtros sidebar globales (S21)**: cualquier vista que liste clientes/proyectos/sesiones DEBE cruzar con `getFilteredClients()` para respetar Normativa/Origen/Estado del sidebar. Patron: `const allowedClientIds = new Set(getFilteredClients().map(cv => cv.id));` y filtrar elementos por `c && allowedClientIds.has(c.id)`. Vistas que filtran: Sidebar, Dashboard (KPIs + sesiones del mes), Gantt, Vista Diaria (S21), Vista Semanal (S21), Tabla Clientes, Economico, Vista Normas (S21, ademas oculta normas desmarcadas), Vista Historial (S21). Logica filtro normativa actual es **OR**: cliente pasa si `cv.norms.length === 0` (sin proyecto) o tiene al menos una norma marcada en `activeNorms`. UX: badges `n/total` solo visibles cuando hay desmarcados; boton "Resetear filtros" cuando cualquier grupo difiere del default. Default Estado = Activos+Pendientes (Cerrados desmarcado, decision original preservada). Constante `FILTER_GROUPS` centraliza selectores. IDs `#normFilters` `#originFilters` `#statusFilters` son la API estable.
-- **Monitor de almacenamiento (S22)**: 3 claves auxiliares en localStorage que NO se incluyen en el JSON exportado (son metadata local): `codanor_last_export_at` (ISO timestamp, lo escribe `exportData`), `codanor_warning_snooze_until` (ISO timestamp para silenciar banner 24h, lo escribe `snoozeStorageWarning`), `codanor_save_fatal_pending` ("1" si saveData fallo y aun no se ha exportado, persiste entre recargas). `handleImport` NO debe pisar estas claves. Si en el futuro se anyade alguna clave auxiliar, listarla aqui. Umbrales fijos: 3MB warning / 4MB critical / fallo de setItem = fatal. Limite asumido 5MB (`STORAGE_LIMIT_BYTES`). El indicador se refresca tras CADA `saveData()` con exito; tambien se llama desde DOMContentLoaded y desde `exportData`. Si anyades flujos que importan/borran datos masivamente fuera de saveData, llama `updateStorageIndicator()` manualmente al final. `getStorageStats()` estima bytes como `length*2` (UTF-16); puede sobreestimar en navegadores UTF-8 pero es preferible (avisa antes).
-- **Toast de feedback (showToast/hideToast)**: Componente reutilizable (cartel verde abajo-derecha 5s con autocierre). `downloadBlob()` lo invoca automaticamente con el nombre del fichero, cubriendo Excel/Word/Manual. `exportData()` y `exportClientesOSSINT()` lo llaman explicitamente. HTML toast al final del body, CSS clase `.toast`/.toast.show, var `_toastTimer` controla el autocierre. Usable para futuros feedbacks (no solo exports).
+- **_customDatesTemp / _otrasPersonasTemp**: Arrays temporales en modales. Edicion inline con _customDatesEditing / _otrasPersonasEditing (idx | null). Enter guarda, Escape cancela
+- **Jerarquia de preservacion sesiones (S16+S17)**: isSessionPreserved(s) = manual OR otra fase OR isSessionProtected(). Solo auto-generadas de consultoria SIN historico son candidatas a eliminacion
+- **MAIL_TEMPLATES**: 4 idiomas × 3 textos (propuesta/facturas/conciliacion). onIdiomaChange() recarga si no fueron editadas
+- **Adjuntos en modo offline (S32)**: binarios en IndexedDB (_attachCache en memoria). Reglas: (1) `s.actaFileName` para saber si hay adjunto; (2) `getAttachData(s.id)` para leer; (3) `setAttachCache + idbPut` para guardar; (4) `setAttachCache(key,'') + idbDelete` para borrar
+- **Fechas en hora local (S33)**: usar SIEMPRE `dateStrToLocal(s)` y `dateToStr(d)`. NUNCA `new Date('YYYY-MM-DD')` ni `.toISOString().slice(0,10)` para fechas de calendario
+- **Filtros sidebar globales (S21)**: cualquier vista DEBE cruzar con `getFilteredClients()`. Patron: `const allowedClientIds = new Set(getFilteredClients().map(cv => cv.id))`
+- **Monitor de almacenamiento (S22)**: activo en modo offline. 3 claves aux: KEY_LAST_EXPORT, KEY_SNOOZE_UNTIL, KEY_FATAL_PENDING. En modo servidor el limite 5MB ya no es critico pero el indicador permanece como salvaguarda
+- **Toast de feedback (showToast/hideToast)**: cartel verde 5s. Cubierto: downloadBlob(), exportData(), exportClientesOSSINT(), exportClientesPlataformaISO()
+- **syncCustomDatesFromSessions(projectId) (S20/S26/S29)**: reconstruye customDates[] desde TODAS las sesiones del proyecto en cualquier periodificacion. Invocar tras CUALQUIER mutacion de appData.sessions
+- **seriesAnchorDate (S30)**: ancla opcional de la serie periodica. Permite reanclar sin tocar el historico ni la startDate
