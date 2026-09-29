@@ -1,5 +1,5 @@
 # Memory.md - CODANOR Project Tracker
-> Ultima actualizacion: 2026-08-31
+> Ultima actualizacion: 2026-09-19
 
 ---
 
@@ -9,7 +9,7 @@
 
 **Origen**: Excel de ~367 columnas (`Planificacion_Diaria_Seguimiento de _Proyectos.xlsx`).
 
-**Version actual**: v3.13 S35 — `codanor-project-tracker.html` (~8130 lineas) + `servidor/tracker_server.py` (~990 lineas)
+**Version actual**: v3.16 S39 — `codanor-project-tracker.html` (~9895 lineas) + `servidor/tracker_server.py` (~1150 lineas)
 
 ---
 
@@ -33,8 +33,8 @@
 
 | Fichero | Proposito | Estado |
 |---------|-----------|--------|
-| `codanor-project-tracker.html` | App web principal (SPA) | v3.13 S35 ~8130 lineas |
-| `servidor/tracker_server.py` | API REST Flask :5002 + init_db + /api/migrate | Activo S35 ~990 lineas |
+| `codanor-project-tracker.html` | App web principal (SPA) | v3.16 S39 ~9895 lineas |
+| `servidor/tracker_server.py` | API REST Flask :5002 + init_db + /api/migrate + /api/backup + /api/restore | Activo S36 ~1150 lineas |
 | `servidor/tracker.db` | SQLite WAL (auto-creada al arrancar) | Activo S35 |
 | `servidor/uploads/tracker/sessions/` | Adjuntos de actas (.docx/.pdf/.txt/.xlsx/.odt/.doc) | Activo S35 |
 | `servidor/uploads/tracker/logos/` | Logos de clientes (.png) | Activo S35 |
@@ -138,12 +138,14 @@ Fallback offline → localStorage + IndexedDB
 - [ ] Calendario de festivos Catalunya/Espana
 - [ ] Regenerar Prompt DOCX con modelo v2
 - [ ] Mejorar responsive tablet
+- [ ] **S38 Fase 2**: Traducir plantillas `propuesta_tecnica` y `propuesta_iso27001` a ENGLISH + FRANÇAIS (actualmente fallback automatico a ESPAÑOL con aviso)
 
 ### Prioridad Media
 - [ ] Export PDF (resumen mensual/trimestral)
 - [ ] Vista carga de trabajo (heatmap semanal)
 - [ ] Drag & drop sesiones en calendario diario
 - [ ] Filtro por fase activa en Gantt
+- [x] Plantillas Word personalizables por cliente/idioma (S37)
 - [ ] Actualizar export Word para modelo v2
 - [ ] Autenticacion JWT en API REST (flask-jwt-extended) antes de exponer fuera de LAN
 - [ ] Script de backup diario automatico (launchd) mismo patron que PSP
@@ -196,15 +198,29 @@ Fallback offline → localStorage + IndexedDB
 | 2026-06-21 | S32 | FIX CRITICO Fase 2: migracion binarios a IndexedDB. _attachCache en memoria. Reglas de acceso a adjuntos. Export/import rehidratado |
 | 2026-06-21 | S33 | Fix bug zona horaria: dateStrToLocal() + dateToStr() para todas las fechas de calendario. Elimina desfase UTC+1/+2 |
 | 2026-08-30 | S34 | Integracion con Plataforma_Seguimiento_Proyectos: exportClientesPlataformaISO() — JSON v2.0 con normativas, proyectos y plataformas_destino para importacion masiva en PSP (+179 lineas) |
+| 2026-09-18 | S37 | **MODULO PLANTILLAS WORD — COMUNICACION CON EL CLIENTE**. Nueva vista "Plantillas" (9ª vista en header-nav). `WORD_TEMPLATE_TYPES` (6 tipos: propuesta/informe_sesion/factura/bienvenida/cierre/confidencial), `WORD_TEMPLATES_DEFAULT` (6×4 idiomas = 24 plantillas base con texto completo incluyendo NDA multilingue), `WORD_VAR_DEFS` (10 variables: nombre_cliente, razon_social, nif, normativas, fecha_actual, anyo, preceptor, fecha_reunion, hora_reunion, lugar_reunion). `appData.wordTemplates` nuevo campo del modelo. Persistencia: `_syncWordTemplates()` → `POST /api/settings/word_templates` (endpoint existente, sin cambios en servidor). `loadDataFromServer()` ampliado para leer `word_templates`. `_defaultWordTemplates()` genera copia profunda de defaults. `loadData()` y `handleImport()` actualizados. Vista: tabs de tipo (6) + tabs de idioma (4) + panel de chips clicables para insertar variables en cursor + editor 3 campos (titulo/asunto/cuerpo) + auto-save al cambiar de tab + "Restaurar por defecto". Modal cliente: subseccion "Generar Documento Word" con select de tipo + boton "Generar DOCX" dentro del `<details>Comunicacion con el Cliente`. `generateClientDOCX()` resuelve variables, llama `buildDOCX()` con portada+cabecera+pie CODANOR (imagen corporativa identica a informe anual). `_buildClientDocBody()` formatea parrafos OpenXML con deteccion de clausulas NDA y subtitulos. `_applyTemplateVars()` sustituye {{variable}} o deja [variable] como placeholder. Funciona 100% en LAN (generacion DOCX es browser-side). ~690 lineas nuevas, 0 cambios en servidor. **Fix post-lanzamiento**: logo de cabecera no se mostraba en Word — causa: `rId4` (imagen cabecera) declarado en `document.xml.rels` pero referenciado desde `header1.xml`, que tiene su propio espacio de relaciones OpenXML independiente. Solucion: nuevo `word/_rels/header1.xml.rels` con `rId1` (renombrado, propio de esa parte) apuntando a `../media/image2.png`. **Contenido NDA sustituido**: plantilla `confidencial` reemplazada por "Compromiso Contractual de Confidencialidad" (14 clausulas fieles a modelo legal real de JAFA S.L., firmante fijo Jaime Fajeda Garcia) en los 4 idiomas, bloque de firmas en texto plano (sin tabla). Limite `handleImport` cuerpo ampliado 20000→50000 caracteres. |
+| 2026-09-18 | S38 | **PROPUESTA TECNICA (GENERICA + ISO27001 DETALLADA) — Fase 1 ES/CA**. 2 nuevos tipos de plantilla: `propuesta_tecnica` (generica, cualquier norma) y `propuesta_iso27001` (detallada: introduccion clausulas 4-10, Anexo-A 93 controles en 4 dominios, desarrollo PDCA clausula por clausula 5.3.1-5.6.2). Contenido completo en ESPAÑOL + CATALÁ (ENGLISH/FRANÇAIS pendientes — fallback automatico a ESPAÑOL con aviso en `generateClientDOCX()`). **Modelo de datos**: nuevo campo `Project.propuestaEconomica` = `{implantacion, auditInterna, auditCert}` cada uno con `{jornadas, importe}` — independiente de `jornadas/costJornada/vendido` globales. Actualizado en `saveProject()`, `loadData()`, `loadDataFromServer()` (init defensivo en proyectos antiguos), `handleImport()` (sanitizacion), `renewProject()` (reset a cero cada año, mismo patron que jornadas/vendido). UI: nueva seccion colapsable "Desglose para Propuesta Tecnica" en modal Proyecto (3 bloques jornadas+importe). **Motor de renderizado extendido** `_buildProposalDocBody()`: soporta 2 niveles de heading real (`## texto`→Heading1, `### texto`→Heading2) para indice TOC automatico de Word (reutiliza `withTOC:true` ya existente en `buildDOCX()`), marcadores especiales `[[TABLA_ECONOMICA]]`/`[[TABLA_PERIODIFICACION]]`/`[[TABLA_RGPD]]`/`[[SALTO_PAGINA]]` sustituidos por tablas OpenXML reales o saltos de pagina, bullets `- texto`. **3 funciones de tabla nuevas** (`_buildEconomicTable`, `_buildPeriodizacionTable`, `_buildRGPDTable`) reutilizando el patron `tableRow/tableCell` de `exportWord()`, con diccionario `_PROPOSAL_I18N` (labels ES/CA). Tabla periodizacion simplificada (Fase/Jornadas/Duracion, sin grid mensual Gantt — decision de alcance acordada). `generateClientDOCX()` detecta `isProposalLong`, calcula variables nuevas (`numero_oferta` autogenerado `PROP-{año}-{numCliente}`, `duracion_meses` calculado de startDate/endDate del proyecto, `contacto_atencion` reutiliza `client.contactName`, desglose economico). Verificado con pruebas reales POST/GET contra `tracker_server.py` (columna `data_json` generica, sin cambios de esquema, round-trip confirmado). ~700 lineas nuevas, 0 cambios en servidor. **Incidente y recuperacion**: una prueba de verificacion sobrescribio accidentalmente un proyecto real (id 5033) al copiar su id en vez de usar uno ficticio; restaurado sin perdidas via `POST /api/restore/<backup_previo>` (sistema de backups S36) — confirmados 73 proyectos/53 clientes/344 sesiones/57 adjuntos intactos tras la restauracion. **Pendiente Fase 2**: traduccion completa a ENGLISH + FRANÇAIS de ambas plantillas. |
+| 2026-09-19 | S39 | **CERTIFICADO DE EJECUCION**. Nuevo tipo de plantilla `certificado_ejecucion` para acreditar ante terceros (Administracion, Bancos) que un cliente ha iniciado un proceso de consultoria/adecuacion normativa. A diferencia de Propuesta Tecnica, es un documento de **una sola pagina sin portada CODANOR** (`withCoverPage:false` condicional en `generateClientDOCX()`, primera vez que se usa esa combinacion — verificado que `buildDOCX()` ya la soportaba sin cambios al ser flags independientes). Contenido completo en los **4 idiomas desde el lanzamiento** (ES/CA/EN/FR), reutilizando el bloque de credenciales de Jaime Fajeda ya escrito en `propuesta_tecnica` (segun decision expresa del usuario). **UI nueva**: 2 selectores condicionales en el modal cliente (`#fClientCertOptions`, oculto salvo tipo=certificado_ejecucion) — `#fClientCertNormativa` poblado dinamicamente en JS con las normas del proyecto activo (`_populateClientCertNormativa()`), y `#fClientCertNivel` (Basico/Medio/Alto) que solo aparece si la normativa elegida es ENS (`onClientCertNormativaChange()`). Nuevo `onClientDocTipoChange()` conecta el select principal con la logica de visibilidad; llamado tambien al abrir el modal (`openClientModal()`) para reset consistente. **2 nuevos diccionarios de traduccion**: `_CERT_NORM_FULLNAME` (8 normativas x 4 idiomas = 32 nombres formales completos, ej. "el Esquema Nacional de Seguridad (ENS)" en vez de la sigla "ENS") y `_CERT_NIVEL_LABELS` (3 niveles x 4 idiomas). Funciones `_certNivelFrase()` (frase de nivel natural por idioma: "a nivel X" / "a nivell X" / "at X level" / "au niveau X") y `_certNormativaCompleta()` (combina nombre formal + frase de nivel solo si la norma es ENS) — verificadas con pruebas reales via JavaScriptCore (`osascript -l JavaScript`), 4 casos de prueba con resultado correcto en los 4 idiomas. Nueva variable `{{direccion_completa}}` (concatena direccion/CP/poblacion/provincia del cliente, omitiendo partes vacias). Sintaxis JS completa verificada sin errores (`new Function(src)` sobre ~610KB extraidos). 0 cambios en servidor. ~140 lineas nuevas. |
+| 2026-09-01 | S36 | **BACKUPS AUTOMATICOS CON RETENCION ESCALONADA**. `tracker_server.py`: imports `threading`+`time`, constantes `BACKUP_KEEP_DAILY=7/WEEKLY=4/MONTHLY=3/INTERVAL_H=24`, funcion `run_backup(label)` con sqlite3 online backup API (seguro con WAL), `_rotate_backups()` limpieza por tipo, `_backup_timer_loop()` thread daemon 24h. Arranque: `run_backup("startup")` + thread iniciado. Nuevos endpoints: `GET /api/backup` (lista con tipo/size/fecha), `POST /api/backup` (backup manual), `POST /api/restore/<filename>` (restaura con backup pre-restore automatico). HTML: CSS `.btn-backup`+`.backup-table`+`.backup-badge`, boton `Backups` en header (visible solo en modo servidor via `_updateServerIndicator`), modal `#backupModal` con tabla de backups, funciones JS `openBackupModal/closeBackupModal/loadBackupList/createBackup/restoreBackup`. Espacio maximo: ~3 MB (15 ficheros). Verificado en produccion: startup crea daily+monthly, POST /api/backup OK, POST /api/restore OK con pre-restore guardado automaticamente. |
 | 2026-08-31 | S35 | **MIGRACION A ARQUITECTURA SERVER + BD (SQLite WAL + Flask :5002)**. Ficheros nuevos: `servidor/tracker_server.py` (~990 lineas, 20 endpoints API REST, init_db, /api/migrate idempotente), `tracker.db` (SQLite WAL, 4 tablas + 7 indices), `uploads/tracker/sessions|logos/`, `backups/`, `CODANOR - Tracker.command` en Escritorio. HTML: bloque S35 Store Layer (~200 lineas) con `loadDataFromServer()`, `_syncClient/_syncProject/_syncSession`, `_uploadAttachment`, `_deleteAttachmentServer`, `_updateServerIndicator`. INIT: intenta servidor primero, fallback localStorage. 22 puntos de persistencia adaptados. **Fix bug handleImport**: datos importados no persistian en BD al recargar — corregido añadiendo llamada a `_apiFetch('POST', '/migrate', payload_rehidratado)` al final de handleImport(). Verificado en produccion: 52 clientes, 72 proyectos, 341 sesiones migrados. Documentacion generada: `CODANOR_S35_Arquitectura_Server.docx` (134 KB, 8 caps, python-docx) + `CODANOR_S35_Arquitectura_Server.html` (397 KB, sidebar nav, autocontenido, logo base64 incrustado) |
 
-**Estadisticas de crecimiento**: S1 ~3080 lineas → S35 ~8130 lineas (HTML) + ~990 lineas (tracker_server.py) = ~9120 lineas totales
+**Estadisticas de crecimiento**: S1 ~3080 lineas → S39 ~9895 lineas (HTML) + ~1155 lineas (tracker_server.py) = ~11050 lineas totales
 
 ---
 
 ## 8. Notas Tecnicas
 
-### S35 — Arquitectura servidor (NUEVO)
+### S36 — Backups automáticos con retención escalonada (NUEVO)
+- **`run_backup(label)`**: crea backup con sqlite3 online backup API (`src_conn.backup(dest_conn)`). Seguro con WAL — no bloquea lecturas ni escrituras. Tipos: `daily` siempre; `weekly` si lunes (weekday==0); `monthly` si día 1 del mes; `pre-restore` para backup de seguridad antes de restaurar (sin rotación).
+- **`_rotate_backups()`**: agrupa ficheros por sufijo `_daily/_weekly/_monthly`, ordena por nombre (cronológico), elimina los más antiguos que superen el límite. Pre-restore nunca se rota.
+- **`_backup_timer_loop()`**: thread daemon `while True: time.sleep(86400); run_backup("timer")`. Muere con el proceso principal.
+- **Arranque**: `run_backup("startup")` antes del banner + thread iniciado. En el banner se muestra `Backups: backups/ (7d/4w/3m)`.
+- **Naming**: `tracker_YYYY-MM-DD_HHMMSS_TYPE.db`. Ordenar por nombre = ordenar cronológicamente.
+- **Botón UI**: `#btnBackup` en header, `display:none` por defecto, `display:inline-flex` solo cuando `_serverAvailable===true` (controlado en `_updateServerIndicator`).
+- **Modal `#backupModal`**: tabla con tipo (badge color)/fichero/tamaño/fecha + botón Restaurar por fila (excepto pre-restore). Botón "Crear backup ahora". Nota "al restaurar se guarda pre-restore automáticamente".
+- **Restauración**: `POST /api/restore/<filename>` → backup pre-restore del estado actual → sqlite3 online backup API copia el backup seleccionado sobre tracker.db → JS espera 800ms y llama `loadDataFromServer()` + `refreshAll()`.
+
+### S35 — Arquitectura servidor (desde 2026-08-31)
 - **TRACKER_API**: detecta automaticamente si la app se sirve desde Flask (`window.location.protocol !== 'file:'`) y construye la URL de la API. En modo file:// usa `http://127.0.0.1:5002/api`.
 - **_serverAvailable**: null=desconocido, true=OK, false=offline. Actualizado por `_updateServerIndicator()` tras cada intento de conexion.
 - **Doble escritura**: todas las mutaciones llaman `saveData()` (localStorage) + `_syncX()` (servidor) en paralelo. localStorage actua como buffer local; el servidor es la fuente de verdad cuando esta disponible.

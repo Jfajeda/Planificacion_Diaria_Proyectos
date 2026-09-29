@@ -21,6 +21,8 @@ import uuid
 import base64
 import hashlib
 import shutil
+import threading
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 from flask import Flask, request, jsonify, send_file, abort
@@ -35,6 +37,12 @@ UPLOADS_DIR   = BASE_DIR / "uploads" / "tracker"
 SESSIONS_DIR  = UPLOADS_DIR / "sessions"
 LOGOS_DIR     = UPLOADS_DIR / "logos"
 BACKUPS_DIR   = BASE_DIR / "backups"
+
+# Retención de backups escalonada (grandfather-father-son)
+BACKUP_KEEP_DAILY   = 7    # últimos 7 backups diarios
+BACKUP_KEEP_WEEKLY  = 4    # últimas 4 semanas
+BACKUP_KEEP_MONTHLY = 3    # últimos 3 meses
+BACKUP_INTERVAL_H   = 24   # timer automático cada 24 horas
 
 PORT          = 5002
 HOST          = "0.0.0.0"
@@ -178,6 +186,84 @@ def init_db():
     BACKUPS_DIR.mkdir(parents=True, exist_ok=True)
 
     print(f"[DB] Base de datos lista: {DB_PATH}")
+
+# ---------------------------------------------------------------------------
+# BACKUP — funciones internas
+# ---------------------------------------------------------------------------
+
+def _rotate_backups():
+    """Elimina los backups más antiguos que superen el límite de cada tipo."""
+    limits = {
+        "daily":   BACKUP_KEEP_DAILY,
+        "weekly":  BACKUP_KEEP_WEEKLY,
+        "monthly": BACKUP_KEEP_MONTHLY,
+    }
+    for btype, keep in limits.items():
+        files = sorted(
+            BACKUPS_DIR.glob(f"tracker_*_{btype}.db"),
+            key=lambda f: f.name
+        )
+        to_delete = files[:-keep] if len(files) > keep else []
+        for f in to_delete:
+            try:
+                f.unlink()
+                print(f"[BACKUP] Eliminado {f.name} (rotación {btype})")
+            except Exception as e:
+                print(f"[BACKUP] Error al eliminar {f.name}: {e}")
+
+
+def run_backup(label="auto"):
+    """
+    Crea un backup seguro de tracker.db usando la sqlite3 online backup API.
+    Determina el tipo (daily/weekly/monthly) según la fecha actual.
+    Siempre crea al menos un 'daily'. Si es lunes → también 'weekly'.
+    Si es día 1 del mes → también 'monthly'.
+    Acepta también label='pre-restore' para backups de seguridad sin rotación.
+    """
+    if not DB_PATH.exists():
+        print("[BACKUP] tracker.db no existe todavía, omitiendo backup.")
+        return None
+
+    now     = datetime.now()
+    ts      = now.strftime("%Y-%m-%d_%H%M%S")
+    created = []
+
+    if label == "pre-restore":
+        types = ["pre-restore"]
+    else:
+        types = ["daily"]
+        if now.weekday() == 0:       # lunes
+            types.append("weekly")
+        if now.day == 1:             # primer día del mes
+            types.append("monthly")
+
+    for btype in types:
+        dest = BACKUPS_DIR / f"tracker_{ts}_{btype}.db"
+        try:
+            src_conn  = sqlite3.connect(str(DB_PATH))
+            dest_conn = sqlite3.connect(str(dest))
+            src_conn.backup(dest_conn)
+            dest_conn.close()
+            src_conn.close()
+            size_kb = round(dest.stat().st_size / 1024, 1)
+            print(f"[BACKUP] {dest.name} ({size_kb} KB) [{label}]")
+            created.append({"filename": dest.name, "size_kb": size_kb, "type": btype})
+        except Exception as e:
+            print(f"[BACKUP] Error creando {dest.name}: {e}")
+
+    if label != "pre-restore":
+        _rotate_backups()
+
+    return created
+
+
+def _backup_timer_loop():
+    """Thread daemon: ejecuta run_backup cada BACKUP_INTERVAL_H horas."""
+    while True:
+        time.sleep(BACKUP_INTERVAL_H * 3600)
+        print(f"[BACKUP] Timer de {BACKUP_INTERVAL_H}h — iniciando backup automático")
+        run_backup("timer")
+
 
 # ---------------------------------------------------------------------------
 # ENDPOINT: HEALTH
@@ -651,6 +737,83 @@ def storage_stats():
     })
 
 # ---------------------------------------------------------------------------
+# ENDPOINT: BACKUP (GET lista / POST crear) y RESTORE
+# ---------------------------------------------------------------------------
+
+@app.route("/api/backup", methods=["GET"])
+def list_backups():
+    """Devuelve la lista de backups existentes ordenada de más reciente a más antiguo."""
+    backups = []
+    for f in sorted(BACKUPS_DIR.glob("tracker_*.db"), key=lambda x: x.name, reverse=True):
+        # Extraer tipo del nombre: tracker_YYYY-MM-DD_HHMMSS_TYPE.db
+        parts = f.stem.split("_")   # ['tracker', 'YYYY-MM-DD', 'HHMMSS', 'TYPE']
+        btype = parts[-1] if len(parts) >= 4 else "unknown"
+        try:
+            created_str = f"{parts[1]}T{parts[2][:2]}:{parts[2][2:4]}:{parts[2][4:6]}"
+        except Exception:
+            created_str = ""
+        backups.append({
+            "filename":  f.name,
+            "size_kb":   round(f.stat().st_size / 1024, 1),
+            "type":      btype,
+            "created":   created_str,
+        })
+    # Totales por tipo
+    totals = {"daily": 0, "weekly": 0, "monthly": 0, "pre-restore": 0}
+    for b in backups:
+        t = b["type"]
+        if t in totals:
+            totals[t] += 1
+    total_kb = round(sum(f.stat().st_size for f in BACKUPS_DIR.glob("tracker_*.db")) / 1024, 1)
+    return ok({"backups": backups, "totals": totals, "total_kb": total_kb})
+
+
+@app.route("/api/backup", methods=["POST"])
+def create_backup():
+    """Dispara un backup manual (tipo daily + weekly/monthly si toca)."""
+    created = run_backup("manual")
+    if not created:
+        return err("No se pudo crear el backup", 500)
+    return ok({"created": created})
+
+
+@app.route("/api/restore/<path:filename>", methods=["POST"])
+def restore_backup(filename):
+    """
+    Restaura tracker.db desde un backup existente en BACKUPS_DIR.
+    Antes de restaurar hace un backup automático del estado actual (pre-restore).
+    """
+    # Validación path traversal
+    target = (BACKUPS_DIR / filename).resolve()
+    try:
+        target.relative_to(BACKUPS_DIR.resolve())
+    except ValueError:
+        return err("Nombre de fichero no válido", 400)
+
+    if not target.exists():
+        return err(f"Backup no encontrado: {filename}", 404)
+
+    if not target.suffix == ".db":
+        return err("Solo se pueden restaurar ficheros .db", 400)
+
+    # Backup de seguridad del estado actual antes de restaurar
+    pre = run_backup("pre-restore")
+    pre_name = pre[0]["filename"] if pre else None
+
+    # Restaurar: copiar backup → tracker.db usando sqlite3 online backup API
+    try:
+        src_conn  = sqlite3.connect(str(target))
+        dest_conn = sqlite3.connect(str(DB_PATH))
+        src_conn.backup(dest_conn)
+        dest_conn.close()
+        src_conn.close()
+        print(f"[RESTORE] Restaurado desde {filename} (pre-restore: {pre_name})")
+        return ok({"restored": filename, "pre_restore_saved": pre_name})
+    except Exception as e:
+        return err(f"Error al restaurar: {e}", 500)
+
+
+# ---------------------------------------------------------------------------
 # ENDPOINT: EXPORT (backup JSON autocontenido)
 # ---------------------------------------------------------------------------
 
@@ -965,6 +1128,14 @@ def _save_attachment_from_b64(entity, entity_id, b64, filename, conn, now):
 if __name__ == "__main__":
     init_db()
 
+    # Backup automático al arrancar
+    run_backup("startup")
+
+    # Timer de backup cada 24h (thread daemon, muere con el proceso principal)
+    _timer = threading.Thread(target=_backup_timer_loop, daemon=True, name="backup-timer")
+    _timer.start()
+    print(f"[BACKUP] Timer activo — backup automático cada {BACKUP_INTERVAL_H}h")
+
     # Mostrar banner en terminal (mismo estilo que server.py de PSP)
     print()
     print("╔══════════════════════════════════════════════════════╗")
@@ -972,6 +1143,7 @@ if __name__ == "__main__":
     print("╠══════════════════════════════════════════════════════╣")
     print(f"║   http://localhost:{PORT}/                           ║")
     print(f"║   Base de datos: tracker.db                         ║")
+    print(f"║   Backups: backups/ (7d/4w/3m)                      ║")
     print("╚══════════════════════════════════════════════════════╝")
     print()
     print(f"  http://localhost:{PORT}/")

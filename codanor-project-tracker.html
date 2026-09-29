@@ -995,6 +995,108 @@ body {
   .panel { box-shadow: none; border: 1px solid #ccc; }
 }
 
+/* ====== S37 - TEMPLATES VIEW ====== */
+.wt-type-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.wt-lang-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.wt-tab {
+  padding: 6px 16px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: var(--bg-light);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+  user-select: none;
+}
+.wt-tab:hover {
+  background: rgba(0,180,216,0.08);
+  border-color: var(--accent);
+  color: var(--primary);
+}
+.wt-tab.active {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+.wt-lang-tab.active {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+.wt-var-panel {
+  background: rgba(0,180,216,0.06);
+  border: 1px solid rgba(0,180,216,0.25);
+  border-radius: 6px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+}
+.wt-var-panel-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--primary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 7px;
+}
+.wt-var-chip {
+  display: inline-block;
+  padding: 3px 9px;
+  margin: 2px 3px 2px 0;
+  background: rgba(0,180,216,0.10);
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  font-size: 10px;
+  font-family: 'Courier New', monospace;
+  cursor: pointer;
+  color: var(--primary);
+  transition: background 0.12s;
+  white-space: nowrap;
+}
+.wt-var-chip:hover {
+  background: rgba(0,180,216,0.28);
+}
+.wt-editor-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 4px;
+}
+.wt-status-bar {
+  font-size: 11px;
+  color: var(--text-muted);
+  padding: 6px 0 0 0;
+  font-style: italic;
+}
+.wt-gen-section {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.wt-gen-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--primary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 8px;
+}
+
 /* ====== TOAST (feedback exportaciones) ====== */
 .toast {
   position: fixed;
@@ -1182,6 +1284,7 @@ body {
     <button onclick="showView('economic')" id="nav-economic">Economico</button>
     <button onclick="showView('norms')" id="nav-norms">Normas</button>
     <button onclick="showView('history')" id="nav-history">Historico</button>
+    <button onclick="showView('templates')" id="nav-templates">Plantillas</button>
   </nav>
   <div class="header-right">
     <!-- S35 - Indicador de estado del servidor -->
@@ -1511,6 +1614,54 @@ body {
       </div>
     </div>
 
+    <!-- ====== S37 - PLANTILLAS WORD ====== -->
+    <div class="view" id="view-templates">
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Plantillas de Documentos Word</h2>
+          <div class="panel-toolbar">
+            <button class="btn" onclick="saveWordTemplates()" style="background:var(--accent);color:#fff;font-weight:600">
+              &#128190; Guardar plantillas
+            </button>
+            <button class="btn" onclick="restoreDefaultWordTemplates()" style="background:var(--bg-light);color:var(--text-muted);border:1px solid var(--border)">
+              &#8635; Restaurar por defecto
+            </button>
+          </div>
+        </div>
+        <div class="panel-body">
+          <p style="font-size:12px;color:var(--text-muted);margin-bottom:14px">
+            Edita el contenido de cada plantilla. Usa las variables del panel inferior para insertar datos del cliente automaticamente al generar el documento.
+            El idioma del documento generado se toma del campo <strong>Idioma</strong> del cliente.
+          </p>
+          <!-- Tabs de tipo de documento -->
+          <div class="wt-type-tabs" id="wtTypeTabs"></div>
+          <!-- Tabs de idioma -->
+          <div class="wt-lang-tabs" id="wtLangTabs"></div>
+          <!-- Panel de variables disponibles -->
+          <div class="wt-var-panel">
+            <div class="wt-var-panel-title">Variables disponibles &mdash; clic para insertar en el cuerpo</div>
+            <div id="wtVarChips"></div>
+          </div>
+          <!-- Editor -->
+          <div id="wtEditor">
+            <div class="form-group" style="margin-bottom:10px">
+              <div class="wt-editor-label">Titulo del documento</div>
+              <input type="text" id="wtTitulo" style="width:100%;box-sizing:border-box" placeholder="Titulo que aparece en la portada del documento Word">
+            </div>
+            <div class="form-group" style="margin-bottom:10px">
+              <div class="wt-editor-label">Asunto (cabecera o asunto del correo)</div>
+              <input type="text" id="wtAsunto" style="width:100%;box-sizing:border-box" placeholder="Linea de asunto del email o cabecera secundaria del documento">
+            </div>
+            <div class="form-group" style="margin-bottom:6px">
+              <div class="wt-editor-label">Cuerpo del documento</div>
+              <textarea id="wtCuerpo" rows="20" style="width:100%;box-sizing:border-box;font-family:'Courier New',monospace;font-size:12px;resize:vertical" placeholder="Texto del documento. Usa {{variable}} para datos automaticos."></textarea>
+            </div>
+            <div class="wt-status-bar" id="wtStatusBar"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
   </main>
 </div>
 
@@ -1693,6 +1844,41 @@ body {
             <div style="display:flex;gap:6px;align-items:flex-start">
               <textarea id="fClientMailConciliacion" rows="6" style="flex:1;resize:vertical"></textarea>
               <button type="button" class="btn btn-sm" onclick="copyToClipboard('fClientMailConciliacion',this)" title="Copiar al portapapeles" style="white-space:nowrap;font-size:10px;padding:4px 8px">Copiar</button>
+            </div>
+          </div>
+          <!-- S37 - Generar Documento Word personalizado -->
+          <div class="wt-gen-section">
+            <div class="wt-gen-label">Generar Documento Word</div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+              <select id="fClientDocTipo" onchange="onClientDocTipoChange()" style="flex:1;min-width:200px;padding:6px 8px;border:1px solid var(--border);border-radius:4px;font-size:12px">
+                <option value="propuesta">Propuesta de Servicios</option>
+                <option value="propuesta_tecnica">Propuesta Tecnica (Generica)</option>
+                <option value="propuesta_iso27001">Propuesta Tecnica ISO 27001</option>
+                <option value="certificado_ejecucion">Certificado de Ejecucion</option>
+                <option value="informe_sesion">Convocatoria de Reunion</option>
+                <option value="factura">Carta de Factura</option>
+                <option value="bienvenida">Carta de Bienvenida</option>
+                <option value="cierre">Informe de Cierre</option>
+                <option value="confidencial">Acuerdo de Confidencialidad (NDA)</option>
+              </select>
+              <button type="button" class="btn" onclick="generateClientDOCX(parseInt(document.getElementById('editClientId').value))"
+                style="background:var(--primary);color:#fff;font-weight:600;white-space:nowrap;padding:6px 14px">
+                &#128196; Generar DOCX
+              </button>
+            </div>
+            <!-- S39 - Selectores adicionales solo para Certificado de Ejecucion -->
+            <div id="fClientCertOptions" style="display:none;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px">
+              <select id="fClientCertNormativa" onchange="onClientCertNormativaChange()" style="flex:1;min-width:200px;padding:6px 8px;border:1px solid var(--border);border-radius:4px;font-size:12px"></select>
+              <select id="fClientCertNivel" style="display:none;flex:1;min-width:160px;padding:6px 8px;border:1px solid var(--border);border-radius:4px;font-size:12px">
+                <option value="">Nivel (ENS)...</option>
+                <option value="basico">Basico</option>
+                <option value="medio">Medio</option>
+                <option value="alto">Alto</option>
+              </select>
+            </div>
+            <div style="font-size:10px;color:var(--text-muted);margin-top:5px">
+              El idioma del documento se toma del campo <strong>Idioma</strong> del cliente.
+              Edita las plantillas en la vista <strong>Plantillas</strong> del menu principal.
             </div>
           </div>
         </div>
@@ -1900,6 +2086,49 @@ body {
           <div id="projEcoMargen" style="font-size:18px;font-weight:700;color:var(--success)">- %</div>
           <div id="projEcoDiff" style="font-size:9px;color:var(--text-light)">Vendido - Coste</div>
         </div>
+      </div>
+      <!-- S38 - Desglose economico para Propuesta Tecnica (Implantacion/Audit.Interna/Audit.Cert) -->
+      <div style="margin-bottom:16px">
+        <details id="projPropEcoDetails">
+          <summary style="cursor:pointer;font-weight:600;font-size:12px;color:var(--primary);text-transform:uppercase;letter-spacing:0.5px;padding:8px 0;border-bottom:2px solid var(--accent)">
+            Desglose para Propuesta Tecnica
+          </summary>
+          <div style="padding-top:12px">
+            <p style="font-size:11px;color:var(--text-light);margin-bottom:10px">
+              Jornadas e importe por concepto, usados al generar el documento "Propuesta Tecnica" (Word). Independiente de las jornadas/vendido globales de arriba.
+            </p>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:10px">
+              <div class="form-group" style="margin-bottom:0">
+                <label>Implantacion &mdash; Jornadas</label>
+                <input type="number" id="fPPropJornImpl" value="0" min="0" step="0.5">
+              </div>
+              <div class="form-group" style="margin-bottom:0">
+                <label>Implantacion &mdash; Importe (EUR)</label>
+                <input type="number" id="fPPropImporteImpl" value="0" min="0" step="100">
+              </div>
+            </div>
+            <div id="fPPropAuditIntRow" style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:10px">
+              <div class="form-group" style="margin-bottom:0">
+                <label>Auditoria Interna &mdash; Jornadas</label>
+                <input type="number" id="fPPropJornAuditInt" value="0" min="0" step="0.5">
+              </div>
+              <div class="form-group" style="margin-bottom:0">
+                <label>Auditoria Interna &mdash; Importe (EUR)</label>
+                <input type="number" id="fPPropImporteAuditInt" value="0" min="0" step="100">
+              </div>
+            </div>
+            <div id="fPPropAuditCertRow" style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+              <div class="form-group" style="margin-bottom:0">
+                <label>Soporte Auditoria Certificacion &mdash; Jornadas</label>
+                <input type="number" id="fPPropJornAuditCert" value="0" min="0" step="0.5">
+              </div>
+              <div class="form-group" style="margin-bottom:0">
+                <label>Soporte Auditoria Certificacion &mdash; Importe (EUR)</label>
+                <input type="number" id="fPPropImporteAuditCert" value="0" min="0" step="100">
+              </div>
+            </div>
+          </div>
+        </details>
       </div>
       <!-- Historial de sesiones (trazabilidad) - solo visible en modo edicion -->
       <div id="projHistorySection" style="display:none;margin-bottom:16px">
@@ -2204,6 +2433,246 @@ const MAIL_TEMPLATES = {
 const MAIL_FACTURAS_DEFAULT = MAIL_TEMPLATES['ESPAÑOL'].facturas;
 const MAIL_CONCILIACION_DEFAULT = MAIL_TEMPLATES['ESPAÑOL'].conciliacion;
 
+// ====================================================================
+// S37 - WORD TEMPLATES DEFAULT (6 tipos x 4 idiomas)
+// Plantillas base de documentos Word personalizables por tipo e idioma.
+// Cada plantilla tiene: titulo, asunto, cuerpo (con variables {{x}}).
+// Variables disponibles: {{nombre_cliente}}, {{razon_social}}, {{nif}},
+//   {{normativas}}, {{fecha_actual}}, {{anyo}}, {{preceptor}},
+//   {{fecha_reunion}}, {{hora_reunion}}, {{lugar_reunion}}
+// Los placeholders no resueltos se muestran como [variable] en el DOCX.
+// ====================================================================
+const WORD_TEMPLATE_TYPES = {
+  propuesta:            { label: 'Propuesta de Servicios',        tipoShort: 'Propuesta'          },
+  propuesta_tecnica:    { label: 'Propuesta Tecnica (Generica)',  tipoShort: 'PropuestaTecnica'   },
+  propuesta_iso27001:   { label: 'Propuesta Tecnica ISO 27001',   tipoShort: 'PropuestaISO27001'  },
+  certificado_ejecucion:{ label: 'Certificado de Ejecucion',      tipoShort: 'CertificadoEjecucion' },
+  informe_sesion:       { label: 'Convocatoria de Reunion',       tipoShort: 'Reunion'            },
+  factura:              { label: 'Carta de Factura',              tipoShort: 'Factura'            },
+  bienvenida:           { label: 'Carta de Bienvenida',          tipoShort: 'Bienvenida'         },
+  cierre:               { label: 'Informe de Cierre',             tipoShort: 'Cierre'             },
+  confidencial:         { label: 'Acuerdo de Confidencialidad',  tipoShort: 'NDA'                }
+};
+
+const WORD_TEMPLATES_DEFAULT = {
+  propuesta: {
+    'ESPAÑOL': {
+      titulo:  'Propuesta de Servicios de Consultoria — {{nombre_cliente}}',
+      asunto:  'Propuesta de servicios de consultoria {{anyo}} — {{razon_social}}',
+      cuerpo:  `{{nombre_cliente}}\n{{razon_social}}\nNIF: {{nif}}\n\nEstimada/o Cliente,\n\nNos complace presentarles la propuesta de servicios de consultoria para el ejercicio {{anyo}}, elaborada especificamente para {{razon_social}} y alineada con sus necesidades en materia de cumplimiento normativo.\n\nNuestro equipo, bajo la responsabilidad de {{preceptor}}, ha definido un plan de trabajo orientado a resultados que cubre las siguientes areas normativas: {{normativas}}.\n\nLa propuesta adjunta detalla el alcance, la metodologia, el calendario de trabajo y la oferta economica. Quedamos a su entera disposicion para comentar cualquier aspecto, resolver dudas o adaptar el planteamiento a sus prioridades.\n\nAgradecemos de antemano su confianza y esperamos poder acompaarles en este proyecto.\n\nFecha: {{fecha_actual}}\n\nSaludos cordiales,\n{{preceptor}}\nCODANOR (JAFA, S.L.)\nwww.codanor.com · info@codanor.com · (+34) 616 947 274`
+    },
+    'CATALÁ': {
+      titulo:  'Proposta de Serveis de Consultoria — {{nombre_cliente}}',
+      asunto:  'Proposta de serveis de consultoria {{anyo}} — {{razon_social}}',
+      cuerpo:  `{{nombre_cliente}}\n{{razon_social}}\nNIF: {{nif}}\n\nEstimat/da Client,\n\nEns complau presentar-los la proposta de serveis de consultoria per a l'exercici {{anyo}}, elaborada especificament per a {{razon_social}} i alineada amb les seves necessitats en materia de compliment normatiu.\n\nEl nostre equip, sota la responsabilitat de {{preceptor}}, ha definit un pla de treball orientat a resultats que cobreix les seguents arees normatives: {{normativas}}.\n\nLa proposta adjunta detalla l'abast, la metodologia, el calendari de treball i l'oferta economica. Quedem a la seva disposicio per comentar qualsevol aspecte, resoldre dubtes o adaptar el plantejament a les seves prioritats.\n\nAgraim per endavant la seva confianca i esperem poder acompanyar-los en aquest projecte.\n\nData: {{fecha_actual}}\n\nSalutacions cordials,\n{{preceptor}}\nCODANOR (JAFA, S.L.)\nwww.codanor.com · info@codanor.com · (+34) 616 947 274`
+    },
+    'ENGLISH': {
+      titulo:  'Consulting Services Proposal — {{nombre_cliente}}',
+      asunto:  'Consulting services proposal {{anyo}} — {{razon_social}}',
+      cuerpo:  `{{nombre_cliente}}\n{{razon_social}}\nVAT: {{nif}}\n\nDear Client,\n\nWe are pleased to present our consulting services proposal for {{anyo}}, specifically tailored for {{razon_social}} and aligned with your compliance needs.\n\nOur team, under the responsibility of {{preceptor}}, has defined a results-oriented work plan covering the following regulatory areas: {{normativas}}.\n\nThe attached proposal details the scope, methodology, work schedule and economic offer. We remain at your disposal to discuss any aspect, answer questions or adapt the approach to your priorities.\n\nWe thank you in advance for your trust and look forward to accompanying you in this project.\n\nDate: {{fecha_actual}}\n\nKind regards,\n{{preceptor}}\nCODANOR (JAFA, S.L.)\nwww.codanor.com · info@codanor.com · (+34) 616 947 274`
+    },
+    'FRANÇAIS': {
+      titulo:  'Proposition de Services de Conseil — {{nombre_cliente}}',
+      asunto:  'Proposition de services de conseil {{anyo}} — {{razon_social}}',
+      cuerpo:  `{{nombre_cliente}}\n{{razon_social}}\nNIF: {{nif}}\n\nCher/Chere Client(e),\n\nNous avons le plaisir de vous presenter notre proposition de services de conseil pour l'exercice {{anyo}}, elaboree specifiquement pour {{razon_social}} et alignee sur vos besoins en matiere de conformite reglementaire.\n\nNotre equipe, sous la responsabilite de {{preceptor}}, a defini un plan de travail oriente vers les resultats couvrant les domaines reglementaires suivants: {{normativas}}.\n\nLa proposition jointe detaille le perimetre, la methodologie, le calendrier de travail et l'offre economique. Nous restons a votre disposition pour commenter tout aspect, repondre a vos questions ou adapter l'approche a vos priorites.\n\nNous vous remercions par avance de votre confiance et esperons vous accompagner dans ce projet.\n\nDate: {{fecha_actual}}\n\nCordialement,\n{{preceptor}}\nCODANOR (JAFA, S.L.)\nwww.codanor.com · info@codanor.com · (+34) 616 947 274`
+    }
+  },
+  // S38 - Propuesta Tecnica (Generica): documento largo con tablas reales e indice TOC.
+  // Usa marcadores ## (Heading1) / ### (Heading2) / [[TABLA_X]] / [[SALTO_PAGINA]]
+  // Fase 1: ESPAÑOL + CATALÁ. ENGLISH/FRANÇAIS pendientes (fallback a ESPAÑOL).
+  propuesta_tecnica: {
+    'ESPAÑOL': {
+      titulo: 'Propuesta para la Empresa {{nombre_cliente}}',
+      asunto: 'Proyecto de Adecuacion segun {{normativas}} — Oferta {{numero_oferta}}',
+      cuerpo: `{{nombre_cliente}}\n{{razon_social}}\nNIF: {{nif}}\nA la atencion de: {{contacto_atencion}}\nFecha: {{fecha_actual}}\nOferta: {{numero_oferta}}\n\nInterlocutor:\nJaime Fajeda Garcia — Telefono: 616 947 274 — jfajeda@codanor.com\nIngeniero Tecnico Industrial (Colegiado nº 13937)\nLead Auditor ISO 9001:2015 IRCA certificado por DNV-GL Business Assurance\nLead Auditor ISO 27001 IRCA certificado por British Standards Institution (BSI)\nInternal Auditor ISO 14001:2015 e ISO 45001:2018 IRCA certificado por DNV-GL\nLead Auditor IRCA ISO 22301:2018 certificado por BSI\nConsultor certificado CDP y CDPSE en materia de privacidad de datos\n\nJAFA, S.L. se compromete a mantener sin modificacion, siempre que sea posible, las fechas y acuerdos que figuran en este documento. Los cambios que puedan producirse seran debidamente notificados a la empresa lo antes posible.\n\nEl presente documento esta dirigido EXCLUSIVAMENTE a las personas nombradas en la lista de distribucion. Se recomienda encarecidamente una divulgacion controlada en la que todos los cesionarios conozcan inequivocamente su caracter CONFIDENCIAL.\n\n[[SALTO_PAGINA]]\n\n## 1. PRESENTACION\n\nEl presente documento contiene la propuesta de JAFA, S.L. (CODANOR) para {{razon_social}} en relacion con el proyecto de adecuacion a la normativa {{normativas}}, siendo el alcance propuesto el definido conjuntamente con {{contacto_atencion}} durante las reuniones previas.\n\nNota: el alcance es una propuesta de CODANOR en funcion de la informacion facilitada para la elaboracion de esta oferta.\n\nLos conocimientos y acreditaciones del equipo de trabajo, asi como su experiencia en numerosos proyectos de este tipo, aportan el valor añadido apropiado para conseguir los objetivos del proyecto, minimizando las cargas de trabajo internas del personal de {{razon_social}} y actuando como soporte no solo en este proyecto sino en su mantenimiento y evolucion, si asi lo estima {{razon_social}}.\n\nLos trabajos realizados y la posterior certificacion por entidad acreditada constituiran una base firme sobre la cual desplegar futuras mejores practicas en otros marcos normativos.\n\nAgradecemos la oportunidad de presentar nuestra propuesta, con la que esperamos haber reflejado adecuadamente los objetivos de {{razon_social}} y las soluciones avanzadas que se aportan para conseguirlos. Quedamos a su entera disposicion para comentar y/o ajustar cualquier aspecto de la propuesta que consideren oportuno.\n\nEn Sitges, a {{fecha_actual}}\n\n## 2. FACTORES CLAVE PARA LA IMPLEMENTACION\n\nLas actividades, medidas y controles de la normativa {{normativas}} forman parte de la Organizacion cuando el proyecto de implantacion consigue establecer un escenario fluido, automatizado en relacion con el cumplimiento normativo y con alta percepcion de aportacion de valor adicional.\n\nEste escenario es fundamental para el exito del proyecto, dado que una vez implementado el sistema de gestion, este requiere su gestion y evolucion dentro de un ciclo de vida continuo. Un sistema inactivo tras su certificacion supone un alto riesgo de no renovacion y, con ello, la posible perdida de negocio donde sea requerido.\n\n### 2.1 Equipo de proyecto interno. Minima carga de trabajo\n\nLa Organizacion debe participar activamente en el proceso de implantacion, no solo en sus areas tecnicas sino en todos los estamentos implicados en el alcance del proyecto. Esta normativa demanda una participacion de la Direccion, ya que como gestores del Modelo de Negocio tienen la capacidad de decision adecuada para decidir las medidas corporativas que, traducidas en actuaciones organizativas y tecnicas, consigan los objetivos marcados.\n\n### 2.2 Equipo de proyecto CODANOR\n\nCODANOR colabora con un amplio equipo de especialistas en los diferentes Marcos Normativos y estandares sobre los que desarrolla sus proyectos.\n\n- Titulados universitarios: Ingenieros en Informatica, Ingenieros Industriales (perfiles tecnico/organizativo)\n- Formacion y practicas cruzadas entre perfiles\n- Acreditaciones complementarias: Lead Auditor ISO 27001 (Seguridad de la Informacion), ITIL Foundation, Lead Auditor ISO 22301 (Continuidad de Negocio)\n\n### 2.3 Metodologia de trabajo\n\nMetodologia orientada a la optimizacion del ciclo de vida y calidad del proyecto mediante una organizacion sistematica y adaptada a las caracteristicas de {{razon_social}}. Se realizaran reuniones periodicas telematicas o en las instalaciones de {{razon_social}}, interactuando con los responsables asignados para la ejecucion del proyecto.\n\nDe cada jornada de trabajo se establecen tareas que deben ser gestionadas unas por {{razon_social}} y otras que realizara el consultor de CODANOR, y que llevara resueltas para la proxima reunion, avanzando asi en el proyecto hasta cubrir todos los requisitos de la normativa.\n\n### 2.4 Plantilla de procedimientos - Gestor documental\n\nLa normativa {{normativas}}, como el resto de sistemas de gestion, requiere el desarrollo de procedimientos documentados para trasladar y gestionar los conocimientos, directrices y criterios a soportes accesibles a quienes lo necesiten.\n\nCODANOR dispone (e incluye en la propuesta) las plantillas de todos los procedimientos requeridos, por lo que la redaccion de estos se limita a la personalizacion de los temas especificos de cada uno de ellos, de acuerdo con las caracteristicas determinadas en la fase de consultoria. Estos procedimientos han sido utilizados en numerosos proyectos de implementacion y certificacion, por lo que su formato y contenido estan contrastados.\n\n### 2.5 Consideraciones sobre los factores clave\n\nLa propuesta de CODANOR contempla los recursos humanos, tecnicos y organizativos adecuados para conseguir los objetivos marcados por la Organizacion, minimizando simultaneamente costes, plazos y cargas de trabajo. Adicionalmente, el proyecto queda preparado para un ciclo de vida continuo, cuyo mantenimiento puede ser llevado a cabo por el cliente, por CODANOR o conjuntamente, bajo los mismos criterios de eficiencia y optimizacion establecidos en la adecuacion.\n\n## 3. CERTIFICACION\n\nEl proceso de certificacion no esta incluido (si el acompañamiento) en la presente propuesta, dado que solo puede ser realizado por empresas acreditadas por ENAC. Estas, a su vez, no pueden realizar la consultoria por estar prohibido por Ley.\n\nEl presente proyecto incluye una auditoria interna de la implementacion realizada, en la que se verifican los mismos parametros que los analizados en un proceso de certificacion. De este modo, tanto si la Organizacion desea certificarse como si no lo estima oportuno, la auditoria medira el estado de cumplimiento en su momento.\n\nOpcionalmente, se puede contratar el soporte directo (acompañamiento) de CODANOR durante el proceso de auditoria de certificacion, el cual se presupuesta de acuerdo con las jornadas que requiera la entidad certificadora que escoja {{razon_social}}.\n\n## 4. FASES DEL PROYECTO (CICLO PDCA)\n\nLa implantacion de la normativa {{normativas}} se basa en las fases del ciclo PDCA (Plan-Do-Check-Act), un sistema de gestion con un ciclo de vida continuo y con requisitos explicitos de mejora continua.\n\n### 4.1 Fase "PLAN"\n\nEsta fase esta centrada en identificar el contexto de la Organizacion, sus partes interesadas y el alcance del sistema de gestion. Se establecen las directrices de gestion de alto nivel (politica, roles, responsabilidades, recursos, competencias, comunicacion) y se realiza el analisis de riesgos y oportunidades, obteniendo un Plan de Tratamiento de Riesgos y, si aplica, una Declaracion de Aplicabilidad.\n\n### 4.2 Fase "DO"\n\nEstablece los medios necesarios para la puesta en marcha del sistema: implementacion de los planes para alcanzar los objetivos, mantenimiento de registros, control de procesos externalizados y gestion de incidentes. CODANOR incluye en la propuesta la coleccion completa de plantillas de los documentos requeridos por la normativa.\n\n### 4.3 Fase "CHECK"\n\nEstablece como se analizara el grado de cumplimiento de los objetivos marcados: parametros de monitorizacion y medicion, metodos de analisis y evaluacion, y la revision por la Direccion, cuya salida incluira las decisiones relativas a las oportunidades de mejora continua y las necesidades de cambio.\n\n### 4.4 Fase "ACT"\n\nProceso de ajuste o control de desviaciones donde los eventos identificados como "no conformes" son analizados y documentados para evitar su repeticion, y donde se identifican oportunidades de mejora que aporten valor de forma permanente al sistema de gestion.\n\n## 5. AUDITORIA INTERNA\n\nUna de las actividades fundamentales del proceso es la realizacion de la auditoria interna. La normativa determina que la Organizacion debera realizar auditorias internas a intervalos planificados para obtener informacion sobre el funcionamiento del sistema y verificar que es conforme con los requisitos propios y los requisitos del estandar implantado.\n\nDesde CODANOR damos soporte a la realizacion de la auditoria interna, incluyendo la planificacion, ejecucion y el informe de conclusiones correspondiente.\n\n## 6. SOPORTE DURANTE LA AUDITORIA DE CERTIFICACION\n\nEn el proceso de certificacion, el equipo auditor debe formar parte de una empresa acreditada por ENAC para emitir estos certificados. CODANOR puede asistir como soporte en este proceso, dado que al haber implementado el sistema, el equipo dispone de informacion completa de sus caracteristicas y funcionamiento, pudiendo intervenir en apoyo de criterios favorables y argumentaciones sobre posibles deficiencias que pudiera plantear el certificador.\n\n[[SALTO_PAGINA]]\n\n## 7. PERIODIFICACION PROPUESTA\n\n[[TABLA_PERIODIFICACION]]\n\nDuracion aproximada: {{duracion_meses}} meses, en funcion de la dedicacion y disponibilidad de {{razon_social}}.\n\n## 8. PROPUESTA ECONOMICA\n\n[[TABLA_ECONOMICA]]\n\n{{razon_social}} debera elegir la Entidad de Certificacion que realice la auditoria, en caso de desear que su sistema de gestion se encuentre certificado por una entidad acreditada.\n\n## 9. FACTURACION Y COBRO\n\nLos importes indicados no incluyen el Impuesto sobre el Valor Añadido, que sera incluido en factura. Los honorarios estan calculados en funcion del numero de jornadas estimadas para la realizacion del proyecto. Incluyen desplazamientos (provincia de Barcelona), tiempo de dedicacion en el domicilio del cliente y dedicacion previa y posterior para la preparacion de las jornadas y la consecucion de los hitos del proyecto.\n\nSe podra acordar una cuota mensual producto de repercutir el valor del proyecto en funcion de la duracion prevista:\n1) 30% en el momento de aceptacion de la propuesta.\n2) Resto en cuotas mensuales durante la ejecucion del proyecto.\n\nNo estan incluidos los costes de desplazamiento y pernocta fuera de la provincia de Barcelona, si fuesen necesarios. Se pueden plantear acciones formativas no previstas en el proyecto.\n\n## 10. ACEPTACION DE LA PROPUESTA\n\nEn relacion con la oferta {{numero_oferta}} presentada a nuestra empresa, {{razon_social}} con NIF {{nif}}, les notificamos nuestra ACEPTACION.\n\nComo prueba de conformidad con lo manifestado sobre el tratamiento de datos personales y en aceptacion de la oferta, firmo la presente.\n\nAtentamente,\n\nPor CODANOR (JAFA, S.L.):                         Por {{razon_social}}:\n{{preceptor}}                                       _______________________\nConsultor/a responsable                             Representante legal\n\nFecha: {{fecha_actual}}                             Fecha: _______________\n\n[[SALTO_PAGINA]]\n\n## 11. PROTECCION DE DATOS DE CARACTER PERSONAL\n\n[[TABLA_RGPD]]`
+    },
+    'CATALÁ': {
+      titulo: 'Proposta per a l\'Empresa {{nombre_cliente}}',
+      asunto: 'Projecte d\'Adequacio segons {{normativas}} — Oferta {{numero_oferta}}',
+      cuerpo: `{{nombre_cliente}}\n{{razon_social}}\nNIF: {{nif}}\nA l'atencio de: {{contacto_atencion}}\nData: {{fecha_actual}}\nOferta: {{numero_oferta}}\n\nInterlocutor:\nJaime Fajeda Garcia — Telefon: 616 947 274 — jfajeda@codanor.com\nEnginyer Tecnic Industrial (Col·legiat nº 13937)\nLead Auditor ISO 9001:2015 IRCA certificat per DNV-GL Business Assurance\nLead Auditor ISO 27001 IRCA certificat per British Standards Institution (BSI)\nInternal Auditor ISO 14001:2015 i ISO 45001:2018 IRCA certificat per DNV-GL\nLead Auditor IRCA ISO 22301:2018 certificat per BSI\nConsultor certificat CDP i CDPSE en materia de privacitat de dades\n\nJAFA, S.L. es compromet a mantenir sense modificacio, sempre que sigui possible, les dates i acords que figuren en aquest document. Els canvis que es puguin produir seran degudament notificats a l'empresa al mes aviat possible.\n\nEl present document esta dirigit EXCLUSIVAMENT a les persones nomenades a la llista de distribucio. Es recomana encaridament una divulgacio controlada en la qual tots els cessionaris coneguin inequivocament el seu caracter CONFIDENCIAL.\n\n[[SALTO_PAGINA]]\n\n## 1. PRESENTACIO\n\nEl present document conte la proposta de JAFA, S.L. (CODANOR) per a {{razon_social}} en relacio amb el projecte d'adequacio a la normativa {{normativas}}, essent l'abast proposat el definit conjuntament amb {{contacto_atencion}} durant les reunions previes.\n\nNota: l'abast es una proposta de CODANOR en funcio de la informacio facilitada per a l'elaboracio d'aquesta oferta.\n\nEls coneixements i acreditacions de l'equip de treball, aixi com la seva experiencia en nombrosos projectes d'aquest tipus, aporten el valor afegit apropiat per aconseguir els objectius del projecte, minimitzant les carregues de treball internes del personal de {{razon_social}} i actuant com a suport no nomes en aquest projecte sino en el seu manteniment i evolucio, si aixi ho estima {{razon_social}}.\n\nEls treballs realitzats i la posterior certificacio per entitat acreditada constituiran una base ferma sobre la qual desplegar futures millors practiques en altres marcs normatius.\n\nAgraim l'oportunitat de presentar la nostra proposta, amb la qual esperem haver reflectit adequadament els objectius de {{razon_social}} i les solucions avancades que s'aporten per aconseguir-los. Quedem a la seva sencera disposicio per comentar i/o ajustar qualsevol aspecte de la proposta que considerin oportu.\n\nA Sitges, a {{fecha_actual}}\n\n## 2. FACTORS CLAU PER A LA IMPLEMENTACIO\n\nLes activitats, mesures i controls de la normativa {{normativas}} formen part de l'Organitzacio quan el projecte d'implantacio aconsegueix establir un escenari fluid, automatitzat en relacio amb el compliment normatiu i amb alta percepcio d'aportacio de valor addicional.\n\nAquest escenari es fonamental per a l'exit del projecte, ates que un cop implementat el sistema de gestio, aquest requereix la seva gestio i evolucio dins d'un cicle de vida continu. Un sistema inactiu despres de la seva certificacio suposa un alt risc de no renovacio i, amb aixo, la possible perdua de negoci on sigui requerit.\n\n### 2.1 Equip de projecte intern. Minima carrega de treball\n\nL'Organitzacio ha de participar activament en el proces d'implantacio, no nomes en les seves arees tecniques sino en tots els estaments implicats en l'abast del projecte. Aquesta normativa demana una participacio de la Direccio, ja que com a gestors del Model de Negoci tenen la capacitat de decisio adequada per decidir les mesures corporatives que, traduides en actuacions organitzatives i tecniques, aconsegueixin els objectius marcats.\n\n### 2.2 Equip de projecte CODANOR\n\nCODANOR col·labora amb un ampli equip d'especialistes en els diferents Marcs Normatius i estandards sobre els quals desenvolupa els seus projectes.\n\n- Titulats universitaris: Enginyers en Informatica, Enginyers Industrials (perfils tecnic/organitzatiu)\n- Formacio i practiques creuades entre perfils\n- Acreditacions complementaries: Lead Auditor ISO 27001 (Seguretat de la Informacio), ITIL Foundation, Lead Auditor ISO 22301 (Continuitat de Negoci)\n\n### 2.3 Metodologia de treball\n\nMetodologia orientada a l'optimitzacio del cicle de vida i qualitat del projecte mitjancant una organitzacio sistematica i adaptada a les caracteristiques de {{razon_social}}. Es faran reunions periodiques telematiques o a les instal·lacions de {{razon_social}}, interactuant amb els responsables assignats per a l'execucio del projecte.\n\nDe cada jornada de treball s'estableixen tasques que han de ser gestionades unes per {{razon_social}} i altres que realitzara el consultor de CODANOR, i que portara resoltes per a la propera reunio, avancant aixi en el projecte fins a cobrir tots els requisits de la normativa.\n\n### 2.4 Plantilla de procediments - Gestor documental\n\nLa normativa {{normativas}}, com la resta de sistemes de gestio, requereix el desenvolupament de procediments documentats per traslladar i gestionar els coneixements, directrius i criteris a suports accessibles als qui ho necessitin.\n\nCODANOR disposa (i inclou en la proposta) les plantilles de tots els procediments requerits, per la qual cosa la redaccio d'aquests es limita a la personalitzacio dels temes especifics de cadascun d'ells, d'acord amb les caracteristiques determinades en la fase de consultoria. Aquests procediments han estat utilitzats en nombrosos projectes d'implementacio i certificacio, per la qual cosa el seu format i contingut estan contrastats.\n\n### 2.5 Consideracions sobre els factors clau\n\nLa proposta de CODANOR contempla els recursos humans, tecnics i organitzatius adequats per aconseguir els objectius marcats per l'Organitzacio, minimitzant simultaniament costos, terminis i carregues de treball. Addicionalment, el projecte queda preparat per a un cicle de vida continu, el manteniment del qual pot ser dut a terme pel client, per CODANOR o conjuntament, sota els mateixos criteris d'eficiencia i optimitzacio establerts en l'adequacio.\n\n## 3. CERTIFICACIO\n\nEl proces de certificacio no esta inclos (si l'acompanyament) en la present proposta, ates que nomes pot ser realitzat per empreses acreditades per ENAC. Aquestes, al seu torn, no poden realitzar la consultoria per estar prohibit per Llei.\n\nEl present projecte inclou una auditoria interna de la implementacio realitzada, en la qual es verifiquen els mateixos parametres que els analitzats en un proces de certificacio. D'aquesta manera, tant si l'Organitzacio desitja certificar-se com si no ho estima oportu, l'auditoria mesurara l'estat de compliment en el seu moment.\n\nOpcionalment, es pot contractar el suport directe (acompanyament) de CODANOR durant el proces d'auditoria de certificacio, el qual es pressuposta d'acord amb les jornades que requereixi l'entitat certificadora que esculli {{razon_social}}.\n\n## 4. FASES DEL PROJECTE (CICLE PDCA)\n\nLa implantacio de la normativa {{normativas}} es basa en les fases del cicle PDCA (Plan-Do-Check-Act), un sistema de gestio amb un cicle de vida continu i amb requisits explicits de millora continua.\n\n### 4.1 Fase "PLAN"\n\nAquesta fase esta centrada a identificar el context de l'Organitzacio, les seves parts interessades i l'abast del sistema de gestio. S'estableixen les directrius de gestio d'alt nivell (politica, rols, responsabilitats, recursos, competencies, comunicacio) i es realitza l'analisi de riscos i oportunitats, obtenint un Pla de Tractament de Riscos i, si escau, una Declaracio d'Aplicabilitat.\n\n### 4.2 Fase "DO"\n\nEstableix els mitjans necessaris per a la posada en marxa del sistema: implementacio dels plans per assolir els objectius, manteniment de registres, control de processos externalitzats i gestio d'incidents. CODANOR inclou en la proposta la col·leccio completa de plantilles dels documents requerits per la normativa.\n\n### 4.3 Fase "CHECK"\n\nEstableix com s'analitzara el grau de compliment dels objectius marcats: parametres de monitoratge i mesurament, metodes d'analisi i avaluacio, i la revisio per la Direccio, la sortida de la qual inclura les decisions relatives a les oportunitats de millora continua i les necessitats de canvi.\n\n### 4.4 Fase "ACT"\n\nProces d'ajust o control de desviacions on els esdeveniments identificats com a "no conformes" son analitzats i documentats per evitar la seva repeticio, i on s'identifiquen oportunitats de millora que aportin valor de forma permanent al sistema de gestio.\n\n## 5. AUDITORIA INTERNA\n\nUna de les activitats fonamentals del proces es la realitzacio de l'auditoria interna. La normativa determina que l'Organitzacio haura de realitzar auditories internes a intervals planificats per obtenir informacio sobre el funcionament del sistema i verificar que es conforme amb els requisits propis i els requisits de l'estandard implantat.\n\nDes de CODANOR donem suport a la realitzacio de l'auditoria interna, incloent la planificacio, execucio i l'informe de conclusions corresponent.\n\n## 6. SUPORT DURANT L'AUDITORIA DE CERTIFICACIO\n\nEn el proces de certificacio, l'equip auditor ha de formar part d'una empresa acreditada per ENAC per emetre aquests certificats. CODANOR pot assistir com a suport en aquest proces, ates que en haver implementat el sistema, l'equip disposa d'informacio completa de les seves caracteristiques i funcionament, podent intervenir en suport de criteris favorables i argumentacions sobre possibles deficiencies que pogues plantejar el certificador.\n\n[[SALTO_PAGINA]]\n\n## 7. PERIODIFICACIO PROPOSADA\n\n[[TABLA_PERIODIFICACION]]\n\nDurada aproximada: {{duracion_meses}} mesos, en funcio de la dedicacio i disponibilitat de {{razon_social}}.\n\n## 8. PROPOSTA ECONOMICA\n\n[[TABLA_ECONOMICA]]\n\n{{razon_social}} haura de triar l'Entitat de Certificacio que realitzi l'auditoria, en cas de desitjar que el seu sistema de gestio es trobi certificat per una entitat acreditada.\n\n## 9. FACTURACIO I COBRAMENT\n\nEls imports indicats no inclouen l'Impost sobre el Valor Afegit, que sera inclos en factura. Els honoraris estan calculats en funcio del nombre de jornades estimades per a la realitzacio del projecte. Inclouen desplacaments (provincia de Barcelona), temps de dedicacio al domicili del client i dedicacio previa i posterior per a la preparacio de les jornades i la consecucio de les fites del projecte.\n\nEs podra acordar una quota mensual producte de repercutir el valor del projecte en funcio de la durada prevista:\n1) 30% en el moment d'acceptacio de la proposta.\n2) Resta en quotes mensuals durant l'execucio del projecte.\n\nNo estan inclosos els costos de desplacament i pernocta fora de la provincia de Barcelona, si fossin necessaris. Es poden plantejar accions formatives no previstes en el projecte.\n\n## 10. ACCEPTACIO DE LA PROPOSTA\n\nEn relacio amb l'oferta {{numero_oferta}} presentada a la nostra empresa, {{razon_social}} amb NIF {{nif}}, els notifiquem la nostra ACCEPTACIO.\n\nCom a prova de conformitat amb el que s'ha manifestat sobre el tractament de dades personals i en acceptacio de l'oferta, signo la present.\n\nAtentament,\n\nPer CODANOR (JAFA, S.L.):                         Per {{razon_social}}:\n{{preceptor}}                                       _______________________\nConsultor/a responsable                             Representant legal\n\nData: {{fecha_actual}}                              Data: _______________\n\n[[SALTO_PAGINA]]\n\n## 11. PROTECCIO DE DADES DE CARACTER PERSONAL\n\n[[TABLA_RGPD]]`
+    }
+  },
+  // S38 - Propuesta Tecnica ISO 27001 (Detallada): igual estructura que propuesta_tecnica
+  // pero con introduccion normativa detallada (clausulas 4-10, Anexo-A 93 controles)
+  // y desarrollo clausula por clausula del ciclo PDCA (5.3.x/5.4.x/5.5.x/5.6.x).
+  propuesta_iso27001: {
+    'ESPAÑOL': {
+      titulo: 'Propuesta de Adecuacion al Sistema de Gestion de Seguridad de la Informacion ISO 27001 — {{nombre_cliente}}',
+      asunto: 'Proyecto de Adecuacion segun Norma ISO 27001 y su Anexo-A — Oferta {{numero_oferta}}',
+      cuerpo: `{{nombre_cliente}}\n{{razon_social}}\nNIF: {{nif}}\nA la atencion de: {{contacto_atencion}}\nFecha: {{fecha_actual}}\nOferta: {{numero_oferta}}\n\nInterlocutor:\nJaime Fajeda Garcia — Telefono: 616 947 274 — jfajeda@codanor.com\nIngeniero Tecnico Industrial (Colegiado nº 13937)\nLead Auditor ISO 9001:2015 IRCA certificado por DNV-GL Business Assurance\nLead Auditor ISO 27001 IRCA certificado por British Standards Institution (BSI)\nInternal Auditor ISO 14001:2015 e ISO 45001:2018 IRCA certificado por DNV-GL\nLead Auditor IRCA ISO 22301:2018 certificado por BSI\nConsultor certificado CDP y CDPSE en materia de privacidad de datos\n\nJAFA, S.L. se compromete a mantener sin modificacion, siempre que sea posible, las fechas y acuerdos que figuran en este documento. Los cambios que puedan producirse seran debidamente notificados a la empresa lo antes posible.\n\nEl presente documento esta dirigido EXCLUSIVAMENTE a las personas nombradas en la lista de distribucion. Se recomienda encarecidamente una divulgacion controlada en la que todos los cesionarios conozcan inequivocamente su caracter CONFIDENCIAL.\n\n[[SALTO_PAGINA]]\n\n## 1. PRESENTACION\n\nEl presente documento contiene la propuesta de JAFA, S.L. (CODANOR) para {{razon_social}} en relacion con el proyecto de implantacion de un Sistema de Gestion de Seguridad de la Informacion, ciberseguridad y proteccion de la privacidad segun el estandar ISO 27001, siendo el alcance propuesto el definido conjuntamente con {{contacto_atencion}} durante las reuniones previas.\n\nNota: el alcance es una propuesta de CODANOR en funcion de la informacion facilitada para la elaboracion de esta oferta.\n\nLos conocimientos y acreditaciones del equipo de trabajo, asi como su experiencia en numerosos proyectos de este tipo, aportan el valor añadido apropiado para conseguir los objetivos del proyecto, minimizando las cargas de trabajo internas del personal de {{razon_social}} y actuando como soporte no solo en este proyecto sino en su mantenimiento y evolucion.\n\nLos trabajos realizados y la posterior certificacion por entidad acreditada constituiran una base firme sobre la cual desplegar futuras mejores practicas en otros marcos normativos como Calidad (ISO 9001), Continuidad de Negocio (ISO 22301), asi como leyes y regulaciones como el Esquema Nacional de Seguridad o NIS2.\n\nAgradecemos la oportunidad de presentar nuestra propuesta. Quedamos a su entera disposicion para comentar y/o ajustar cualquier aspecto de la propuesta que consideren oportuno.\n\nEn Sitges, a {{fecha_actual}}\n\n## 2. INTRODUCCION A LA NORMA ISO/IEC 27001\n\nEn CODANOR proponemos la adecuacion a la Norma ISO 27001 desde la perspectiva de optimizar los recursos para conseguir satisfacer los requisitos de la norma de la forma mas eficiente y optimizada posible. La edicion actual de la norma permite alinear los requisitos tecnicos de seguridad y ciberseguridad con las necesidades organizativas y de gestion diaria.\n\n### 2.1 Estructura del cuerpo normativo principal\n\nLa implantacion de la norma se basa en las fases del ciclo PDCA (Plan-Do-Check-Act). El texto de la norma recoge de forma implicita estas fases, dado que constituye un sistema de gestion con un ciclo de vida continuo y con requisitos explicitos de mejora continua. El cuerpo normativo se estructura en las siguientes clausulas:\n- Clausula 4: Contexto de la organizacion\n- Clausula 5: Liderazgo\n- Clausula 6: Planificacion\n- Clausula 7: Soporte\n- Clausula 8: Operacion\n- Clausula 9: Evaluacion del desempeño\n- Clausula 10: Mejora\n\n### 2.2 El Anexo-A y sus 93 controles\n\nAdemas del cuerpo normativo central, la Norma ISO 27001 dispone del Anexo-A, que debe revisarse para crear la Declaracion de Aplicabilidad, evaluando uno por uno el grado de cumplimiento.\n\n- Numero de controles: 93\n- Para implantar la norma deben revisarse los 93 controles y determinar, para cada uno de ellos, el grado de madurez\n- Estos controles se dividen en 4 dominios que representan diferentes areas de la organizacion:\n- Controles Organizacionales\n- Controles de Personas\n- Controles Fisicos\n- Controles Tecnologicos\n\n## 3. FACTORES CLAVE PARA LA IMPLEMENTACION DE ISO/IEC 27001\n\nLas actividades, medidas y controles de esta norma forman parte de la Organizacion cuando el proyecto de implantacion consigue establecer un escenario fluido, muy automatizado en relacion con la seguridad de la informacion y con alta percepcion de aportacion de valor adicional al que la propia exigencia de negocio pudiera haber originado.\n\nEste escenario es fundamental para el exito del proyecto, dado que una vez implementado el SGSI, este requiere su gestion y evolucion dentro del ciclo de vida continuo que lo define, por lo que, igual que otros procesos de negocio considerados igualmente de ciclo continuo, el SGSI debe integrarse de forma natural en la Organizacion.\n\nEste factor es clave para una posible certificacion, pero tambien lo es para su mantenimiento, dado que podria perderse en las auditorias preceptivas de renovacion en caso de que el SGSI no mostrase al equipo auditor su cumplimiento de los requerimientos. Un SGSI inactivo tras su certificacion supone un alto riesgo de no renovacion y, con ello, la posible perdida de negocio donde sea requerido.\n\n### 3.1 Equipo de proyecto interno. Minima carga de trabajo\n\nLa Organizacion debe participar activamente en el proceso de implantacion de la norma, no solo en sus areas tecnicas sino en todos los estamentos implicados en el alcance del proyecto. Esta norma demanda una participacion de la Direccion, ya que como gestores del Modelo de Negocio tienen la capacidad de decision adecuada para decidir las medidas corporativas que, traducidas en actuaciones organizativas y tecnicas, consigan los objetivos marcados.\n\n### 3.2 Equipo de proyecto CODANOR\n\nCODANOR colabora con un amplio equipo de especialistas en los diferentes Marcos Normativos y estandares sobre los que desarrolla sus proyectos.\n\n- Titulados universitarios: Ingenieros en Informatica, Ingenieros Industriales (perfiles tecnico/organizativo), con formacion y practicas cruzadas entre perfiles\n- Acreditaciones complementarias: Lead Auditor ISO 27001 (Seguridad de la Informacion), ITIL Foundation, Lead Auditor ISO 22301 (Continuidad)\n\n### 3.3 Metodologia de trabajo\n\nMetodologia orientada a la optimizacion del ciclo de vida y calidad del proyecto mediante una organizacion sistematica y adaptada a las caracteristicas de {{razon_social}}. Se realizaran reuniones periodicas telematicas o en las instalaciones de {{razon_social}}, interactuando con los responsables asignados para la ejecucion del proyecto.\n\nDe cada jornada de trabajo se establecen tareas que deben ser gestionadas unas por {{razon_social}} y otras que realizara el consultor de CODANOR, y que llevara resueltas para la proxima reunion, avanzando asi en el proyecto hasta cubrir todos los requisitos de la norma.\n\n### 3.4 Plantilla de procedimientos - Gestor documental\n\nLa Norma ISO 27001 y su Anexo-A, como el resto de sistemas de gestion, requieren el desarrollo de procedimientos documentados para trasladar y gestionar los conocimientos, directrices y criterios a soportes accesibles a quienes lo necesiten.\n\nCODANOR dispone (e incluye en la propuesta) las plantillas de todos los procedimientos requeridos, por lo que la redaccion de estos se limita a la personalizacion de los temas especificos de cada uno de ellos, de acuerdo con las caracteristicas determinadas en la fase de consultoria. Estos procedimientos han sido utilizados en numerosos proyectos de implementacion y certificacion bajo esta norma, por lo que su formato y contenido estan contrastados.\n\n### 3.5 Consideraciones sobre los factores clave\n\nLa propuesta de CODANOR contempla los recursos humanos, tecnicos y organizativos adecuados para conseguir los objetivos marcados por la Organizacion, minimizando simultaneamente costes, plazos y cargas de trabajo. Adicionalmente, el proyecto queda preparado para un ciclo de vida continuo, cuyo mantenimiento puede ser llevado a cabo por el cliente, por CODANOR o conjuntamente, bajo los mismos criterios de eficiencia y optimizacion establecidos en la adecuacion.\n\n## 4. CERTIFICACION DEL SGSI ISO 27001:2022\n\nEl proceso de certificacion no esta incluido (si el acompañamiento) en la presente propuesta, dado que solo puede ser realizado por empresas acreditadas por ENAC. Estas, a su vez, no pueden realizar la consultoria por estar prohibido por Ley.\n\nEl presente proyecto incluye una auditoria interna de la implementacion realizada del SGSI, en la que se verifican los mismos parametros que los analizados en un proceso de certificacion. De este modo, tanto si la Organizacion desea certificarse como si no lo estima oportuno, la auditoria medira el estado de cumplimiento en su momento.\n\nOpcionalmente, se puede contratar el soporte directo (acompañamiento) de CODANOR durante el proceso de auditoria de certificacion, el cual se presupuesta de acuerdo con las jornadas que requiera la entidad certificadora que escoja {{razon_social}}.\n\n## 5. IMPLEMENTACION DE UN SISTEMA DE GESTION DE SEGURIDAD DE LA INFORMACION\n\nEn este capitulo se exponen las actividades requeridas dentro de la implantacion de la Norma ISO 27001.\n\n### 5.1 Aspectos globales\n\nTodas las actividades descritas en los puntos siguientes, desde las vinculadas a estructuras organizativas hasta las plenamente operativas, quedan estructuradas en el sistema y, con ello, se automatiza su desarrollo, control, medida y gestion.\n\nEl analisis y gestion de riesgos son tambien automatizados bajo un entorno inteligente en el que los diferentes tipos de activos tienen asociadas las amenazas que los pueden afectar y las medidas de la Norma ISO 27001 que pueden utilizarse en su tratamiento.\n\nLa coleccion de procedimientos documentados se puede gestionar a traves del Gestor Documental incluido en la propuesta, manteniendo el control de versiones, circuitos de trabajo y distribucion en alineacion con los requisitos de la norma.\n\n### 5.2 Analisis diferencial ISO 27001\n\nEsta actividad pretende evaluar la situacion actual de la organizacion, mediante la verificacion del nivel de madurez de la misma respecto a cada uno de los requisitos contenidos en las clausulas de ISO 27001 (de obligado cumplimiento para poder certificar el Sistema de Gestion de Seguridad de la Informacion).\n\nDe esta manera, estas acciones pueden ser no solo analizadas sino, en caso de requerirse actuaciones para conseguir el grado de madurez objetivo, asociarse con sus responsables, tipo de tarea, tipo de proyecto, plazos, costes, etc., obteniendo con ello unos planes de tratamiento de riesgos y una Declaracion de Aplicabilidad con niveles de detalle diferenciales.\n\n### 5.3 Fase "PLAN"\n\n### 5.3.1 Contexto de la organizacion\n\nEsta clausula esta centrada en identificar quienes son los actores implicados en el SGSI, tanto internos como externos. Para ello, la Organizacion debe plantearse el contexto de negocio desde el cual se plantean las necesidades de seguridad y cuales son los requisitos a garantizar.\n\n### 5.3.2 Entender la organizacion y su contexto\n\nEsta comprension del Modelo de Negocio, la identificacion de sus actores, escenarios y restricciones que pueden afectar al SGSI, es fundamental para alinear este con los objetivos de negocio a los que debe ofrecer soporte en materia de Seguridad.\n\n### 5.3.3 Entender las necesidades y expectativas de las partes interesadas\n\nIdentificacion de las partes interesadas y sus necesidades respecto a la seguridad. El alcance del SGSI puede o no cubrir todos los procesos de negocio de la Organizacion.\n\n### 5.3.4 Determinar el alcance del SGSI\n\nCon toda la informacion anterior, en esta clausula se determina la creacion del primer documento requerido en el SGSI: el alcance del sistema, expresado en terminos de asuntos internos y externos considerados, requisitos identificados e interfaces y dependencias con otras organizaciones.\n\n### 5.3.5 Liderazgo y compromiso\n\nLa Norma ISO 27001 requiere el compromiso de la Alta Direccion de la Organizacion dentro del SGSI, dado que desde este nivel directivo deben emanar las directrices de cumplimiento de sus medidas y controles y, no menos importante, dotar las partidas presupuestarias necesarias.\n\n### 5.3.6 Politica de seguridad\n\nEn esta clausula se formaliza el compromiso de la Direccion requiriendo el desarrollo del segundo documento del SGSI, la "Politica de Seguridad", que debe establecer directrices de gestion respecto a la adecuacion al proposito de la Organizacion, incluir objetivos y compromisos de mejora continua.\n\n### 5.3.7 Roles, responsabilidades y autoridad\n\nLa componente organizativa es fundamental: todos los miembros activos que forman parte del funcionamiento del SGSI deben tener asignadas tareas y responsabilidades claras, estratificadas en diferentes niveles del organigrama.\n\n### 5.3.8 Recursos, competencias y concienciacion\n\nUn SGSI debe contar con los recursos necesarios para lograr el buen funcionamiento del sistema. El equipo de personas que da soporte al SGSI debe tener un adecuado nivel de conocimiento, y el personal que trabaja dentro del alcance debe ser consciente de la politica de seguridad y su contribucion a la efectividad del sistema.\n\n### 5.3.9 Comunicacion\n\nFormaliza las vias de comunicacion dentro del SGSI, determinando que debe comunicarse, cuando, a quien, quien comunicara y como sera transportada la comunicacion.\n\n### 5.3.10 Acciones para dirigir los riesgos y oportunidades\n\nLa Organizacion debe identificar los riesgos estimando las posibles perdidas potenciales de confidencialidad, integridad y disponibilidad dentro del alcance del SGSI, identificar los propietarios de estos riesgos (risk owners), analizar las potenciales consecuencias, evaluar los riesgos comparando con los criterios de nivel de riesgo aceptable, y priorizar en un Plan de Tratamiento de Riesgos (PTR) las acciones a realizar.\n\n### 5.3.11 Objetivos y planes asociados\n\nLa Organizacion debera establecer objetivos segun funciones y niveles, coherentes con la politica de seguridad, mesurables, y que tengan en cuenta los requisitos y resultados del analisis de riesgos, determinando que debe conseguirse, que recursos seran necesarios, quien sera responsable y como se mediran los resultados.\n\n### 5.4 Fase "DO"\n\n### 5.4.1 Operacion continua del SGSI\n\nLa Organizacion debe planificar, implementar y controlar los procesos necesarios para garantizar los requisitos e implementar las acciones necesarias para la gestion del riesgo, manteniendo registros de que los procesos del SGSI continuan siendo bien gestionados segun lo planificado.\n\n### 5.4.2 Actualizacion de las apreciaciones del riesgo\n\nLa apreciacion de riesgos es un proceso recurrente y una de las bases del SGSI. Debe realizarse el proceso de identificacion del riesgo a intervalos planificados o cuando se planteen cambios significativos.\n\n### 5.4.3 Plan de tratamiento del riesgo\n\nImplantacion del Plan de Tratamiento del Riesgo, que debe actualizarse en base a los resultados del punto anterior, reflejando las actuaciones de la Organizacion sobre los riesgos no aceptados.\n\n### 5.4.4 Documentacion\n\nSe definen los requisitos generales para el control de la documentacion del sistema. CODANOR incluye en la propuesta la coleccion completa de plantillas de los documentos requeridos por la Norma, ademas de plantillas para otros documentos que, aunque no son formalmente requeridos, aportan valor al SGSI.\n\n### 5.5 Fase "CHECK"\n\n### 5.5.1 Actualizacion de las apreciaciones del riesgo\n\nPara que la Organizacion pueda evaluar el rendimiento y la efectividad del SGSI, debe concretarse: parametros de monitorizacion y medicion, metodos para monitorizar y evaluar, cuando deben realizarse y quien debe realizarlos.\n\n### 5.5.2 Revision por la Direccion\n\nComo resultado de las actividades de analisis de la gestion (monitorizacion, medicion y auditoria interna), debe activarse la fase de toma de decisiones. La Alta Direccion debera revisar el SGSI a intervalos planificados para asegurar su continua adecuacion, vigencia y efectividad.\n\n### 5.6 Fase "ACT"\n\n### 5.6.1 No conformidad y accion correctiva\n\nFormaliza el proceso de gestion de no conformidades y acciones correctivas, que deben ser adecuadas y proporcionales respecto a los efectos de las no conformidades encontradas.\n\n### 5.6.2 Mejora continua\n\nComo filosofia general del ciclo de Deming (PDCA), esta subclausula determina que el proposito fundamental de la Organizacion debe ser mejorar de forma continua la vigencia, adecuacion y efectividad del SGSI, buscando la consolidacion de fortalezas y la mitigacion de debilidades.\n\n## 6. AUDITORIA INTERNA\n\nUna de las actividades fundamentales dentro del proceso es la realizacion de la auditoria interna. La Norma determina que la Organizacion debera realizar auditorias internas a intervalos planificados para obtener informacion sobre el funcionamiento del SGSI, verificando que es conforme con los requisitos propios de la Organizacion y los requisitos del estandar implantado.\n\nDesde CODANOR damos soporte a la realizacion de la auditoria interna, incluyendo la planificacion, ejecucion y el informe de conclusiones correspondiente.\n\n## 7. SOPORTE DURANTE LA AUDITORIA DE CERTIFICACION\n\nEn el proceso de certificacion, el equipo auditor debe formar parte de una empresa acreditada por ENAC para emitir estos certificados. CODANOR puede asistir como soporte en este proceso, dado que al haber implementado el SGSI, el equipo dispone de informacion completa de sus caracteristicas y funcionamiento, pudiendo intervenir en apoyo de criterios favorables y argumentaciones sobre posibles deficiencias que pudiera plantear el certificador.\n\n[[SALTO_PAGINA]]\n\n## 8. PERIODIFICACION PROPUESTA PARA LA CREACION DEL SGSI SEGUN ISO 27001\n\n[[TABLA_PERIODIFICACION]]\n\nDuracion aproximada: {{duracion_meses}} meses, en funcion de la dedicacion y disponibilidad de {{razon_social}}.\n\n## 9. PROPUESTA ECONOMICA\n\n[[TABLA_ECONOMICA]]\n\n{{razon_social}} debera elegir la Entidad de Certificacion que realice la auditoria de ISO 27001:2022, en caso de desear que su Sistema de Gestion de Seguridad de la Informacion se encuentre certificado por una entidad acreditada.\n\n## 10. FACTURACION Y COBRO\n\nLos importes indicados no incluyen el Impuesto sobre el Valor Añadido, que sera incluido en factura. Los honorarios estan calculados en funcion del numero de jornadas estimadas para la realizacion del proyecto. Incluyen desplazamientos (provincia de Barcelona), tiempo de dedicacion en el domicilio del cliente y dedicacion previa y posterior para la preparacion de las jornadas y la consecucion de los hitos del proyecto.\n\nSe podra acordar una cuota mensual producto de repercutir el valor del proyecto en funcion de la duracion prevista:\n1) 30% en el momento de aceptacion de la propuesta.\n2) Resto en cuotas mensuales durante la ejecucion del proyecto.\n\nNo estan incluidos los costes de desplazamiento y pernocta fuera de la provincia de Barcelona, si fuesen necesarios. Se pueden plantear acciones formativas no previstas en el proyecto.\n\n## 11. ACEPTACION DE LA PROPUESTA\n\nEn relacion con la oferta {{numero_oferta}} presentada a nuestra empresa, {{razon_social}} con NIF {{nif}}, les notificamos nuestra ACEPTACION.\n\nComo prueba de conformidad con lo manifestado sobre el tratamiento de datos personales y en aceptacion de la oferta, firmo la presente.\n\nAtentamente,\n\nPor CODANOR (JAFA, S.L.):                         Por {{razon_social}}:\n{{preceptor}}                                       _______________________\nConsultor/a responsable                             Representante legal\n\nFecha: {{fecha_actual}}                             Fecha: _______________\n\n[[SALTO_PAGINA]]\n\n## 12. PROTECCION DE DATOS DE CARACTER PERSONAL\n\n[[TABLA_RGPD]]`
+    },
+    'CATALÁ': {
+      titulo: 'Proposta d\'Adequacio al Sistema de Gestio de la Seguretat de la Informacio ISO 27001 — {{nombre_cliente}}',
+      asunto: 'Projecte d\'Adequacio segons Norma ISO 27001 i el seu Annex-A — Oferta {{numero_oferta}}',
+      cuerpo: `{{nombre_cliente}}\n{{razon_social}}\nNIF: {{nif}}\nA l'atencio de: {{contacto_atencion}}\nData: {{fecha_actual}}\nOferta: {{numero_oferta}}\n\nInterlocutor:\nJaime Fajeda Garcia — Telefon: 616 947 274 — jfajeda@codanor.com\nEnginyer Tecnic Industrial (Col·legiat nº 13937)\nLead Auditor ISO 9001:2015 IRCA certificat per DNV-GL Business Assurance\nLead Auditor ISO 27001 IRCA certificat per British Standards Institution (BSI)\nInternal Auditor ISO 14001:2015 i ISO 45001:2018 IRCA certificat per DNV-GL\nLead Auditor IRCA ISO 22301:2018 certificat per BSI\nConsultor certificat CDP i CDPSE en materia de privacitat de dades\n\nJAFA, S.L. es compromet a mantenir sense modificacio, sempre que sigui possible, les dates i acords que figuren en aquest document. Els canvis que es puguin produir seran degudament notificats a l'empresa al mes aviat possible.\n\nEl present document esta dirigit EXCLUSIVAMENT a les persones nomenades a la llista de distribucio. Es recomana encaridament una divulgacio controlada en la qual tots els cessionaris coneguin inequivocament el seu caracter CONFIDENCIAL.\n\n[[SALTO_PAGINA]]\n\n## 1. PRESENTACIO\n\nEl present document conte la proposta de JAFA, S.L. (CODANOR) per a {{razon_social}} en relacio amb el projecte d'implantacio d'un Sistema de Gestio de la Seguretat de la Informacio, ciberseguretat i proteccio de la privacitat segons l'estandard ISO 27001, essent l'abast proposat el definit conjuntament amb {{contacto_atencion}} durant les reunions previes.\n\nNota: l'abast es una proposta de CODANOR en funcio de la informacio facilitada per a l'elaboracio d'aquesta oferta.\n\nEls coneixements i acreditacions de l'equip de treball, aixi com la seva experiencia en nombrosos projectes d'aquest tipus, aporten el valor afegit apropiat per aconseguir els objectius del projecte, minimitzant les carregues de treball internes del personal de {{razon_social}} i actuant com a suport no nomes en aquest projecte sino en el seu manteniment i evolucio.\n\nEls treballs realitzats i la posterior certificacio per entitat acreditada constituiran una base ferma sobre la qual desplegar futures millors practiques en altres marcs normatius com Qualitat (ISO 9001), Continuitat de Negoci (ISO 22301), aixi com lleis i regulacions com l'Esquema Nacional de Seguretat o NIS2.\n\nAgraim l'oportunitat de presentar la nostra proposta. Quedem a la seva sencera disposicio per comentar i/o ajustar qualsevol aspecte de la proposta que considerin oportu.\n\nA Sitges, a {{fecha_actual}}\n\n## 2. INTRODUCCIO A LA NORMA ISO/IEC 27001\n\nA CODANOR proposem l'adequacio a la Norma ISO 27001 des de la perspectiva d'optimitzar els recursos per aconseguir satisfer els requisits de la norma de la forma mes eficient i optimitzada possible. L'edicio actual de la norma permet alinear els requisits tecnics de seguretat i ciberseguretat amb les necessitats organitzatives i de gestio diaria.\n\n### 2.1 Estructura del cos normatiu principal\n\nLa implantacio de la norma es basa en les fases del cicle PDCA (Plan-Do-Check-Act). El text de la norma recull de forma implicita aquestes fases, ates que constitueix un sistema de gestio amb un cicle de vida continu i amb requisits explicits de millora continua. El cos normatiu s'estructura en les seguents clausules:\n- Clausula 4: Context de l'organitzacio\n- Clausula 5: Lideratge\n- Clausula 6: Planificacio\n- Clausula 7: Suport\n- Clausula 8: Operacio\n- Clausula 9: Avaluacio de l'acompliment\n- Clausula 10: Millora\n\n### 2.2 L'Annex-A i els seus 93 controls\n\nA mes del cos normatiu central, la Norma ISO 27001 disposa de l'Annex-A, que s'ha de revisar per crear la Declaracio d'Aplicabilitat, avaluant un per un el grau de compliment.\n\n- Nombre de controls: 93\n- Per implantar la norma s'han de revisar els 93 controls i determinar, per a cadascun d'ells, el grau de maduresa\n- Aquests controls es divideixen en 4 dominis que representen diferents arees de l'organitzacio:\n- Controls Organitzacionals\n- Controls de Persones\n- Controls Fisics\n- Controls Tecnologics\n\n## 3. FACTORS CLAU PER A LA IMPLEMENTACIO D'ISO/IEC 27001\n\nLes activitats, mesures i controls d'aquesta norma formen part de l'Organitzacio quan el projecte d'implantacio aconsegueix establir un escenari fluid, molt automatitzat en relacio amb la seguretat de la informacio i amb alta percepcio d'aportacio de valor addicional al que la propia exigencia de negoci pogues haver originat.\n\nAquest escenari es fonamental per a l'exit del projecte, ates que un cop implementat el SGSI, aquest requereix la seva gestio i evolucio dins del cicle de vida continu que el defineix, per la qual cosa, igual que altres processos de negoci considerats igualment de cicle continu, el SGSI ha d'integrar-se de forma natural en l'Organitzacio.\n\nAquest factor es clau per a una possible certificacio, pero tambe ho es per al seu manteniment, ates que podria perdre's en les auditories preceptives de renovacio en cas que el SGSI no mostres a l'equip auditor el seu compliment dels requeriments. Un SGSI inactiu despres de la seva certificacio suposa un alt risc de no renovacio i, amb aixo, la possible perdua de negoci on sigui requerit.\n\n### 3.1 Equip de projecte intern. Minima carrega de treball\n\nL'Organitzacio ha de participar activament en el proces d'implantacio de la norma, no nomes en les seves arees tecniques sino en tots els estaments implicats en l'abast del projecte. Aquesta norma demana una participacio de la Direccio, ja que com a gestors del Model de Negoci tenen la capacitat de decisio adequada per decidir les mesures corporatives que, traduides en actuacions organitzatives i tecniques, aconsegueixin els objectius marcats.\n\n### 3.2 Equip de projecte CODANOR\n\nCODANOR col·labora amb un ampli equip d'especialistes en els diferents Marcs Normatius i estandards sobre els quals desenvolupa els seus projectes.\n\n- Titulats universitaris: Enginyers en Informatica, Enginyers Industrials (perfils tecnic/organitzatiu), amb formacio i practiques creuades entre perfils\n- Acreditacions complementaries: Lead Auditor ISO 27001 (Seguretat de la Informacio), ITIL Foundation, Lead Auditor ISO 22301 (Continuitat)\n\n### 3.3 Metodologia de treball\n\nMetodologia orientada a l'optimitzacio del cicle de vida i qualitat del projecte mitjancant una organitzacio sistematica i adaptada a les caracteristiques de {{razon_social}}. Es faran reunions periodiques telematiques o a les instal·lacions de {{razon_social}}, interactuant amb els responsables assignats per a l'execucio del projecte.\n\nDe cada jornada de treball s'estableixen tasques que han de ser gestionades unes per {{razon_social}} i altres que realitzara el consultor de CODANOR, i que portara resoltes per a la propera reunio, avancant aixi en el projecte fins a cobrir tots els requisits de la norma.\n\n### 3.4 Plantilla de procediments - Gestor documental\n\nLa Norma ISO 27001 i el seu Annex-A, com la resta de sistemes de gestio, requereixen el desenvolupament de procediments documentats per traslladar i gestionar els coneixements, directrius i criteris a suports accessibles als qui ho necessitin.\n\nCODANOR disposa (i inclou en la proposta) les plantilles de tots els procediments requerits, per la qual cosa la redaccio d'aquests es limita a la personalitzacio dels temes especifics de cadascun d'ells, d'acord amb les caracteristiques determinades en la fase de consultoria. Aquests procediments han estat utilitzats en nombrosos projectes d'implementacio i certificacio sota aquesta norma, per la qual cosa el seu format i contingut estan contrastats.\n\n### 3.5 Consideracions sobre els factors clau\n\nLa proposta de CODANOR contempla els recursos humans, tecnics i organitzatius adequats per aconseguir els objectius marcats per l'Organitzacio, minimitzant simultaniament costos, terminis i carregues de treball. Addicionalment, el projecte queda preparat per a un cicle de vida continu, el manteniment del qual pot ser dut a terme pel client, per CODANOR o conjuntament, sota els mateixos criteris d'eficiencia i optimitzacio establerts en l'adequacio.\n\n## 4. CERTIFICACIO DEL SGSI ISO 27001:2022\n\nEl proces de certificacio no esta inclos (si l'acompanyament) en la present proposta, ates que nomes pot ser realitzat per empreses acreditades per ENAC. Aquestes, al seu torn, no poden realitzar la consultoria per estar prohibit per Llei.\n\nEl present projecte inclou una auditoria interna de la implementacio realitzada del SGSI, en la qual es verifiquen els mateixos parametres que els analitzats en un proces de certificacio. D'aquesta manera, tant si l'Organitzacio desitja certificar-se com si no ho estima oportu, l'auditoria mesurara l'estat de compliment en el seu moment.\n\nOpcionalment, es pot contractar el suport directe (acompanyament) de CODANOR durant el proces d'auditoria de certificacio, el qual es pressuposta d'acord amb les jornades que requereixi l'entitat certificadora que esculli {{razon_social}}.\n\n## 5. IMPLEMENTACIO D'UN SISTEMA DE GESTIO DE LA SEGURETAT DE LA INFORMACIO\n\nEn aquest capitol s'exposen les activitats requerides dins la implantacio de la Norma ISO 27001.\n\n### 5.1 Aspectes globals\n\nTotes les activitats descrites en els punts seguents, des de les vinculades a estructures organitzatives fins a les plenament operatives, queden estructurades en el sistema i, amb aixo, s'automatitza el seu desenvolupament, control, mesura i gestio.\n\nL'analisi i gestio de riscos son tambe automatitzats sota un entorn intel·ligent en el qual els diferents tipus d'actius tenen associades les amenaces que els poden afectar i les mesures de la Norma ISO 27001 que poden utilitzar-se en el seu tractament.\n\nLa col·leccio de procediments documentats es pot gestionar a traves del Gestor Documental inclos en la proposta, mantenint el control de versions, circuits de treball i distribucio en alineacio amb els requisits de la norma.\n\n### 5.2 Analisi diferencial ISO 27001\n\nAquesta activitat preten avaluar la situacio actual de l'organitzacio, mitjancant la verificacio del nivell de maduresa de la mateixa respecte a cadascun dels requisits continguts en les clausules d'ISO 27001 (d'obligat compliment per poder certificar el Sistema de Gestio de la Seguretat de la Informacio).\n\nD'aquesta manera, aquestes accions poden ser no nomes analitzades sino, en cas de requerir-se actuacions per aconseguir el grau de maduresa objectiu, associar-se amb els seus responsables, tipus de tasca, tipus de projecte, terminis, costos, etc., obtenint amb aixo uns plans de tractament de riscos i una Declaracio d'Aplicabilitat amb nivells de detall diferencials.\n\n### 5.3 Fase "PLAN"\n\n### 5.3.1 Context de l'organitzacio\n\nAquesta clausula esta centrada a identificar qui son els actors implicats en el SGSI, tant interns com externs. Per a aixo, l'Organitzacio s'ha de plantejar el context de negoci des del qual es plantegen les necessitats de seguretat i quins son els requisits a garantir.\n\n### 5.3.2 Entendre l'organitzacio i el seu context\n\nAquesta comprensio del Model de Negoci, la identificacio dels seus actors, escenaris i restriccions que poden afectar el SGSI, es fonamental per alinear aquest amb els objectius de negoci als quals ha d'oferir suport en materia de Seguretat.\n\n### 5.3.3 Entendre les necessitats i expectatives de les parts interessades\n\nIdentificacio de les parts interessades i les seves necessitats respecte a la seguretat. L'abast del SGSI pot o no cobrir tots els processos de negoci de l'Organitzacio.\n\n### 5.3.4 Determinar l'abast del SGSI\n\nAmb tota la informacio anterior, en aquesta clausula es determina la creacio del primer document requerit en el SGSI: l'abast del sistema, expressat en termes d'assumptes interns i externs considerats, requisits identificats i interficies i dependencies amb altres organitzacions.\n\n### 5.3.5 Lideratge i compromis\n\nLa Norma ISO 27001 requereix el compromis de l'Alta Direccio de l'Organitzacio dins del SGSI, ates que des d'aquest nivell directiu han d'emanar les directrius de compliment de les seves mesures i controls i, no menys important, dotar les partides pressupostaries necessaries.\n\n### 5.3.6 Politica de seguretat\n\nEn aquesta clausula es formalitza el compromis de la Direccio requerint el desenvolupament del segon document del SGSI, la "Politica de Seguretat", que ha d'establir directrius de gestio respecte a l'adequacio al proposit de l'Organitzacio, incloure objectius i compromisos de millora continua.\n\n### 5.3.7 Rols, responsabilitats i autoritat\n\nLa component organitzativa es fonamental: tots els membres actius que formen part del funcionament del SGSI han de tenir assignades tasques i responsabilitats clares, estratificades en diferents nivells de l'organigrama.\n\n### 5.3.8 Recursos, competencies i conscienciacio\n\nUn SGSI ha de comptar amb els recursos necessaris per assolir el bon funcionament del sistema. L'equip de persones que dona suport al SGSI ha de tenir un adequat nivell de coneixement, i el personal que treballa dins l'abast ha de ser conscient de la politica de seguretat i la seva contribucio a l'efectivitat del sistema.\n\n### 5.3.9 Comunicacio\n\nFormalitza les vies de comunicacio dins del SGSI, determinant que s'ha de comunicar, quan, a qui, qui comunicara i com sera transportada la comunicacio.\n\n### 5.3.10 Accions per dirigir els riscos i oportunitats\n\nL'Organitzacio ha d'identificar els riscos estimant les possibles perdues potencials de confidencialitat, integritat i disponibilitat dins l'abast del SGSI, identificar els propietaris d'aquests riscos (risk owners), analitzar les potencials consequencies, avaluar els riscos comparant amb els criteris de nivell de risc acceptable, i prioritzar en un Pla de Tractament de Riscos (PTR) les accions a realitzar.\n\n### 5.3.11 Objectius i plans associats\n\nL'Organitzacio haura d'establir objectius segons funcions i nivells, coherents amb la politica de seguretat, mesurables, i que tinguin en compte els requisits i resultats de l'analisi de riscos, determinant que s'ha d'aconseguir, quins recursos seran necessaris, qui sera responsable i com es mesuraran els resultats.\n\n### 5.4 Fase "DO"\n\n### 5.4.1 Operacio continua del SGSI\n\nL'Organitzacio ha de planificar, implementar i controlar els processos necessaris per garantir els requisits i implementar les accions necessaries per a la gestio del risc, mantenint registres de que els processos del SGSI continuen sent ben gestionats segons el planificat.\n\n### 5.4.2 Actualitzacio de les apreciacions del risc\n\nL'apreciacio de riscos es un proces recurrent i una de les bases del SGSI. S'ha de realitzar el proces d'identificacio del risc a intervals planificats o quan es plantegin canvis significatius.\n\n### 5.4.3 Pla de tractament del risc\n\nImplantacio del Pla de Tractament del Risc, que s'ha d'actualitzar en base als resultats del punt anterior, reflectint les actuacions de l'Organitzacio sobre els riscos no acceptats.\n\n### 5.4.4 Documentacio\n\nEs defineixen els requisits generals per al control de la documentacio del sistema. CODANOR inclou en la proposta la col·leccio completa de plantilles dels documents requerits per la Norma, a mes de plantilles per a altres documents que, encara que no son formalment requerits, aporten valor al SGSI.\n\n### 5.5 Fase "CHECK"\n\n### 5.5.1 Actualitzacio de les apreciacions del risc\n\nPerque l'Organitzacio pugui avaluar el rendiment i l'efectivitat del SGSI, s'ha de concretar: parametres de monitoratge i mesurament, metodes per monitoritzar i avaluar, quan s'han de realitzar i qui els ha de realitzar.\n\n### 5.5.2 Revisio per la Direccio\n\nCom a resultat de les activitats d'analisi de la gestio (monitoritzacio, mesurament i auditoria interna), s'ha d'activar la fase de presa de decisions. L'Alta Direccio haura de revisar el SGSI a intervals planificats per assegurar la seva continua adequacio, vigencia i efectivitat.\n\n### 5.6 Fase "ACT"\n\n### 5.6.1 No conformitat i accio correctiva\n\nFormalitza el proces de gestio de no conformitats i accions correctives, que han de ser adequades i proporcionals respecte als efectes de les no conformitats trobades.\n\n### 5.6.2 Millora continua\n\nCom a filosofia general del cicle de Deming (PDCA), aquesta subclausula determina que el proposit fonamental de l'Organitzacio ha de ser millorar de forma continua la vigencia, adequacio i efectivitat del SGSI, buscant la consolidacio de fortaleses i la mitigacio de debilitats.\n\n## 6. AUDITORIA INTERNA\n\nUna de les activitats fonamentals dins del proces es la realitzacio de l'auditoria interna. La Norma determina que l'Organitzacio haura de realitzar auditories internes a intervals planificats per obtenir informacio sobre el funcionament del SGSI, verificant que es conforme amb els requisits propis de l'Organitzacio i els requisits de l'estandard implantat.\n\nDes de CODANOR donem suport a la realitzacio de l'auditoria interna, incloent la planificacio, execucio i l'informe de conclusions corresponent.\n\n## 7. SUPORT DURANT L'AUDITORIA DE CERTIFICACIO\n\nEn el proces de certificacio, l'equip auditor ha de formar part d'una empresa acreditada per ENAC per emetre aquests certificats. CODANOR pot assistir com a suport en aquest proces, ates que en haver implementat el SGSI, l'equip disposa d'informacio completa de les seves caracteristiques i funcionament, podent intervenir en suport de criteris favorables i argumentacions sobre possibles deficiencies que pogues plantejar el certificador.\n\n[[SALTO_PAGINA]]\n\n## 8. PERIODIFICACIO PROPOSADA PER A LA CREACIO DEL SGSI SEGONS ISO 27001\n\n[[TABLA_PERIODIFICACION]]\n\nDurada aproximada: {{duracion_meses}} mesos, en funcio de la dedicacio i disponibilitat de {{razon_social}}.\n\n## 9. PROPOSTA ECONOMICA\n\n[[TABLA_ECONOMICA]]\n\n{{razon_social}} haura de triar l'Entitat de Certificacio que realitzi l'auditoria d'ISO 27001:2022, en cas de desitjar que el seu Sistema de Gestio de la Seguretat de la Informacio es trobi certificat per una entitat acreditada.\n\n## 10. FACTURACIO I COBRAMENT\n\nEls imports indicats no inclouen l'Impost sobre el Valor Afegit, que sera inclos en factura. Els honoraris estan calculats en funcio del nombre de jornades estimades per a la realitzacio del projecte. Inclouen desplacaments (provincia de Barcelona), temps de dedicacio al domicili del client i dedicacio previa i posterior per a la preparacio de les jornades i la consecucio de les fites del projecte.\n\nEs podra acordar una quota mensual producte de repercutir el valor del projecte en funcio de la durada prevista:\n1) 30% en el moment d'acceptacio de la proposta.\n2) Resta en quotes mensuals durant l'execucio del projecte.\n\nNo estan inclosos els costos de desplacament i pernocta fora de la provincia de Barcelona, si fossin necessaris. Es poden plantejar accions formatives no previstes en el projecte.\n\n## 11. ACCEPTACIO DE LA PROPOSTA\n\nEn relacio amb l'oferta {{numero_oferta}} presentada a la nostra empresa, {{razon_social}} amb NIF {{nif}}, els notifiquem la nostra ACCEPTACIO.\n\nCom a prova de conformitat amb el que s'ha manifestat sobre el tractament de dades personals i en acceptacio de l'oferta, signo la present.\n\nAtentament,\n\nPer CODANOR (JAFA, S.L.):                         Per {{razon_social}}:\n{{preceptor}}                                       _______________________\nConsultor/a responsable                             Representant legal\n\nData: {{fecha_actual}}                              Data: _______________\n\n[[SALTO_PAGINA]]\n\n## 12. PROTECCIO DE DADES DE CARACTER PERSONAL\n\n[[TABLA_RGPD]]`
+    }
+  },
+  // S39 - Certificado de Ejecucion: documento de UNA sola pagina (sin portada CODANOR),
+  // para presentar ante terceros (Administracion, Bancos) evidenciando el inicio del
+  // proceso de consultoria/adecuacion. Usa el motor simple _buildClientDocBody() (sin
+  // tablas ni TOC). Las 4 variantes de idioma incluidas desde el lanzamiento.
+  certificado_ejecucion: {
+    'ESPAÑOL': {
+      titulo: 'CERTIFICADO',
+      asunto: '',
+      cuerpo: `JAFA, S.L. con NIF B08358327, es una empresa especializada en servicios de adecuacion al cumplimiento normativo.\n\nCERTIFICA\n\nQue la organizacion {{razon_social}} con NIF: {{nif}}, domiciliada en {{direccion_completa}}, ha iniciado el proceso de consultoria y adecuacion para la obtencion del certificado en el cumplimiento de {{normativa_certificado}}, por entidad acreditada.\n\nPara que asi conste, se expide este certificado;\n\nJaime Fajeda Garcia\nAdministrador\nBarcelona, a {{fecha_actual}}\n\nInterlocutor:\nJaime Fajeda Garcia — Telefono: 616 947 274 — jfajeda@codanor.com\nIngeniero Tecnico Industrial (Colegiado nº 13937)\nLead Auditor ISO 9001:2015 IRCA certificado por DNV-GL Business Assurance\nLead Auditor ISO 27001 IRCA certificado por British Standards Institution (BSI)\nInternal Auditor ISO 14001:2015 e ISO 45001:2018 IRCA certificado por DNV-GL\nLead Auditor IRCA ISO 22301:2018 certificado por BSI\nConsultor certificado CDP y CDPSE en materia de privacidad de datos\n\n{{razon_social}}\n({{nombre_cliente}})`
+    },
+    'CATALÁ': {
+      titulo: 'CERTIFICAT',
+      asunto: '',
+      cuerpo: `JAFA, S.L. amb NIF B08358327, es una empresa especialitzada en serveis d'adequacio al compliment normatiu.\n\nCERTIFICA\n\nQue l'organitzacio {{razon_social}} amb NIF: {{nif}}, domiciliada a {{direccion_completa}}, ha iniciat el proces de consultoria i adequacio per a l'obtencio del certificat en el compliment de {{normativa_certificado}}, per entitat acreditada.\n\nPerque aixi consti, s'expedeix aquest certificat;\n\nJaime Fajeda Garcia\nAdministrador\nBarcelona, a {{fecha_actual}}\n\nInterlocutor:\nJaime Fajeda Garcia — Telefon: 616 947 274 — jfajeda@codanor.com\nEnginyer Tecnic Industrial (Col·legiat nº 13937)\nLead Auditor ISO 9001:2015 IRCA certificat per DNV-GL Business Assurance\nLead Auditor ISO 27001 IRCA certificat per British Standards Institution (BSI)\nInternal Auditor ISO 14001:2015 i ISO 45001:2018 IRCA certificat per DNV-GL\nLead Auditor IRCA ISO 22301:2018 certificat per BSI\nConsultor certificat CDP i CDPSE en materia de privacitat de dades\n\n{{razon_social}}\n({{nombre_cliente}})`
+    },
+    'ENGLISH': {
+      titulo: 'CERTIFICATE',
+      asunto: '',
+      cuerpo: `JAFA, S.L. with VAT number B08358327, is a company specialised in regulatory compliance adequacy services.\n\nCERTIFIES\n\nThat the organisation {{razon_social}}, VAT number {{nif}}, registered at {{direccion_completa}}, has started the consulting and adequacy process to obtain certification of compliance with {{normativa_certificado}}, by an accredited body.\n\nIn witness whereof, this certificate is issued;\n\nJaime Fajeda Garcia\nManaging Director\nBarcelona, {{fecha_actual}}\n\nContact person:\nJaime Fajeda Garcia — Phone: 616 947 274 — jfajeda@codanor.com\nIndustrial Technical Engineer (Registered No. 13937)\nLead Auditor ISO 9001:2015 IRCA certified by DNV-GL Business Assurance\nLead Auditor ISO 27001 IRCA certified by British Standards Institution (BSI)\nInternal Auditor ISO 14001:2015 and ISO 45001:2018 IRCA certified by DNV-GL\nLead Auditor IRCA ISO 22301:2018 certified by BSI\nCertified CDP and CDPSE consultant in data privacy\n\n{{razon_social}}\n({{nombre_cliente}})`
+    },
+    'FRANÇAIS': {
+      titulo: 'CERTIFICAT',
+      asunto: '',
+      cuerpo: `JAFA, S.L. avec NIF B08358327, est une entreprise specialisee dans les services de mise en conformite reglementaire.\n\nCERTIFIE\n\nQue l'organisation {{razon_social}}, NIF {{nif}}, domiciliee a {{direccion_completa}}, a entame le processus de conseil et de mise en conformite pour l'obtention de la certification de conformite a {{normativa_certificado}}, par un organisme accredite.\n\nCe dont il est atteste par le present certificat;\n\nJaime Fajeda Garcia\nAdministrateur\nBarcelone, le {{fecha_actual}}\n\nInterlocuteur:\nJaime Fajeda Garcia — Telephone: 616 947 274 — jfajeda@codanor.com\nIngenieur Technique Industriel (Inscrit n° 13937)\nLead Auditor ISO 9001:2015 IRCA certifie par DNV-GL Business Assurance\nLead Auditor ISO 27001 IRCA certifie par British Standards Institution (BSI)\nInternal Auditor ISO 14001:2015 et ISO 45001:2018 IRCA certifie par DNV-GL\nLead Auditor IRCA ISO 22301:2018 certifie par BSI\nConsultant certifie CDP et CDPSE en matiere de confidentialite des donnees\n\n{{razon_social}}\n({{nombre_cliente}})`
+    }
+  },
+  informe_sesion: {
+    'ESPAÑOL': {
+      titulo:  'Convocatoria de Reunion — {{nombre_cliente}}',
+      asunto:  'Convocatoria reunion {{nombre_cliente}} — {{fecha_reunion}}',
+      cuerpo:  `{{nombre_cliente}}\n{{razon_social}}\nNIF: {{nif}}\n\nEstimada/o Cliente,\n\nPor medio del presente escrito, les convocamos a la proxima reunion de seguimiento del proyecto de consultoria correspondiente al ejercicio {{anyo}}.\n\nDETALLES DE LA REUNION:\n  Fecha:  {{fecha_reunion}}\n  Hora:   {{hora_reunion}}\n  Lugar:  {{lugar_reunion}}\n\nAreas de trabajo a tratar: {{normativas}}\n\nRogamos confirmen su asistencia y, si lo consideran oportuno, nos indiquen cualquier punto adicional que deseen incorporar al orden del dia.\n\nFecha de emision: {{fecha_actual}}\n\nSaludos cordiales,\n{{preceptor}}\nCODANOR (JAFA, S.L.)\nwww.codanor.com · info@codanor.com · (+34) 616 947 274`
+    },
+    'CATALÁ': {
+      titulo:  'Convocatoria de Reunio — {{nombre_cliente}}',
+      asunto:  'Convocatoria reunio {{nombre_cliente}} — {{fecha_reunion}}',
+      cuerpo:  `{{nombre_cliente}}\n{{razon_social}}\nNIF: {{nif}}\n\nEstimat/da Client,\n\nPer mitja del present escrit, els convoquem a la proxima reunio de seguiment del projecte de consultoria corresponent a l'exercici {{anyo}}.\n\nDETALLS DE LA REUNIO:\n  Data:   {{fecha_reunion}}\n  Hora:   {{hora_reunion}}\n  Lloc:   {{lugar_reunion}}\n\nArees de treball a tractar: {{normativas}}\n\nUs preguem que confirmeu la vostra assistencia i, si ho considereu oportu, ens indiqueu qualsevol punt addicional que desitgeu incorporar a l'ordre del dia.\n\nData d'emissio: {{fecha_actual}}\n\nSalutacions cordials,\n{{preceptor}}\nCODANOR (JAFA, S.L.)\nwww.codanor.com · info@codanor.com · (+34) 616 947 274`
+    },
+    'ENGLISH': {
+      titulo:  'Meeting Notice — {{nombre_cliente}}',
+      asunto:  'Meeting notice {{nombre_cliente}} — {{fecha_reunion}}',
+      cuerpo:  `{{nombre_cliente}}\n{{razon_social}}\nVAT: {{nif}}\n\nDear Client,\n\nWe hereby invite you to the next follow-up meeting for the consulting project corresponding to {{anyo}}.\n\nMEETING DETAILS:\n  Date:     {{fecha_reunion}}\n  Time:     {{hora_reunion}}\n  Location: {{lugar_reunion}}\n\nWork areas to be addressed: {{normativas}}\n\nPlease confirm your attendance and, if you wish, let us know any additional points you would like to include in the agenda.\n\nDate of issue: {{fecha_actual}}\n\nKind regards,\n{{preceptor}}\nCODANOR (JAFA, S.L.)\nwww.codanor.com · info@codanor.com · (+34) 616 947 274`
+    },
+    'FRANÇAIS': {
+      titulo:  'Convocation de Reunion — {{nombre_cliente}}',
+      asunto:  'Convocation reunion {{nombre_cliente}} — {{fecha_reunion}}',
+      cuerpo:  `{{nombre_cliente}}\n{{razon_social}}\nNIF: {{nif}}\n\nCher/Chere Client(e),\n\nNous vous convoquons par la presente a la prochaine reunion de suivi du projet de conseil correspondant a l'exercice {{anyo}}.\n\nDETAILS DE LA REUNION:\n  Date:   {{fecha_reunion}}\n  Heure:  {{hora_reunion}}\n  Lieu:   {{lugar_reunion}}\n\nDomaines de travail a aborder: {{normativas}}\n\nNous vous prions de bien vouloir confirmer votre participation et, le cas echeant, nous indiquer tout point supplementaire que vous souhaiteriez inclure a l'ordre du jour.\n\nDate d'emission: {{fecha_actual}}\n\nCordialement,\n{{preceptor}}\nCODANOR (JAFA, S.L.)\nwww.codanor.com · info@codanor.com · (+34) 616 947 274`
+    }
+  },
+  factura: {
+    'ESPAÑOL': {
+      titulo:  'Carta de Envio de Factura — {{nombre_cliente}}',
+      asunto:  'Factura servicios de consultoria {{anyo}} — {{razon_social}}',
+      cuerpo:  `{{nombre_cliente}}\n{{razon_social}}\nNIF: {{nif}}\n\nEstimada/o Cliente,\n\nPor medio del presente, les hacemos llegar la factura correspondiente a los servicios de consultoria prestados en el marco del proyecto {{anyo}}, referentes a las siguientes areas normativas: {{normativas}}.\n\nAdjuntamos el documento para su revision y tramitacion. En caso de cualquier aclaracion o discrepancia, no duden en ponerse en contacto con nosotros.\n\nFecha: {{fecha_actual}}\n\nAgradecemos de antemano su atencion y gestion.\n\nSaludos cordiales,\n{{preceptor}}\nCODANOR (JAFA, S.L.)\nwww.codanor.com · info@codanor.com · (+34) 616 947 274`
+    },
+    'CATALÁ': {
+      titulo:  'Carta d\'Enviament de Factura — {{nombre_cliente}}',
+      asunto:  'Factura serveis de consultoria {{anyo}} — {{razon_social}}',
+      cuerpo:  `{{nombre_cliente}}\n{{razon_social}}\nNIF: {{nif}}\n\nEstimat/da Client,\n\nPer mitja del present, els fem arribar la factura corresponent als serveis de consultoria prestats en el marc del projecte {{anyo}}, referents a les seguents arees normatives: {{normativas}}.\n\nAdjuntem el document per a la seva revisio i tramitacio. En cas de qualsevol aclariment o discrepancia, no dubtin a posar-se en contacte amb nosaltres.\n\nData: {{fecha_actual}}\n\nAgraim per endavant la seva atencio i gestio.\n\nSalutacions cordials,\n{{preceptor}}\nCODANOR (JAFA, S.L.)\nwww.codanor.com · info@codanor.com · (+34) 616 947 274`
+    },
+    'ENGLISH': {
+      titulo:  'Invoice Cover Letter — {{nombre_cliente}}',
+      asunto:  'Invoice for consulting services {{anyo}} — {{razon_social}}',
+      cuerpo:  `{{nombre_cliente}}\n{{razon_social}}\nVAT: {{nif}}\n\nDear Client,\n\nPlease find attached the invoice for consulting services provided within the {{anyo}} project, relating to the following regulatory areas: {{normativas}}.\n\nWe enclose the document for your review and processing. Should you have any questions or discrepancies, please do not hesitate to contact us.\n\nDate: {{fecha_actual}}\n\nWe thank you in advance for your attention and management.\n\nKind regards,\n{{preceptor}}\nCODANOR (JAFA, S.L.)\nwww.codanor.com · info@codanor.com · (+34) 616 947 274`
+    },
+    'FRANÇAIS': {
+      titulo:  'Lettre de Transmission de Facture — {{nombre_cliente}}',
+      asunto:  'Facture services de conseil {{anyo}} — {{razon_social}}',
+      cuerpo:  `{{nombre_cliente}}\n{{razon_social}}\nNIF: {{nif}}\n\nCher/Chere Client(e),\n\nNous vous faisons parvenir par la presente la facture correspondant aux services de conseil fournis dans le cadre du projet {{anyo}}, relatifs aux domaines reglementaires suivants: {{normativas}}.\n\nNous joignons le document pour votre revision et traitement. En cas de question ou de divergence, n'hesitez pas a nous contacter.\n\nDate: {{fecha_actual}}\n\nNous vous remercions par avance de votre attention et gestion.\n\nCordialement,\n{{preceptor}}\nCODANOR (JAFA, S.L.)\nwww.codanor.com · info@codanor.com · (+34) 616 947 274`
+    }
+  },
+  bienvenida: {
+    'ESPAÑOL': {
+      titulo:  'Carta de Bienvenida — {{nombre_cliente}}',
+      asunto:  'Inicio de colaboracion {{anyo}} — {{razon_social}}',
+      cuerpo:  `{{nombre_cliente}}\n{{razon_social}}\nNIF: {{nif}}\n\nEstimada/o Cliente,\n\nEs para nosotros un placer darles la bienvenida como cliente de CODANOR y confirmarles el inicio de nuestra colaboracion para el ejercicio {{anyo}}.\n\nNuestro equipo, bajo la coordinacion de {{preceptor}}, estara a su disposicion para acompaarles en el cumplimiento de las siguientes normativas: {{normativas}}.\n\nEn los proximos dias nos pondremos en contacto con ustedes para acordar el calendario de trabajo, el canal de comunicacion preferido y los accesos necesarios para el inicio del proyecto.\n\nEstamos convencidos de que esta colaboracion sera muy fructifera y les transmitimos nuestro total compromiso con la consecucion de sus objetivos.\n\nFecha: {{fecha_actual}}\n\nSaludos cordiales,\n{{preceptor}}\nCODANOR (JAFA, S.L.)\nwww.codanor.com · info@codanor.com · (+34) 616 947 274`
+    },
+    'CATALÁ': {
+      titulo:  'Carta de Benvinguda — {{nombre_cliente}}',
+      asunto:  'Inici de col·laboracio {{anyo}} — {{razon_social}}',
+      cuerpo:  `{{nombre_cliente}}\n{{razon_social}}\nNIF: {{nif}}\n\nEstimat/da Client,\n\nEs per a nosaltres un plaer donar-los la benvinguda com a client de CODANOR i confirmar-los l'inici de la nostra col·laboracio per a l'exercici {{anyo}}.\n\nEl nostre equip, sota la coordinacio de {{preceptor}}, estara a la seva disposicio per acompanyar-los en el compliment de les seguents normatives: {{normativas}}.\n\nEn els propers dies ens posarem en contacte amb vostes per acordar el calendari de treball, el canal de comunicacio preferit i els accessos necessaris per a l'inici del projecte.\n\nEstem convencuts que aquesta col·laboracio sera molt fructifera i els transmitem el nostre total compromes amb la consecucio dels seus objectius.\n\nData: {{fecha_actual}}\n\nSalutacions cordials,\n{{preceptor}}\nCODANOR (JAFA, S.L.)\nwww.codanor.com · info@codanor.com · (+34) 616 947 274`
+    },
+    'ENGLISH': {
+      titulo:  'Welcome Letter — {{nombre_cliente}}',
+      asunto:  'Start of collaboration {{anyo}} — {{razon_social}}',
+      cuerpo:  `{{nombre_cliente}}\n{{razon_social}}\nVAT: {{nif}}\n\nDear Client,\n\nIt is our pleasure to welcome you as a CODANOR client and to confirm the start of our collaboration for {{anyo}}.\n\nOur team, under the coordination of {{preceptor}}, will be at your disposal to support you in complying with the following regulations: {{normativas}}.\n\nIn the coming days we will contact you to agree on the work schedule, preferred communication channel and the accesses needed to start the project.\n\nWe are confident that this collaboration will be very fruitful and we convey our full commitment to achieving your objectives.\n\nDate: {{fecha_actual}}\n\nKind regards,\n{{preceptor}}\nCODANOR (JAFA, S.L.)\nwww.codanor.com · info@codanor.com · (+34) 616 947 274`
+    },
+    'FRANÇAIS': {
+      titulo:  'Lettre de Bienvenue — {{nombre_cliente}}',
+      asunto:  'Debut de collaboration {{anyo}} — {{razon_social}}',
+      cuerpo:  `{{nombre_cliente}}\n{{razon_social}}\nNIF: {{nif}}\n\nCher/Chere Client(e),\n\nNous avons le plaisir de vous souhaiter la bienvenue en tant que client de CODANOR et de vous confirmer le debut de notre collaboration pour l'exercice {{anyo}}.\n\nNotre equipe, sous la coordination de {{preceptor}}, sera a votre disposition pour vous accompagner dans la conformite aux reglementations suivantes: {{normativas}}.\n\nDans les prochains jours, nous vous contacterons pour convenir du calendrier de travail, du canal de communication prefere et des acces necessaires au demarrage du projet.\n\nNous sommes convaincus que cette collaboration sera tres fructueuse et nous vous transmettons notre plein engagement pour la realisation de vos objectifs.\n\nDate: {{fecha_actual}}\n\nCordialement,\n{{preceptor}}\nCODANOR (JAFA, S.L.)\nwww.codanor.com · info@codanor.com · (+34) 616 947 274`
+    }
+  },
+  cierre: {
+    'ESPAÑOL': {
+      titulo:  'Informe de Cierre de Proyecto — {{nombre_cliente}}',
+      asunto:  'Cierre del proyecto de consultoria {{anyo}} — {{razon_social}}',
+      cuerpo:  `{{nombre_cliente}}\n{{razon_social}}\nNIF: {{nif}}\n\nEstimada/o Cliente,\n\nNos complace comunicarles el cierre formal del proyecto de consultoria correspondiente al ejercicio {{anyo}}, desarrollado en colaboracion con {{razon_social}} en las siguientes areas normativas: {{normativas}}.\n\nA lo largo de este proyecto, nuestro equipo bajo la responsabilidad de {{preceptor}} ha trabajado conjuntamente con su organizacion para alcanzar los objetivos definidos, siempre con el maximo rigor y compromiso.\n\nEste documento formaliza la conclusion de los trabajos y recoge el resumen del proyecto. Quedamos a su disposicion para cualquier consulta relacionada con los trabajos realizados o para iniciar una nueva fase de colaboracion en el proximo ejercicio.\n\nAgradecemos enormemente la confianza depositada en CODANOR y esperamos seguir colaborando con ustedes en el futuro.\n\nFecha de cierre: {{fecha_actual}}\n\nSaludos cordiales,\n{{preceptor}}\nCODANOR (JAFA, S.L.)\nwww.codanor.com · info@codanor.com · (+34) 616 947 274`
+    },
+    'CATALÁ': {
+      titulo:  'Informe de Tancament de Projecte — {{nombre_cliente}}',
+      asunto:  'Tancament del projecte de consultoria {{anyo}} — {{razon_social}}',
+      cuerpo:  `{{nombre_cliente}}\n{{razon_social}}\nNIF: {{nif}}\n\nEstimat/da Client,\n\nEns complau comunicar-los el tancament formal del projecte de consultoria corresponent a l'exercici {{anyo}}, desenvolupat en col·laboracio amb {{razon_social}} en les seguents arees normatives: {{normativas}}.\n\nAl llarg d'aquest projecte, el nostre equip sota la responsabilitat de {{preceptor}} ha treballat conjuntament amb la seva organitzacio per assolir els objectius definits, sempre amb el maxim rigor i compromes.\n\nAquest document formalitza la conclusio dels treballs i recull el resum del projecte. Quedem a la seva disposicio per a qualsevol consulta relacionada amb els treballs realitzats o per iniciar una nova fase de col·laboracio en el proper exercici.\n\nAgraim enormement la confianca dipositada en CODANOR i esperem continuar col·laborant amb vostes en el futur.\n\nData de tancament: {{fecha_actual}}\n\nSalutacions cordials,\n{{preceptor}}\nCODANOR (JAFA, S.L.)\nwww.codanor.com · info@codanor.com · (+34) 616 947 274`
+    },
+    'ENGLISH': {
+      titulo:  'Project Closure Report — {{nombre_cliente}}',
+      asunto:  'Closure of consulting project {{anyo}} — {{razon_social}}',
+      cuerpo:  `{{nombre_cliente}}\n{{razon_social}}\nVAT: {{nif}}\n\nDear Client,\n\nWe are pleased to inform you of the formal closure of the consulting project for {{anyo}}, developed in collaboration with {{razon_social}} in the following regulatory areas: {{normativas}}.\n\nThroughout this project, our team under the responsibility of {{preceptor}} has worked together with your organisation to achieve the defined objectives, always with the highest rigour and commitment.\n\nThis document formalises the conclusion of the work and contains a project summary. We remain at your disposal for any queries related to the work carried out or to initiate a new phase of collaboration in the coming year.\n\nWe greatly appreciate the trust placed in CODANOR and hope to continue our collaboration in the future.\n\nClosure date: {{fecha_actual}}\n\nKind regards,\n{{preceptor}}\nCODANOR (JAFA, S.L.)\nwww.codanor.com · info@codanor.com · (+34) 616 947 274`
+    },
+    'FRANÇAIS': {
+      titulo:  'Rapport de Cloture de Projet — {{nombre_cliente}}',
+      asunto:  'Cloture du projet de conseil {{anyo}} — {{razon_social}}',
+      cuerpo:  `{{nombre_cliente}}\n{{razon_social}}\nNIF: {{nif}}\n\nCher/Chere Client(e),\n\nNous avons le plaisir de vous informer de la cloture formelle du projet de conseil correspondant a l'exercice {{anyo}}, developpe en collaboration avec {{razon_social}} dans les domaines reglementaires suivants: {{normativas}}.\n\nTout au long de ce projet, notre equipe sous la responsabilite de {{preceptor}} a travaille conjointement avec votre organisation pour atteindre les objectifs definis, toujours avec la plus grande rigueur et le plus grand engagement.\n\nCe document formalise la conclusion des travaux et contient un resume du projet. Nous restons a votre disposition pour toute question relative aux travaux realises ou pour initier une nouvelle phase de collaboration au cours du prochain exercice.\n\nNous vous remercions vivement de la confiance accordee a CODANOR et esperons poursuivre notre collaboration a l'avenir.\n\nDate de cloture: {{fecha_actual}}\n\nCordialement,\n{{preceptor}}\nCODANOR (JAFA, S.L.)\nwww.codanor.com · info@codanor.com · (+34) 616 947 274`
+    }
+  },
+  confidencial: {
+    'ESPAÑOL': {
+      titulo:  'Compromiso Contractual de Confidencialidad — {{nombre_cliente}}',
+      asunto:  'Compromiso de Confidencialidad y No Divulgacion — {{razon_social}}',
+      cuerpo:  `COMPROMISO CONTRACTUAL DE CONFIDENCIALIDAD Y CONFIDENCIALIDAD\nInformacion proporcionada por los clientes a JAFA, S.L. en el marco de proyectos profesionales\n\nREUNIONES\n\nPor un lado, JAFA, S.L., con los datos identificativos contenidos en la correspondiente documentacion contractual o propuesta profesional, debidamente representados por el abajo firmante, en adelante JAFA. Y por otro lado, {{razon_social}}, con NIF {{nif}}, con los datos identificativos contenidos en la correspondiente propuesta, contrato, cesion profesional o hoja de aceptacion, en adelante el CLIENTE.\n\nAmbas partes, reconociendo mutuamente la capacidad legal necesaria, firman este compromiso contractual de confidencialidad y no divulgacion.\n\nELLOS DEMUESTRAN\n\nI. Que el CLIENTE pueda proporcionar a JAFA su propia informacion, confidencial o sensible en ocasion de la preparacion, ejecucion, supervision o mantenimiento de un proyecto profesional. II. Que JAFA pueda necesitar acceso a esta informacion para prestar adecuadamente los servicios encargados. III. Que las partes deseen regular contractualmente las obligaciones de confidencialidad, uso limitado, custodia y proteccion aplicables a esta informacion.\n\nCLAUSULAS\n\n1. Proposito. El proposito de este compromiso es regular las condiciones bajo las cuales JAFA accede, recibe, procesa, utiliza, salvaguarda y protege la informacion proporcionada por el CLIENTE o conocida por JAFA en el marco del proyecto profesional encargado.\n\n2. Informacion confidencial. A efectos de este compromiso, cualquier dato tecnico, organizativo, legal, economico, comercial, operativo, documental, de seguridad, sistema, cliente, proveedor o personal que el CLIENTE proporcione a JAFA o a los que JAFA tenga acceso durante el proyecto, independientemente del medio, formato o medio de comunicacion utilizado, e incluso si no se identifica expresamente como confidencial, siempre que por su naturaleza deba tratarse con reserva, sera considerado confidencial.\n\n3. Obligacion de confidencialidad. JAFA se compromete a mantener la informacion confidencial bajo estricta confidencialidad y a no divulgarla, comunicar, transferirla, publicarla, reproducirla, distribuirla ni ponerla a disposicion de terceros sin la autorizacion previa por escrito del CLIENTE, salvo en los casos previstos en este compromiso o exigidos por la normativa aplicable.\n\n4. Uso limitado de la informacion. JAFA utilizara informacion confidencial exclusivamente para los fines necesarios para la ejecucion del proyecto encargado por el CLIENTE. Cualquier uso fuera del encargo profesional esta expresamente prohibido, incluyendo su uso para fines comerciales propios, competitivos, informativos, educativos, publicitarios o en beneficio de terceros, sin la autorizacion previa por escrito del CLIENTE.\n\n5. Medidas de custodia y proteccion. JAFA adoptara medidas razonables, apropiadas y proporcionadas para preservar la confidencialidad, integridad y disponibilidad de informacion confidencial, incluyendo, cuando corresponda, controles de acceso, custodia adecuada de documentacion, limitacion de acceso, uso seguro de sistemas de almacenamiento y transmision, y acceso restringido solo a personas que necesiten conocer la informacion para el desarrollo del proyecto.\n\n6. Datos personales. Cuando la informacion proporcionada incluya datos personales o permita el acceso a datos personales, JAFA solo los procesara conforme a las instrucciones del CLIENTE, aplicara las medidas de seguridad requeridas y cumplira con la normativa vigente sobre proteccion de datos. Cuando el servicio implique el tratamiento de datos personales en nombre del CLIENTE, las partes formalizaran, cuando corresponda, el acuerdo correspondiente de cesion de procesamiento.\n\n7. Personal, colaboradores y subcontratacion. JAFA ampliara sus obligaciones de confidencialidad a su personal, colaboradores, profesionales o proveedores que participen en el proyecto y que necesiten acceso a informacion confidencial. JAFA no proporcionara informacion confidencial a terceros salvo que sea necesario para la ejecucion del proyecto, que el CLIENTE haya sido informado cuando corresponda y que estas personas esten sujetas a obligaciones de confidencialidad y seguridad equivalentes a las establecidas en este documento.\n\n8. Incidentes de seguridad. JAFA notificara al CLIENTE, sin demora injustificada, cualquier acceso, uso, perdida, alteracion, divulgacion o destruccion no autorizada de informacion confidencial de la que tenga conocimiento, asi como cualquier incidente que pueda comprometer la confidencialidad, integridad o disponibilidad de la informacion, cooperando razonablemente con el CLIENTE para mitigar sus posibles efectos.\n\n9. Exclusiones. Las obligaciones de confidencialidad no se aplicaran a informacion que: a) este en dominio publico sin violacion por parte de JAFA; b) ya fuera legitimamente conocida por JAFA antes de recibirla del CLIENTE; c) se obtenga legalmente de un tercero autorizado; d) se desarrolle de forma independiente sin utilizar informacion confidencial del CLIENTE; o e) debe ser comunicada mediante obligacion legal, orden judicial o administrativa. En este ultimo caso, JAFA informara al CLIENTE con antelacion siempre que sea legalmente posible.\n\n10. Devolucion, destruccion y conservacion. A peticion del CLIENTE o una vez finalizado el proyecto, JAFA devolvera o destruira la informacion confidencial recibida, asi como las copias, extractos o reproducciones generadas, salvo cuando su conservacion sea necesaria por obligacion legal, para demostrar el cumplimiento de las obligaciones profesionales asumidas o para defender derechos legitimos. La informacion retenida seguira estando sujeta a las obligaciones de confidencialidad previstas en este compromiso.\n\n11. Duracion. Las obligaciones de confidencialidad seran exigibles desde el momento en que JAFA reciba o tenga acceso a la informacion y se mantendran durante toda la duracion del proyecto y, tras su finalizacion, siempre que la informacion no se haga publica de manera legitima o no sea expresamente divulgada por el CLIENTE por escrito.\n\n12. Responsabilidad. El incumplimiento de las obligaciones asumidas en este compromiso puede dar lugar a las correspondientes responsabilidades conforme a las normativas aplicables y los acuerdos contractuales firmados entre las partes, incluyendo, cuando corresponda, la obligacion de compensar los danos realmente causados y acreditados.\n\n13. Integracion con la asignacion profesional. Este compromiso forma parte de la relacion contractual entre las partes y se aplicara junto con la propuesta, contrato, presupuesto, hoja de pedidos o cualquier otro documento que regule el proyecto. En caso de contradiccion, prevalecera la regulacion mas protectora de la confidencialidad del CLIENTE, salvo que las partes acuerden expresamente lo contrario por escrito.\n\n14. Ley y jurisdiccion aplicables. Este compromiso estara regulado por la legislacion espanola aplicable. Para cualquier disputa derivada de su interpretacion, cumplimiento o ejecucion, las partes se sometern a los tribunales competentes conforme a las normativas aplicables, salvo que las partes acuerden expresamente otra jurisdiccion valida en el documento contractual principal.\n\nY como prueba de conformidad, las partes firman este compromiso en el lugar y la fecha indicados a continuacion.\n\nPor JAFA, S.L.\nNombre y apellidos: Jaime Fajeda Garcia\nPosicion: ________________________________\nFirma: ________________________________\nFecha: {{fecha_actual}}\n\nPara el CLIENTE\nNombre de la empresa: {{razon_social}}\nRepresentante: ________________________________\nFirma: ________________________________\nFecha: ________________________________`
+    },
+    'CATALÁ': {
+      titulo:  'Compromis Contractual de Confidencialitat — {{nombre_cliente}}',
+      asunto:  'Compromis de Confidencialitat i No Divulgacio — {{razon_social}}',
+      cuerpo:  `COMPROMIS CONTRACTUAL DE CONFIDENCIALITAT I CONFIDENCIALITAT\nInformacio proporcionada pels clients a JAFA, S.L. en el marc de projectes professionals\n\nREUNIONS\n\nD'una banda, JAFA, S.L., amb les dades identificatives contingudes en la corresponent documentacio contractual o proposta professional, degudament representats pel sotasignant, d'ara en endavant JAFA. I de l'altra banda, {{razon_social}}, amb NIF {{nif}}, amb les dades identificatives contingudes en la corresponent proposta, contracte, cessio professional o full d'acceptacio, d'ara en endavant el CLIENT.\n\nAmbdues parts, reconeixent mutuament la capacitat legal necessaria, signen aquest compromis contractual de confidencialitat i no divulgacio.\n\nELLS DEMOSTREN\n\nI. Que el CLIENT pugui proporcionar a JAFA la seva propia informacio, confidencial o sensible en ocasio de la preparacio, execucio, supervisio o manteniment d'un projecte professional. II. Que JAFA pugui necessitar acces a aquesta informacio per prestar adequadament els serveis encarregats. III. Que les parts desitgin regular contractualment les obligacions de confidencialitat, us limitat, custodia i proteccio aplicables a aquesta informacio.\n\nCLAUSULES\n\n1. Proposit. El proposit d'aquest compromis es regular les condicions sota les quals JAFA acced, rep, processa, utilitza, salvaguarda i protegeix la informacio proporcionada pel CLIENT o coneguda per JAFA en el marc del projecte professional encarregat.\n\n2. Informacio confidencial. A efectes d'aquest compromis, qualsevol dada tecnica, organitzativa, legal, economica, comercial, operativa, documental, de seguretat, sistema, client, proveidor o personal que el CLIENT proporcioni a JAFA o als quals JAFA tingui acces durant el projecte, independentment del mitja, format o mitja de comunicacio utilitzat, i fins i tot si no s'identifica expressament com a confidencial, sempre que per la seva naturalesa hagi de tractar-se amb reserva, sera considerada confidencial.\n\n3. Obligacio de confidencialitat. JAFA es compromet a mantenir la informacio confidencial sota estricta confidencialitat i a no divulgar-la, comunicar, transferir-la, publicar-la, reproduir-la, distribuir-la ni posar-la a disposicio de tercers sense l'autorizacio previa per escrit del CLIENT, excepte en els casos previstos en aquest compromis o exigits per la normativa aplicable.\n\n4. Us limitat de la informacio. JAFA utilitzara informacio confidencial exclusivament per als fins necessaris per a l'execucio del projecte encarregat pel CLIENT. Qualsevol us fora de l'encarrec professional esta expressament prohibit, incloent el seu us per a fins comercials propis, competitius, informatius, educatius, publicitaris o en benefici de tercers, sense l'autorizacio previa per escrit del CLIENT.\n\n5. Mesures de custodia i proteccio. JAFA adoptara mesures raonables, apropiades i proporcionades per preservar la confidencialitat, integritat i disponibilitat d'informacio confidencial, incloent, quan correspongui, controls d'acces, custodia adequada de documentacio, limitacio d'acces, us segur de sistemes d'emmagatzematge i transmissio, i acces restringit nomes a persones que necessitin coneixer la informacio per al desenvolupament del projecte.\n\n6. Dades personals. Quan la informacio proporcionada inclogui dades personals o permeti l'acces a dades personals, JAFA nomes les processara conforme a les instruccions del CLIENT, aplicara les mesures de seguretat requerides i cumplira amb la normativa vigent sobre proteccio de dades. Quan el servei impliqui el tractament de dades personals en nom del CLIENT, les parts formalitzaran, quan correspongui, l'acord corresponent de cessio de processament.\n\n7. Personal, col·laboradors i subcontractacio. JAFA ampliara les seves obligacions de confidencialitat al seu personal, col·laboradors, professionals o proveïdors que participin en el projecte i que necessitin acces a informacio confidencial. JAFA no proporcionara informacio confidencial a tercers tret que sigui necessari per a l'execucio del projecte, que el CLIENT hagi estat informat quan correspongui i que aquestes persones estiguin subjectes a obligacions de confidencialitat i seguretat equivalents a les establertes en aquest document.\n\n8. Incidents de seguretat. JAFA notificara al CLIENT, sense demora injustificada, qualsevol acces, us, perdua, alteracio, divulgacio o destruccio no autoritzada d'informacio confidencial de la qual tingui coneixement, aixi com qualsevol incident que pugui comprometre la confidencialitat, integritat o disponibilitat de la informacio, cooperant raonablement amb el CLIENT per mitigar els seus possibles efectes.\n\n9. Exclusions. Les obligacions de confidencialitat no s'aplicaran a informacio que: a) estigui en domini public sense violacio per part de JAFA; b) ja fos legitimament coneguda per JAFA abans de rebre-la del CLIENT; c) s'obtingui legalment d'un tercer autoritzat; d) es desenvolupi de forma independent sense utilitzar informacio confidencial del CLIENT; o e) hagi de ser comunicada mitjancant obligacio legal, ordre judicial o administrativa. En aquest ultim cas, JAFA informara al CLIENT amb antelacio sempre que sigui legalment possible.\n\n10. Devolucio, destruccio i conservacio. A peticio del CLIENT o un cop finalitzat el projecte, JAFA tornara o destruira la informacio confidencial rebuda, aixi com les copies, extractes o reproduccions generades, tret que la seva conservacio sigui necessaria per obligacio legal, per demostrar el compliment de les obligacions professionals assumides o per defensar drets legitims. La informacio retinguda seguira estant subjecta a les obligacions de confidencialitat previstes en aquest compromis.\n\n11. Duracio. Les obligacions de confidencialitat seran exigibles des del moment en que JAFA rebi o tingui acces a la informacio i es mantindran durant tota la durada del projecte i, despres de la seva finalitzacio, sempre que la informacio no es faci publica de manera legitima o no sigui expressament divulgada pel CLIENT per escrit.\n\n12. Responsabilitat. L'incompliment de les obligacions assumides en aquest compromis pot donar lloc a les corresponents responsabilitats conforme a les normatives aplicables i els acords contractuals signats entre les parts, incloent, quan correspongui, l'obligacio de compensar els danys realment causats i acreditats.\n\n13. Integracio amb l'assignacio professional. Aquest compromis forma part de la relacio contractual entre les parts i s'aplicara juntament amb la proposta, contracte, pressupost, full de comandes o qualsevol altre document que reguli el projecte. En cas de contradiccio, prevaleixera la regulacio mes protectora de la confidencialitat del CLIENT, tret que les parts acordin expressament el contrari per escrit.\n\n14. Llei i jurisdiccio aplicables. Aquest compromis estara regulat per la legislacio espanyola aplicable. Per a qualsevol disputa derivada de la seva interpretacio, compliment o execucio, les parts se sotmetran als tribunals competents conforme a les normatives aplicables, tret que les parts acordin expressament una altra jurisdiccio valida en el document contractual principal.\n\nI com a prova de conformitat, les parts signen aquest compromis en el lloc i la data indicats a continuacio.\n\nPer JAFA, S.L.\nNom i cognoms: Jaime Fajeda Garcia\nPosicio: ________________________________\nFirma: ________________________________\nData: {{fecha_actual}}\n\nPer al CLIENT\nNom de l'empresa: {{razon_social}}\nRepresentant: ________________________________\nFirma: ________________________________\nData: ________________________________`
+    },
+    'ENGLISH': {
+      titulo:  'Contractual Confidentiality Commitment — {{nombre_cliente}}',
+      asunto:  'Confidentiality and Non-Disclosure Commitment — {{razon_social}}',
+      cuerpo:  `CONTRACTUAL COMMITMENT OF CONFIDENTIALITY AND NON-DISCLOSURE\nInformation provided by clients to JAFA, S.L. within the framework of professional projects\n\nPARTIES\n\nOn one hand, JAFA, S.L., with identifying details contained in the corresponding contractual documentation or professional proposal, duly represented by the undersigned, hereinafter JAFA. And on the other hand, {{razon_social}}, VAT {{nif}}, with identifying details contained in the corresponding proposal, contract, professional assignment or acceptance form, hereinafter the CLIENT.\n\nBoth parties, mutually acknowledging the necessary legal capacity, sign this contractual commitment of confidentiality and non-disclosure.\n\nRECITALS\n\nI. That the CLIENT may provide JAFA with its own information, confidential or sensitive, in connection with the preparation, execution, supervision or maintenance of a professional project. II. That JAFA may need access to this information to adequately provide the contracted services. III. That the parties wish to contractually regulate the obligations of confidentiality, limited use, custody and protection applicable to this information.\n\nCLAUSES\n\n1. Purpose. The purpose of this commitment is to regulate the conditions under which JAFA accesses, receives, processes, uses, safeguards and protects the information provided by the CLIENT or known to JAFA within the framework of the professional project commissioned.\n\n2. Confidential information. For the purposes of this commitment, any technical, organisational, legal, economic, commercial, operational, documentary, security, system, customer, supplier or personal data that the CLIENT provides to JAFA or to which JAFA has access during the project, regardless of the medium, format or means of communication used, and even if not expressly identified as confidential, provided that by its nature it must be treated with discretion, shall be considered confidential.\n\n3. Confidentiality obligation. JAFA undertakes to keep confidential information under strict confidentiality and not to disclose, communicate, transfer, publish, reproduce, distribute or make it available to third parties without the prior written authorisation of the CLIENT, except in the cases provided for in this commitment or required by applicable regulations.\n\n4. Limited use of information. JAFA will use confidential information exclusively for the purposes necessary for the execution of the project commissioned by the CLIENT. Any use outside the professional assignment is expressly prohibited, including its use for own commercial, competitive, informational, educational, advertising purposes or for the benefit of third parties, without the prior written authorisation of the CLIENT.\n\n5. Custody and protection measures. JAFA will adopt reasonable, appropriate and proportionate measures to preserve the confidentiality, integrity and availability of confidential information, including, where applicable, access controls, proper custody of documentation, access limitation, secure use of storage and transmission systems, and restricted access only to persons who need to know the information for the development of the project.\n\n6. Personal data. When the information provided includes personal data or allows access to personal data, JAFA will only process it in accordance with the CLIENT's instructions, will apply the required security measures and will comply with current data protection regulations. When the service involves the processing of personal data on behalf of the CLIENT, the parties will formalise, where appropriate, the corresponding data processing agreement.\n\n7. Staff, collaborators and subcontracting. JAFA will extend its confidentiality obligations to its staff, collaborators, professionals or suppliers who participate in the project and who need access to confidential information. JAFA will not provide confidential information to third parties unless it is necessary for the execution of the project, the CLIENT has been informed where appropriate, and these persons are subject to confidentiality and security obligations equivalent to those established in this document.\n\n8. Security incidents. JAFA will notify the CLIENT, without undue delay, of any unauthorised access, use, loss, alteration, disclosure or destruction of confidential information of which it becomes aware, as well as any incident that may compromise the confidentiality, integrity or availability of the information, cooperating reasonably with the CLIENT to mitigate its possible effects.\n\n9. Exclusions. Confidentiality obligations shall not apply to information that: a) is in the public domain without violation by JAFA; b) was already legitimately known to JAFA before receiving it from the CLIENT; c) is legally obtained from an authorised third party; d) is independently developed without using confidential information from the CLIENT; or e) must be communicated by legal obligation, judicial or administrative order. In this last case, JAFA will inform the CLIENT in advance whenever legally possible.\n\n10. Return, destruction and retention. At the CLIENT's request or once the project has ended, JAFA will return or destroy the confidential information received, as well as the copies, extracts or reproductions generated, except when its retention is necessary by legal obligation, to demonstrate compliance with the professional obligations undertaken or to defend legitimate rights. Retained information will continue to be subject to the confidentiality obligations set out in this commitment.\n\n11. Duration. Confidentiality obligations shall be enforceable from the moment JAFA receives or has access to the information and shall be maintained throughout the duration of the project and, after its completion, as long as the information is not made public in a legitimate manner or is not expressly disclosed by the CLIENT in writing.\n\n12. Liability. Breach of the obligations assumed in this commitment may give rise to corresponding liabilities under applicable regulations and contractual agreements signed between the parties, including, where appropriate, the obligation to compensate for damages actually caused and proven.\n\n13. Integration with the professional assignment. This commitment forms part of the contractual relationship between the parties and shall apply together with the proposal, contract, budget, order form or any other document governing the project. In case of contradiction, the regulation most protective of the CLIENT's confidentiality shall prevail, unless the parties expressly agree otherwise in writing.\n\n14. Applicable law and jurisdiction. This commitment shall be governed by applicable Spanish law. For any dispute arising from its interpretation, compliance or execution, the parties shall submit to the competent courts in accordance with applicable regulations, unless the parties expressly agree on another valid jurisdiction in the main contractual document.\n\nAs proof of conformity, the parties sign this commitment at the place and date indicated below.\n\nFor JAFA, S.L.\nFull name: Jaime Fajeda Garcia\nPosition: ________________________________\nSignature: ________________________________\nDate: {{fecha_actual}}\n\nFor the CLIENT\nCompany name: {{razon_social}}\nRepresentative: ________________________________\nSignature: ________________________________\nDate: ________________________________`
+    },
+    'FRANÇAIS': {
+      titulo:  'Engagement Contractuel de Confidentialite — {{nombre_cliente}}',
+      asunto:  'Engagement de Confidentialite et Non-Divulgation — {{razon_social}}',
+      cuerpo:  `ENGAGEMENT CONTRACTUEL DE CONFIDENTIALITE ET DE NON-DIVULGATION\nInformations fournies par les clients a JAFA, S.L. dans le cadre de projets professionnels\n\nPARTIES\n\nD'une part, JAFA, S.L., avec les donnees identificatives contenues dans la documentation contractuelle ou la proposition professionnelle correspondante, dument representee par le soussigne, ci-apres JAFA. Et d'autre part, {{razon_social}}, NIF {{nif}}, avec les donnees identificatives contenues dans la proposition, le contrat, la cession professionnelle ou le bon d'acceptation correspondant, ci-apres le CLIENT.\n\nLes deux parties, se reconnaissant mutuellement la capacite juridique necessaire, signent le present engagement contractuel de confidentialite et de non-divulgation.\n\nEXPOSE\n\nI. Que le CLIENT puisse fournir a JAFA ses propres informations, confidentielles ou sensibles, a l'occasion de la preparation, de l'execution, de la supervision ou de la maintenance d'un projet professionnel. II. Que JAFA puisse avoir besoin d'acceder a ces informations pour fournir adequatement les services commandes. III. Que les parties souhaitent regler contractuellement les obligations de confidentialite, d'utilisation limitee, de garde et de protection applicables a ces informations.\n\nCLAUSES\n\n1. Objet. L'objet du present engagement est de reguler les conditions dans lesquelles JAFA accede, recoit, traite, utilise, sauvegarde et protege les informations fournies par le CLIENT ou connues de JAFA dans le cadre du projet professionnel commande.\n\n2. Informations confidentielles. Aux fins du present engagement, toute donnee technique, organisationnelle, juridique, economique, commerciale, operationnelle, documentaire, de securite, systeme, client, fournisseur ou personnelle que le CLIENT fournit a JAFA ou auxquelles JAFA a acces pendant le projet, independamment du support, du format ou du moyen de communication utilise, et meme si elle n'est pas expressement identifiee comme confidentielle, a condition que sa nature exige qu'elle soit traitee avec discrecion, sera consideree confidentielle.\n\n3. Obligation de confidentialite. JAFA s'engage a maintenir les informations confidentielles sous stricte confidentialite et a ne pas les divulguer, communiquer, transferer, publier, reproduire, distribuer ni les mettre a la disposition de tiers sans l'autorisation prealable ecrite du CLIENT, sauf dans les cas prevus dans le present engagement ou exiges par la reglementation applicable.\n\n4. Utilisation limitee des informations. JAFA utilisera les informations confidentielles exclusivement aux fins necessaires a l'execution du projet commande par le CLIENT. Toute utilisation en dehors de la mission professionnelle est expressement interdite, y compris son utilisation a des fins commerciales propres, concurrentielles, informatives, educatives, publicitaires ou au profit de tiers, sans l'autorisation prealable ecrite du CLIENT.\n\n5. Mesures de garde et de protection. JAFA adoptera des mesures raisonnables, appropriees et proportionnees pour preserver la confidentialite, l'integrite et la disponibilite des informations confidentielles, incluant, le cas echeant, des controles d'acces, une garde adequate de la documentation, une limitation d'acces, une utilisation securisee des systemes de stockage et de transmission, et un acces restreint aux seules personnes ayant besoin de connaitre les informations pour le developpement du projet.\n\n6. Donnees personnelles. Lorsque les informations fournies incluent des donnees personnelles ou permettent l'acces a des donnees personnelles, JAFA ne les traitera que conformement aux instructions du CLIENT, appliquera les mesures de securite requises et respectera la reglementation en vigueur sur la protection des donnees. Lorsque le service implique le traitement de donnees personnelles pour le compte du CLIENT, les parties formaliseront, le cas echeant, l'accord de traitement des donnees correspondant.\n\n7. Personnel, collaborateurs et sous-traitance. JAFA etendra ses obligations de confidentialite a son personnel, collaborateurs, professionnels ou fournisseurs participant au projet et ayant besoin d'acceder aux informations confidentielles. JAFA ne fournira pas d'informations confidentielles a des tiers sauf si cela est necessaire a l'execution du projet, que le CLIENT en a ete informe le cas echeant, et que ces personnes sont soumises a des obligations de confidentialite et de securite equivalentes a celles etablies dans le present document.\n\n8. Incidents de securite. JAFA notifiera au CLIENT, sans retard injustifie, tout acces, utilisation, perte, alteration, divulgation ou destruction non autorises d'informations confidentielles dont il aurait connaissance, ainsi que tout incident pouvant compromettre la confidentialite, l'integrite ou la disponibilite des informations, en cooperant raisonnablement avec le CLIENT pour en attenuer les effets possibles.\n\n9. Exclusions. Les obligations de confidentialite ne s'appliqueront pas aux informations qui: a) sont dans le domaine public sans violation de la part de JAFA; b) etaient deja legitimement connues de JAFA avant de les recevoir du CLIENT; c) sont legalement obtenues d'un tiers autorise; d) sont developpees de maniere independante sans utiliser d'informations confidentielles du CLIENT; ou e) doivent etre communiquees par obligation legale, ordonnance judiciaire ou administrative. Dans ce dernier cas, JAFA informera le CLIENT a l'avance dans la mesure ou cela est legalement possible.\n\n10. Restitution, destruction et conservation. A la demande du CLIENT ou une fois le projet termine, JAFA restituera ou detruira les informations confidentielles recues, ainsi que les copies, extraits ou reproductions generes, sauf lorsque leur conservation est necessaire par obligation legale, pour demontrer le respect des obligations professionnelles assumees ou pour defendre des droits legitimes. Les informations conservees resteront soumises aux obligations de confidentialite prevues dans le present engagement.\n\n11. Duree. Les obligations de confidentialite seront exigibles des le moment ou JAFA recoit ou a acces aux informations et seront maintenues pendant toute la duree du projet et, apres son achevement, tant que les informations ne sont pas rendues publiques de maniere legitime ou ne sont pas expressement divulguees par le CLIENT par ecrit.\n\n12. Responsabilite. Le non-respect des obligations assumees dans le present engagement peut entrainer les responsabilites correspondantes en vertu des reglementations applicables et des accords contractuels signes entre les parties, incluant, le cas echeant, l'obligation de compenser les dommages reellement causes et prouves.\n\n13. Integration avec la mission professionnelle. Le present engagement fait partie de la relation contractuelle entre les parties et s'appliquera conjointement avec la proposition, le contrat, le budget, le bon de commande ou tout autre document regissant le projet. En cas de contradiction, la reglementation la plus protectrice de la confidentialite du CLIENT prevaudra, sauf si les parties en conviennent expressement autrement par ecrit.\n\n14. Loi et juridiction applicables. Le present engagement sera regi par la legislation espagnole applicable. Pour tout litige decoulant de son interpretation, de son respect ou de son execution, les parties se soumettront aux tribunaux competents conformement aux reglementations applicables, sauf si les parties conviennent expressement d'une autre juridiction valide dans le document contractuel principal.\n\nEt comme preuve de conformite, les parties signent le present engagement au lieu et a la date indiques ci-dessous.\n\nPour JAFA, S.L.\nNom et prenoms: Jaime Fajeda Garcia\nPoste: ________________________________\nSignature: ________________________________\nDate: {{fecha_actual}}\n\nPour le CLIENT\nNom de l'entreprise: {{razon_social}}\nRepresentant: ________________________________\nSignature: ________________________________\nDate: ________________________________`
+    }
+  }
+};
+
+// S37 - Variables disponibles en plantillas Word (para el panel de chips)
+const WORD_VAR_DEFS = [
+  { key: 'nombre_cliente',  desc: 'Nombre comercial del cliente' },
+  { key: 'razon_social',    desc: 'Razon social / empresa' },
+  { key: 'nif',             desc: 'NIF / CIF del cliente' },
+  { key: 'normativas',      desc: 'Normativas del proyecto activo' },
+  { key: 'fecha_actual',    desc: 'Fecha de hoy (dd/mm/aaaa)' },
+  { key: 'anyo',            desc: 'Anno del proyecto activo' },
+  { key: 'preceptor',       desc: 'Consultor CODANOR responsable' },
+  { key: 'fecha_reunion',   desc: 'Fecha de la reunion (completar en Word)' },
+  { key: 'hora_reunion',    desc: 'Hora de la reunion (completar en Word)' },
+  { key: 'lugar_reunion',   desc: 'Lugar / enlace Teams (completar en Word)' },
+  // S38 - Variables especificas de Propuesta Tecnica
+  { key: 'contacto_atencion',    desc: 'Persona de contacto del cliente (A la atencion de)' },
+  { key: 'numero_oferta',        desc: 'Numero de oferta autogenerado (PROP-anyo-num)' },
+  { key: 'duracion_meses',       desc: 'Duracion estimada del proyecto en meses' },
+  { key: 'jornadas_implantacion',      desc: 'Jornadas de implantacion (Propuesta Tecnica)' },
+  { key: 'importe_implantacion',       desc: 'Importe de implantacion en EUR' },
+  { key: 'jornadas_audit_int',         desc: 'Jornadas de auditoria interna' },
+  { key: 'importe_audit_int',          desc: 'Importe de auditoria interna en EUR' },
+  { key: 'jornadas_audit_cert',        desc: 'Jornadas de soporte auditoria certificacion' },
+  { key: 'importe_audit_cert',         desc: 'Importe de soporte auditoria certificacion en EUR' },
+  { key: 'jornadas_totales',           desc: 'Suma de jornadas de los 3 conceptos' },
+  // S39 - Variables especificas del Certificado de Ejecucion
+  { key: 'direccion_completa',    desc: 'Direccion completa del cliente (calle, CP, poblacion, provincia)' },
+  { key: 'normativa_certificado', desc: 'Normativa a certificar + nivel si es ENS (se elige al generar)' }
+];
+
 // Lead tracking (CRM for pending clients)
 const LEAD_STATUSES = {'':'Sin estado','primer_contacto':'Primer contacto','propuesta_enviada':'Propuesta enviada','en_negociacion':'En negociación','follow_up':'Follow-up pendiente','perdido':'Perdido'};
 const LEAD_BADGES = {'primer_contacto':{text:'1er',color:'#85c1e9'},'propuesta_enviada':{text:'PRO',color:'#00b4d8'},'en_negociacion':{text:'NEG',color:'#f39c12'},'follow_up':{text:'FUP',color:'#f1c40f'}};
@@ -2273,11 +2742,12 @@ async function _apiFetch(method, path, body) {
 
 // Carga todos los datos del servidor y reconstruye appData en memoria
 async function loadDataFromServer() {
-  const [clientsRes, projectsRes, sessionsRes, yearRes] = await Promise.all([
+  const [clientsRes, projectsRes, sessionsRes, yearRes, wtRes] = await Promise.all([
     _apiFetch('GET', '/clients'),
     _apiFetch('GET', '/projects'),
     _apiFetch('GET', '/sessions'),
-    _apiFetch('GET', '/settings/active_year')
+    _apiFetch('GET', '/settings/active_year'),
+    _apiFetch('GET', '/settings/word_templates').catch(() => ({ ok: false, data: null }))
   ]);
   if (!clientsRes.ok || !projectsRes.ok || !sessionsRes.ok) {
     throw new Error('Respuesta inválida del servidor');
@@ -2286,6 +2756,12 @@ async function loadDataFromServer() {
   const clients  = clientsRes.data  || [];
   const projects = projectsRes.data || [];
   const sessions = sessionsRes.data || [];
+
+  // S37 - Cargar plantillas Word desde el servidor (si existen)
+  let wordTemplates = null;
+  if (wtRes.ok && wtRes.data?.value) {
+    try { wordTemplates = JSON.parse(wtRes.data.value); } catch(e) {}
+  }
 
   // Calcular nextIds desde los datos reales
   const maxCid = clients.reduce((m, c) => Math.max(m, Number(c.id) || 0), 999);
@@ -2298,7 +2774,8 @@ async function loadDataFromServer() {
     projects,
     sessions,
     nextClientId:  maxCid + 1,
-    nextProjectId: maxPid + 1
+    nextProjectId: maxPid + 1,
+    wordTemplates: wordTemplates || _defaultWordTemplates()
   };
 
   // S25 - Sanear proyectos con phases vacío
@@ -2307,6 +2784,14 @@ async function loadDataFromServer() {
     if (!Array.isArray(p.phases) || p.phases.length === 0) {
       p.phases = ['consultoria'];
       _phasesFixed = true;
+    }
+    // S38 - Init defensivo de propuestaEconomica en proyectos antiguos (no se persiste hasta guardar)
+    if (!p.propuestaEconomica || typeof p.propuestaEconomica !== 'object') {
+      p.propuestaEconomica = {
+        implantacion: { jornadas: 0, importe: 0 },
+        auditInterna: { jornadas: 0, importe: 0 },
+        auditCert:    { jornadas: 0, importe: 0 }
+      };
     }
   });
   if (_phasesFixed) {
@@ -2345,6 +2830,28 @@ async function _syncSession(session) {
   try {
     await _apiFetch('POST', '/sessions', session);
   } catch(e) { console.warn('[Store] syncSession fallo:', e); }
+}
+
+// S37 - Sincroniza plantillas Word con el servidor
+async function _syncWordTemplates() {
+  if (!_serverAvailable) return;
+  try {
+    await _apiFetch('POST', '/settings/word_templates',
+      { value: JSON.stringify(appData.wordTemplates || _defaultWordTemplates()) });
+  } catch(e) { console.warn('[Store] syncWordTemplates fallo:', e); }
+}
+
+// S37 - Genera una copia profunda de WORD_TEMPLATES_DEFAULT (valores de partida)
+function _defaultWordTemplates() {
+  const out = {};
+  for (const tipo of Object.keys(WORD_TEMPLATE_TYPES)) {
+    out[tipo] = {};
+    for (const lang of ['ESPAÑOL','CATALÁ','ENGLISH','FRANÇAIS']) {
+      const src = WORD_TEMPLATES_DEFAULT[tipo]?.[lang] || { titulo:'', asunto:'', cuerpo:'' };
+      out[tipo][lang] = { titulo: src.titulo, asunto: src.asunto, cuerpo: src.cuerpo };
+    }
+  }
+  return out;
 }
 
 // Elimina una sesión del servidor
@@ -2474,7 +2981,19 @@ function loadData() {
       p.phases = ['consultoria'];
       _phasesFixed = true;
     }
+    // S38 - Init defensivo de propuestaEconomica en proyectos antiguos
+    if (!p.propuestaEconomica || typeof p.propuestaEconomica !== 'object') {
+      p.propuestaEconomica = {
+        implantacion: { jornadas: 0, importe: 0 },
+        auditInterna: { jornadas: 0, importe: 0 },
+        auditCert:    { jornadas: 0, importe: 0 }
+      };
+    }
   });
+  // S37 - Init wordTemplates si no existe en localStorage
+  if (!appData.wordTemplates || typeof appData.wordTemplates !== 'object') {
+    appData.wordTemplates = _defaultWordTemplates();
+  }
   if (_phasesFixed) saveData();
 }
 
@@ -3351,6 +3870,20 @@ function handleImport(event) {
         jornadas: typeof p.jornadas === 'number' ? p.jornadas : 0,
         costJornada: typeof p.costJornada === 'number' ? p.costJornada : 400,
         vendido: typeof p.vendido === 'number' ? p.vendido : 0,
+        // S38 - Desglose economico para Propuesta Tecnica
+        propuestaEconomica: (function(pe) {
+          function part(o) {
+            return {
+              jornadas: (o && typeof o.jornadas === 'number') ? o.jornadas : 0,
+              importe:  (o && typeof o.importe === 'number')  ? o.importe  : 0
+            };
+          }
+          return {
+            implantacion: part(pe && pe.implantacion),
+            auditInterna: part(pe && pe.auditInterna),
+            auditCert:    part(pe && pe.auditCert)
+          };
+        })(p.propuestaEconomica),
         notes: String(p.notes || '').substring(0, 2000)
       }));
 
@@ -3375,6 +3908,28 @@ function handleImport(event) {
       data.year = typeof data.year === 'number' ? data.year : new Date().getFullYear();
       data.nextClientId = typeof data.nextClientId === 'number' ? data.nextClientId : 1000;
       data.nextProjectId = typeof data.nextProjectId === 'number' ? data.nextProjectId : 5000;
+      // S37 - Preservar plantillas Word si existen en el JSON importado
+      if (data.wordTemplates && typeof data.wordTemplates === 'object') {
+        // Mantener solo tipos y campos conocidos, rellenar gaps con defaults
+        const sanitized = _defaultWordTemplates();
+        for (const tipo of Object.keys(WORD_TEMPLATE_TYPES)) {
+          if (data.wordTemplates[tipo] && typeof data.wordTemplates[tipo] === 'object') {
+            for (const lang of ['ESPAÑOL','CATALÁ','ENGLISH','FRANÇAIS']) {
+              const src = data.wordTemplates[tipo][lang];
+              if (src && typeof src === 'object') {
+                sanitized[tipo][lang] = {
+                  titulo: String(src.titulo || '').substring(0, 500),
+                  asunto: String(src.asunto || '').substring(0, 500),
+                  cuerpo: String(src.cuerpo || '').substring(0, 50000)
+                };
+              }
+            }
+          }
+        }
+        data.wordTemplates = sanitized;
+      } else {
+        data.wordTemplates = _defaultWordTemplates();
+      }
 
       // S32 - Volcar binarios del JSON a IndexedDB + cache, y vaciarlos del objeto
       // para que NO ocupen localStorage. Primero limpiar el store anterior.
@@ -3405,6 +3960,8 @@ function handleImport(event) {
       appData = data;
       saveData();
       refreshAll();
+      // S37 - Sincronizar plantillas Word con el servidor tras import
+      _syncWordTemplates();
 
       // S35 - Sincronizar con el servidor si está disponible
       // Rehidratar los binarios desde la cache para el migrate endpoint
@@ -4263,7 +4820,7 @@ function buildDOCX(bodyContent, opts) {
     const logoCell = `<w:tc><w:tcPr><w:tcW w:w="1800" w:type="dxa"/>`+
       `<w:tcBorders><w:bottom w:val="single" w:sz="12" w:color="00B4D8"/></w:tcBorders>`+
       `<w:vAlign w:val="center"/></w:tcPr>`+
-      `<w:p><w:pPr><w:jc w:val="left"/></w:pPr>${imgInline('rId4', cxHdr, cyHdr, 'CODANOR')}</w:p></w:tc>`;
+      `<w:p><w:pPr><w:jc w:val="left"/></w:pPr>${imgInline('rId1', cxHdr, cyHdr, 'CODANOR')}</w:p></w:tc>`;
     const titleCell = `<w:tc><w:tcPr><w:tcW w:w="0" w:type="auto"/>`+
       `<w:tcBorders><w:bottom w:val="single" w:sz="12" w:color="00B4D8"/></w:tcBorders>`+
       `<w:vAlign w:val="center"/></w:tcPr>`+
@@ -4372,13 +4929,21 @@ function buildDOCX(bodyContent, opts) {
   if(o.withCoverPage){
     wordRelsInner += `<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image1.png"/>`;
   }
-  if(o.withHeaderFooter){
-    wordRelsInner += `<Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image2.png"/>`;
-  }
   const wordRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
   ${wordRelsInner}
 </Relationships>`;
+
+  // ---- word/_rels/header1.xml.rels ----
+  // El logo de cabecera se declara en el espacio de relaciones propio del header
+  // usando rId1 (relativo a header1.xml, independiente de document.xml.rels)
+  let header1RelsXml = '';
+  if(o.withHeaderFooter){
+    header1RelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/image2.png"/>
+</Relationships>`;
+  }
 
   // ---- ZIP builder (idéntico al actual) ----
   const encoder = new TextEncoder();
@@ -4470,6 +5035,7 @@ function buildDOCX(bodyContent, opts) {
     {name: 'word/document.xml',   content: documentXml}
   ];
   if(o.withHeaderFooter) zipFiles.push({name:'word/header1.xml', content: header1Xml});
+  if(o.withHeaderFooter) zipFiles.push({name:'word/_rels/header1.xml.rels', content: header1RelsXml});
   if(o.withHeaderFooter) zipFiles.push({name:'word/footer1.xml', content: footer1Xml});
   if(o.withCoverPage)    zipFiles.push({name:'word/media/image1.png', content: b64ToBytes(o.logoPortadaB64)});
   if(o.withHeaderFooter) zipFiles.push({name:'word/media/image2.png', content: b64ToBytes(o.logoCabeceraB64)});
@@ -5779,6 +6345,12 @@ function renewProject(projectId) {
     jornadas: 0,
     costJornada: old.costJornada,
     vendido: 0,
+    // S38 - Desglose economico para Propuesta Tecnica: se resetea, requiere cifras nuevas cada anyo
+    propuestaEconomica: {
+      implantacion: { jornadas: 0, importe: 0 },
+      auditInterna: { jornadas: 0, importe: 0 },
+      auditCert:    { jornadas: 0, importe: 0 }
+    },
     notes: ''
   };
   appData.projects.push(newProj);
@@ -5875,6 +6447,7 @@ function showView(viewName) {
   if (viewName === 'economic') renderEconomic();
   if (viewName === 'norms') renderNormsView();
   if (viewName === 'history') renderHistory();
+  if (viewName === 'templates') renderTemplatesView();
 }
 
 function applyFilters() {
@@ -7011,6 +7584,11 @@ function openClientModal(clientId) {
     window._leadHistoryTemp = [];
   }
 
+  // S39 - Reset selector de tipo de documento y opciones de Certificado de Ejecucion
+  const docTipoSel = document.getElementById('fClientDocTipo');
+  if (docTipoSel) docTipoSel.value = 'propuesta';
+  if (typeof onClientDocTipoChange === 'function') onClientDocTipoChange();
+
   modal.classList.add('show');
 }
 
@@ -7263,6 +7841,14 @@ function openProjectModal(projectId) {
     document.getElementById('fPJornadas').value = p.jornadas || 0;
     document.getElementById('fPVendido').value = p.vendido || 0;
     document.getElementById('fPCostJornada').value = p.costJornada || 400;
+    // S38 - Desglose economico para Propuesta Tecnica
+    const propEco = p.propuestaEconomica || {};
+    document.getElementById('fPPropJornImpl').value = propEco.implantacion?.jornadas || 0;
+    document.getElementById('fPPropImporteImpl').value = propEco.implantacion?.importe || 0;
+    document.getElementById('fPPropJornAuditInt').value = propEco.auditInterna?.jornadas || 0;
+    document.getElementById('fPPropImporteAuditInt').value = propEco.auditInterna?.importe || 0;
+    document.getElementById('fPPropJornAuditCert').value = propEco.auditCert?.jornadas || 0;
+    document.getElementById('fPPropImporteAuditCert').value = propEco.auditCert?.importe || 0;
     document.getElementById('fPCloseDate').value = p.closeDate || '';
     document.getElementById('fPCloseReason').value = p.closeReason || 'completado';
     document.getElementById('fPNotes').value = p.notes || '';
@@ -7291,6 +7877,13 @@ function openProjectModal(projectId) {
     document.getElementById('fPJornadas').value = 0;
     document.getElementById('fPVendido').value = 0;
     document.getElementById('fPCostJornada').value = 400;
+    // S38 - Desglose economico para Propuesta Tecnica (reset)
+    document.getElementById('fPPropJornImpl').value = 0;
+    document.getElementById('fPPropImporteImpl').value = 0;
+    document.getElementById('fPPropJornAuditInt').value = 0;
+    document.getElementById('fPPropImporteAuditInt').value = 0;
+    document.getElementById('fPPropJornAuditCert').value = 0;
+    document.getElementById('fPPropImporteAuditCert').value = 0;
     document.getElementById('fPCloseDate').value = '';
     document.getElementById('fPCloseReason').value = 'completado';
     document.getElementById('fPNotes').value = '';
@@ -8026,6 +8619,21 @@ function saveProject() {
     jornadas: parseFloat(document.getElementById('fPJornadas').value) || 0,
     vendido: parseFloat(document.getElementById('fPVendido').value) || 0,
     costJornada: parseFloat(document.getElementById('fPCostJornada').value) || 400,
+    // S38 - Desglose economico para Propuesta Tecnica
+    propuestaEconomica: {
+      implantacion: {
+        jornadas: parseFloat(document.getElementById('fPPropJornImpl').value) || 0,
+        importe:  parseFloat(document.getElementById('fPPropImporteImpl').value) || 0
+      },
+      auditInterna: {
+        jornadas: parseFloat(document.getElementById('fPPropJornAuditInt').value) || 0,
+        importe:  parseFloat(document.getElementById('fPPropImporteAuditInt').value) || 0
+      },
+      auditCert: {
+        jornadas: parseFloat(document.getElementById('fPPropJornAuditCert').value) || 0,
+        importe:  parseFloat(document.getElementById('fPPropImporteAuditCert').value) || 0
+      }
+    },
     notes: document.getElementById('fPNotes').value.trim()
   };
 
@@ -8538,6 +9146,689 @@ async function restoreBackup(filename) {
   } catch(e) {
     alert('Error al restaurar: ' + e.message);
   }
+}
+
+// ====================================================================
+// S37 - TEMPLATES VIEW
+// Gestion de plantillas Word personalizables por tipo e idioma.
+// Variables {{x}} se sustituyen con datos del cliente/proyecto al generar.
+// ====================================================================
+
+// Estado interno de la vista de plantillas
+let _wtCurrentType = 'propuesta';
+let _wtCurrentLang = 'ESPAÑOL';
+let _wtDirty = false; // cambios sin guardar
+
+function renderTemplatesView() {
+  _renderWtTypeTabs();
+  _renderWtLangTabs();
+  _renderWtVarChips();
+  _loadWtEditor();
+  _updateWtStatusBar();
+}
+
+function _renderWtTypeTabs() {
+  const container = document.getElementById('wtTypeTabs');
+  if (!container) return;
+  container.innerHTML = Object.entries(WORD_TEMPLATE_TYPES).map(([key, meta]) =>
+    `<button class="wt-tab${_wtCurrentType === key ? ' active' : ''}"
+      onclick="_wtSwitchType('${key}')">${meta.label}</button>`
+  ).join('');
+}
+
+function _renderWtLangTabs() {
+  const container = document.getElementById('wtLangTabs');
+  if (!container) return;
+  const langs = ['ESPAÑOL','CATALÁ','ENGLISH','FRANÇAIS'];
+  container.innerHTML = langs.map(lang =>
+    `<button class="wt-tab wt-lang-tab${_wtCurrentLang === lang ? ' active' : ''}"
+      onclick="_wtSwitchLang('${lang}')">${lang}</button>`
+  ).join('');
+}
+
+function _renderWtVarChips() {
+  const container = document.getElementById('wtVarChips');
+  if (!container) return;
+  container.innerHTML = WORD_VAR_DEFS.map(v =>
+    `<span class="wt-var-chip" onclick="_wtInsertVar('${v.key}')" title="${escHtml(v.desc)}">{{${v.key}}}</span>`
+  ).join('');
+}
+
+function _loadWtEditor() {
+  const tpl = (appData.wordTemplates || {})[_wtCurrentType]?.[_wtCurrentLang]
+    || WORD_TEMPLATES_DEFAULT[_wtCurrentType]?.[_wtCurrentLang]
+    || { titulo: '', asunto: '', cuerpo: '' };
+  const t = document.getElementById('wtTitulo');
+  const a = document.getElementById('wtAsunto');
+  const c = document.getElementById('wtCuerpo');
+  if (t) t.value = tpl.titulo || '';
+  if (a) a.value = tpl.asunto || '';
+  if (c) c.value = tpl.cuerpo || '';
+  _wtDirty = false;
+  // Marcar dirty al editar
+  [t, a, c].forEach(el => { if (el) el.oninput = () => { _wtDirty = true; _updateWtStatusBar(); }; });
+}
+
+function _updateWtStatusBar() {
+  const bar = document.getElementById('wtStatusBar');
+  if (!bar) return;
+  const meta = WORD_TEMPLATE_TYPES[_wtCurrentType];
+  bar.textContent = _wtDirty
+    ? '* Cambios sin guardar — pulsa "Guardar plantillas" para conservarlos.'
+    : `Plantilla: ${meta ? meta.label : _wtCurrentType} · Idioma: ${_wtCurrentLang} · Guardada`;
+}
+
+function _wtSwitchType(tipo) {
+  if (_wtDirty) _saveCurrentWtSlot(); // auto-guardar al cambiar
+  _wtCurrentType = tipo;
+  renderTemplatesView();
+}
+
+function _wtSwitchLang(lang) {
+  if (_wtDirty) _saveCurrentWtSlot(); // auto-guardar al cambiar
+  _wtCurrentLang = lang;
+  renderTemplatesView();
+}
+
+// Guarda el slot actual en memoria (sin persistir aun)
+function _saveCurrentWtSlot() {
+  if (!appData.wordTemplates) appData.wordTemplates = _defaultWordTemplates();
+  if (!appData.wordTemplates[_wtCurrentType]) appData.wordTemplates[_wtCurrentType] = {};
+  appData.wordTemplates[_wtCurrentType][_wtCurrentLang] = {
+    titulo: (document.getElementById('wtTitulo') || {}).value || '',
+    asunto: (document.getElementById('wtAsunto') || {}).value || '',
+    cuerpo: (document.getElementById('wtCuerpo') || {}).value || ''
+  };
+  _wtDirty = false;
+}
+
+// Guarda TODAS las plantillas (el slot actual + lo ya guardado) en localStorage + servidor
+function saveWordTemplates() {
+  _saveCurrentWtSlot();
+  saveData();
+  _syncWordTemplates();
+  _updateWtStatusBar();
+  showToast('Plantillas guardadas correctamente');
+}
+
+// Restaura el slot actual (o todos) desde los defaults
+function restoreDefaultWordTemplates() {
+  const meta = WORD_TEMPLATE_TYPES[_wtCurrentType];
+  const tipoLabel = meta ? meta.label : _wtCurrentType;
+  const choice = confirm(
+    `¿Restaurar solo la plantilla "${tipoLabel}" en idioma ${_wtCurrentLang}?\n\n` +
+    `Pulsa "Aceptar" para restaurar solo este tipo+idioma.\n` +
+    `Pulsa "Cancelar" para no hacer nada.`
+  );
+  if (!choice) return;
+  if (!appData.wordTemplates) appData.wordTemplates = _defaultWordTemplates();
+  if (!appData.wordTemplates[_wtCurrentType]) appData.wordTemplates[_wtCurrentType] = {};
+  const src = WORD_TEMPLATES_DEFAULT[_wtCurrentType]?.[_wtCurrentLang] || { titulo:'', asunto:'', cuerpo:'' };
+  appData.wordTemplates[_wtCurrentType][_wtCurrentLang] = { titulo: src.titulo, asunto: src.asunto, cuerpo: src.cuerpo };
+  _wtDirty = false;
+  _loadWtEditor();
+  saveData();
+  _syncWordTemplates();
+  showToast('Plantilla restaurada por defecto');
+}
+
+// Inserta {{varName}} en la posicion del cursor dentro de #wtCuerpo
+function _wtInsertVar(varName) {
+  const ta = document.getElementById('wtCuerpo');
+  if (!ta) return;
+  ta.focus();
+  const start = ta.selectionStart;
+  const end   = ta.selectionEnd;
+  const text  = ta.value;
+  const insert = '{{' + varName + '}}';
+  ta.value = text.slice(0, start) + insert + text.slice(end);
+  ta.selectionStart = ta.selectionEnd = start + insert.length;
+  _wtDirty = true;
+  _updateWtStatusBar();
+}
+
+// ----------------------------------------------------------------
+// Sustituye {{variables}} en un texto con los valores del mapa vars.
+// Las variables no resueltas (valor '') se dejan como [variable].
+// ----------------------------------------------------------------
+function _applyTemplateVars(text, vars) {
+  return Object.entries(vars).reduce((t, [k, v]) => {
+    const placeholder = '{{' + k + '}}';
+    const replacement = v ? v : '[' + k + ']';
+    return t.split(placeholder).join(replacement);
+  }, text);
+}
+
+// ----------------------------------------------------------------
+// Construye el contenido XML (body) del documento Word para una plantilla
+// de comunicacion con el cliente. Usa el sistema OpenXML existente.
+// ----------------------------------------------------------------
+function _buildClientDocBody(titulo, asunto, cuerpo, client) {
+  function escX(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  function para(text, opts) {
+    opts = opts || {};
+    const jc    = opts.center ? '<w:jc w:val="center"/>' : '';
+    const sz    = opts.sz ? `<w:sz w:val="${opts.sz}"/><w:szCs w:val="${opts.sz}"/>` : '<w:sz w:val="22"/><w:szCs w:val="22"/>';
+    const bold  = opts.bold  ? '<w:b/>' : '';
+    const color = opts.color ? `<w:color w:val="${opts.color}"/>` : '';
+    const space = opts.spaceBefore || opts.spaceAfter
+      ? `<w:spacing w:before="${opts.spaceBefore||0}" w:after="${opts.spaceAfter||160}"/>`
+      : '<w:spacing w:before="0" w:after="160"/>';
+    const font  = '<w:rFonts w:ascii="Calibri" w:hAnsi="Calibri"/>';
+    return `<w:p><w:pPr>${jc}${space}</w:pPr>` +
+      `<w:r><w:rPr>${bold}${sz}${color}${font}</w:rPr>` +
+      `<w:t xml:space="preserve">${escX(text)}</w:t></w:r></w:p>`;
+  }
+
+  function heading1(text) {
+    return `<w:p><w:pPr><w:pStyle w:val="Heading1"/>` +
+      `<w:spacing w:before="240" w:after="120"/></w:pPr>` +
+      `<w:r><w:rPr><w:b/><w:sz w:val="36"/><w:szCs w:val="36"/>` +
+      `<w:color w:val="1A3A5C"/>` +
+      `<w:rFonts w:ascii="Calibri" w:hAnsi="Calibri"/></w:rPr>` +
+      `<w:t xml:space="preserve">${escX(text)}</w:t></w:r></w:p>`;
+  }
+
+  function hRule() {
+    return `<w:p><w:pPr><w:spacing w:before="60" w:after="60"/>` +
+      `<w:pBdr><w:bottom w:val="single" w:sz="8" w:space="1" w:color="00B4D8"/></w:pBdr></w:pPr></w:p>`;
+  }
+
+  function emptyPara() {
+    return `<w:p><w:pPr><w:spacing w:before="0" w:after="80"/></w:pPr></w:p>`;
+  }
+
+  let xml = '';
+
+  // Datos del destinatario (destacado, antes del cuerpo)
+  xml += heading1(titulo);
+  xml += hRule();
+  xml += emptyPara();
+
+  if (asunto) {
+    xml += para(asunto, { sz: 24, bold: true, color: '178DC2', spaceBefore: 0, spaceAfter: 200 });
+  }
+
+  // Cuerpo del documento: cada linea = un parrafo
+  // Las lineas que empiezan con mayusculas y acaban en ':' se tratan como subtitulos
+  const lines = cuerpo.split('\n');
+  for (const line of lines) {
+    const trimmed = line.trimEnd();
+    if (trimmed === '') {
+      xml += emptyPara();
+    } else if (/^\d+\.\s/.test(trimmed)) {
+      // Lineas numeradas (clausulas NDA): negrita ligera
+      xml += para(trimmed, { sz: 22, bold: false, color: '1A3A5C', spaceBefore: 120, spaceAfter: 80 });
+    } else if (/^[A-ZÁÉÍÓÚÀÈÌÒÙÑ]{2,}.*:$/.test(trimmed)) {
+      // Lineas en mayusculas que actuan como subtitulos de seccion
+      xml += para(trimmed, { sz: 22, bold: true, color: '1A3A5C', spaceBefore: 160, spaceAfter: 80 });
+    } else {
+      xml += para(trimmed, { sz: 22, spaceBefore: 0, spaceAfter: 100 });
+    }
+  }
+
+  // Pie del documento
+  xml += hRule();
+  xml += para('CODANOR (JAFA, S.L.) · NIF B08358327 · Barcelona, Catalunya',
+    { sz: 18, color: '7F8C8D', center: true, spaceBefore: 80, spaceAfter: 40 });
+  xml += para('www.codanor.com · info@codanor.com · (+34) 616 947 274',
+    { sz: 18, color: '178DC2', center: true, spaceBefore: 0, spaceAfter: 80 });
+
+  return xml;
+}
+
+// ====================================================================
+// S38 - PROPUESTA TECNICA: tablas OpenXML reales + motor de renderizado extendido
+// ====================================================================
+
+// Textos fijos (labels de tabla) por idioma. Fase 1: ESPAÑOL + CATALÁ completos.
+// ENGLISH/FRANÇAIS caen a ESPAÑOL hasta la Fase 2 (traduccion completa).
+const _PROPOSAL_I18N = {
+  'ESPAÑOL': {
+    concepto: 'Concepto', descripcion: 'Descripcion', importe: 'Importe', aceptacion: 'Aceptacion',
+    implantacion: 'Implantacion', implantacionDesc: 'Adecuacion segun normativa aplicable',
+    auditInterna: 'Auditoria Interna', auditInternaDesc: 'Realizacion de la auditoria interna e informe',
+    auditCert: 'Soporte Auditoria Certificacion', auditCertDesc: 'Acompanamiento durante la auditoria de certificacion',
+    acepto: 'Acepto', noAcepto: 'No acepto', total: 'TOTAL',
+    fase: 'Fase', jornadas: 'Jornadas', duracionEstimada: 'Duracion estimada', meses: 'meses',
+    duracionPlaceholder: '[duracion_meses] meses',
+    rgpdResponsableLabel: 'Responsable', rgpdResponsableValue: 'JAFA, S.L. (CODANOR)',
+    rgpdFinalidadLabel: 'Finalidad', rgpdFinalidadValue: 'Gestion de la relacion comercial y administrativa derivada de la prestacion de los servicios de JAFA, S.L.',
+    rgpdLegitimacionLabel: 'Legitimacion', rgpdLegitimacionValue: 'Relacion contractual',
+    rgpdDestinatariosLabel: 'Destinatarios', rgpdDestinatariosValue: 'JAFA, S.L. y terceros cuando exista obligacion legal',
+    rgpdDerechosLabel: 'Derechos', rgpdDerechosValue: 'Acceder, rectificar y suprimir los datos, asi como otros derechos segun se explica en la informacion adicional',
+    rgpdInfoLabel: 'Informacion adicional', rgpdInfoValue: 'Puede consultar la informacion adicional y detallada sobre proteccion de datos en www.codanor.com'
+  },
+  'CATALÁ': {
+    concepto: 'Concepte', descripcion: 'Descripcio', importe: 'Import', aceptacion: 'Acceptacio',
+    implantacion: 'Implantacio', implantacionDesc: 'Adequacio segons normativa aplicable',
+    auditInterna: 'Auditoria Interna', auditInternaDesc: 'Realitzacio de l\'auditoria interna i informe',
+    auditCert: 'Suport Auditoria Certificacio', auditCertDesc: 'Acompanyament durant l\'auditoria de certificacio',
+    acepto: 'Accepto', noAcepto: 'No accepto', total: 'TOTAL',
+    fase: 'Fase', jornadas: 'Jornades', duracionEstimada: 'Durada estimada', meses: 'mesos',
+    duracionPlaceholder: '[duracio_mesos] mesos',
+    rgpdResponsableLabel: 'Responsable', rgpdResponsableValue: 'JAFA, S.L. (CODANOR)',
+    rgpdFinalidadLabel: 'Finalitat', rgpdFinalidadValue: 'Gestio de la relacio comercial i administrativa derivada de la prestacio dels serveis de JAFA, S.L.',
+    rgpdLegitimacionLabel: 'Legitimacio', rgpdLegitimacionValue: 'Relacio contractual',
+    rgpdDestinatariosLabel: 'Destinataris', rgpdDestinatariosValue: 'JAFA, S.L. i tercers quan existeixi obligacio legal',
+    rgpdDerechosLabel: 'Drets', rgpdDerechosValue: 'Accedir, rectificar i suprimir les dades, aixi com altres drets com s\'explica en la informacio addicional',
+    rgpdInfoLabel: 'Informacio addicional', rgpdInfoValue: 'Podeu consultar la informacio addicional i detallada sobre proteccio de dades a www.codanor.com'
+  }
+};
+function _getProposalI18n(idioma) {
+  return _PROPOSAL_I18N[idioma] || _PROPOSAL_I18N['ESPAÑOL'];
+}
+
+// ====================================================================
+// S39 - CERTIFICADO DE EJECUCION: nombres formales de normativa y niveles ENS
+// ====================================================================
+const _CERT_NORM_FULLNAME = {
+  'ESPAÑOL': {
+    rgpd:     'el Reglamento General de Proteccion de Datos (RGPD)',
+    iso9001:  'la Norma ISO 9001 (Sistema de Gestion de Calidad)',
+    iso14001: 'la Norma ISO 14001 (Sistema de Gestion Ambiental)',
+    iso27001: 'la Norma ISO 27001 (Sistema de Gestion de Seguridad de la Informacion)',
+    iso27701: 'la Norma ISO 27701 (Sistema de Gestion de Privacidad de la Informacion)',
+    ens:      'el Esquema Nacional de Seguridad (ENS)',
+    tisax:    'el estandar TISAX (Trusted Information Security Assessment Exchange)',
+    nis2:     'la Directiva NIS2 (Seguridad de Redes y Sistemas de Informacion)'
+  },
+  'CATALÁ': {
+    rgpd:     'el Reglament General de Proteccio de Dades (RGPD)',
+    iso9001:  'la Norma ISO 9001 (Sistema de Gestio de Qualitat)',
+    iso14001: 'la Norma ISO 14001 (Sistema de Gestio Ambiental)',
+    iso27001: 'la Norma ISO 27001 (Sistema de Gestio de la Seguretat de la Informacio)',
+    iso27701: 'la Norma ISO 27701 (Sistema de Gestio de la Privacitat de la Informacio)',
+    ens:      'l\'Esquema Nacional de Seguretat (ENS)',
+    tisax:    'l\'estandard TISAX (Trusted Information Security Assessment Exchange)',
+    nis2:     'la Directiva NIS2 (Seguretat de Xarxes i Sistemes d\'Informacio)'
+  },
+  'ENGLISH': {
+    rgpd:     'the General Data Protection Regulation (GDPR)',
+    iso9001:  'ISO 9001 (Quality Management System)',
+    iso14001: 'ISO 14001 (Environmental Management System)',
+    iso27001: 'ISO 27001 (Information Security Management System)',
+    iso27701: 'ISO 27701 (Privacy Information Management System)',
+    ens:      'the National Security Framework (ENS)',
+    tisax:    'the TISAX standard (Trusted Information Security Assessment Exchange)',
+    nis2:     'the NIS2 Directive (Network and Information Systems Security)'
+  },
+  'FRANÇAIS': {
+    rgpd:     'le Reglement General sur la Protection des Donnees (RGPD)',
+    iso9001:  'la Norme ISO 9001 (Systeme de Management de la Qualite)',
+    iso14001: 'la Norme ISO 14001 (Systeme de Management Environnemental)',
+    iso27001: 'la Norme ISO 27001 (Systeme de Management de la Securite de l\'Information)',
+    iso27701: 'la Norme ISO 27701 (Systeme de Management de la Confidentialite de l\'Information)',
+    ens:      'le Schema National de Securite (ENS)',
+    tisax:    'la norme TISAX (Trusted Information Security Assessment Exchange)',
+    nis2:     'la Directive NIS2 (Securite des Reseaux et des Systemes d\'Information)'
+  }
+};
+
+const _CERT_NIVEL_LABELS = {
+  basico: { 'ESPAÑOL': 'Basico', 'CATALÁ': 'Basic', 'ENGLISH': 'Basic', 'FRANÇAIS': 'Basique' },
+  medio:  { 'ESPAÑOL': 'Medio',  'CATALÁ': 'Mitja',  'ENGLISH': 'Medium', 'FRANÇAIS': 'Moyen' },
+  alto:   { 'ESPAÑOL': 'Alto',   'CATALÁ': 'Alt',    'ENGLISH': 'High',   'FRANÇAIS': 'Eleve' }
+};
+
+// Frase de nivel por idioma: " a nivel X" / " a nivell X" / " at X level" / " au niveau X"
+function _certNivelFrase(idioma, nivelCodigo) {
+  if (!nivelCodigo || !_CERT_NIVEL_LABELS[nivelCodigo]) return '';
+  const nivelTxt = _CERT_NIVEL_LABELS[nivelCodigo][idioma] || _CERT_NIVEL_LABELS[nivelCodigo]['ESPAÑOL'];
+  switch (idioma) {
+    case 'CATALÁ':   return ' a nivell ' + nivelTxt;
+    case 'ENGLISH':  return ' at ' + nivelTxt + ' level';
+    case 'FRANÇAIS': return ' au niveau ' + nivelTxt;
+    default:          return ' a nivel ' + nivelTxt; // ESPAÑOL
+  }
+}
+
+// Nombre formal completo de la normativa + frase de nivel (si aplica, solo ENS)
+function _certNormativaCompleta(idioma, normCodigo, nivelCodigo) {
+  const dict = _CERT_NORM_FULLNAME[idioma] || _CERT_NORM_FULLNAME['ESPAÑOL'];
+  const nombre = dict[normCodigo] || NORM_LABELS[normCodigo] || normCodigo || '';
+  const frase = (normCodigo === 'ens') ? _certNivelFrase(idioma, nivelCodigo) : '';
+  return nombre + frase;
+}
+
+function _twEscX(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function _twTableCell(text, bold, shade) {
+  const tcPr = shade
+    ? `<w:tcPr><w:tcW w:w="0" w:type="auto"/><w:shd w:val="clear" w:color="auto" w:fill="${shade}"/></w:tcPr>`
+    : `<w:tcPr><w:tcW w:w="0" w:type="auto"/></w:tcPr>`;
+  let rpr = '<w:sz w:val="19"/><w:szCs w:val="19"/><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri"/>';
+  if (bold) rpr += '<w:b/>';
+  if (shade) rpr += '<w:color w:val="FFFFFF"/>';
+  return `<w:tc>${tcPr}<w:p><w:r><w:rPr>${rpr}</w:rPr><w:t xml:space="preserve">${_twEscX(text)}</w:t></w:r></w:p></w:tc>`;
+}
+function _twTableRow(cells, isHeader) {
+  const shade = isHeader ? '1A3A5C' : null;
+  return '<w:tr>' + cells.map(c => _twTableCell(c, isHeader, shade)).join('') + '</w:tr>';
+}
+function _twTableTotalRow(cells) {
+  return '<w:tr>' + cells.map(c => {
+    return `<w:tc><w:tcPr><w:tcW w:w="0" w:type="auto"/><w:shd w:val="clear" w:color="auto" w:fill="D6E4F0"/>` +
+      `<w:tcBorders><w:top w:val="single" w:sz="8" w:space="0" w:color="1A3A5C"/></w:tcBorders></w:tcPr>` +
+      `<w:p><w:r><w:rPr><w:b/><w:sz w:val="19"/><w:color w:val="1A3A5C"/></w:rPr>` +
+      `<w:t xml:space="preserve">${_twEscX(c)}</w:t></w:r></w:p></w:tc>`;
+  }).join('') + '</w:tr>';
+}
+function _twTableWrap(rowsXml) {
+  return '<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblBorders>' +
+    '<w:top w:val="single" w:sz="4" w:color="DCE1E8"/><w:left w:val="single" w:sz="4" w:color="DCE1E8"/>' +
+    '<w:bottom w:val="single" w:sz="4" w:color="DCE1E8"/><w:right w:val="single" w:sz="4" w:color="DCE1E8"/>' +
+    '<w:insideH w:val="single" w:sz="4" w:color="DCE1E8"/><w:insideV w:val="single" w:sz="4" w:color="DCE1E8"/>' +
+    '</w:tblBorders></w:tblPr>' + rowsXml + '</w:tbl>';
+}
+
+// Tabla economica: Implantacion / Auditoria Interna / Auditoria Certificacion + TOTAL + checkboxes aceptacion
+function _buildEconomicTable(project, idioma) {
+  const L = _getProposalI18n(idioma);
+  const pe = project?.propuestaEconomica || {};
+  const impl  = pe.implantacion || { jornadas: 0, importe: 0 };
+  const aInt  = pe.auditInterna || { jornadas: 0, importe: 0 };
+  const aCert = pe.auditCert    || { jornadas: 0, importe: 0 };
+  const checkbox = '\u2610 ' + L.acepto + '     \u2610 ' + L.noAcepto;
+
+  let rows = '';
+  rows += _twTableRow([L.concepto, L.descripcion, L.importe, L.aceptacion], true);
+  rows += _twTableRow([L.implantacion, L.implantacionDesc, (impl.importe||0).toLocaleString('es-ES') + ' €', checkbox], false);
+  if ((aInt.jornadas||0) > 0 || (aInt.importe||0) > 0) {
+    rows += _twTableRow([L.auditInterna, L.auditInternaDesc, (aInt.importe||0).toLocaleString('es-ES') + ' €', checkbox], false);
+  }
+  if ((aCert.jornadas||0) > 0 || (aCert.importe||0) > 0) {
+    rows += _twTableRow([L.auditCert, L.auditCertDesc, (aCert.importe||0).toLocaleString('es-ES') + ' €', checkbox], false);
+  }
+  const total = (impl.importe||0) + (aInt.importe||0) + (aCert.importe||0);
+  rows += _twTableTotalRow([L.total, '', total.toLocaleString('es-ES') + ' €', '']);
+  return _twTableWrap(rows);
+}
+
+// Tabla periodizacion simplificada: Fase / Jornadas / Duracion estimada
+function _buildPeriodizacionTable(project, idioma) {
+  const L = _getProposalI18n(idioma);
+  const pe = project?.propuestaEconomica || {};
+  const impl  = pe.implantacion || { jornadas: 0 };
+  const aInt  = pe.auditInterna || { jornadas: 0 };
+  const aCert = pe.auditCert    || { jornadas: 0 };
+
+  let duracion = L.duracionPlaceholder;
+  if (project && project.startDate && project.endDate) {
+    const d1 = dateStrToLocal(project.startDate);
+    const d2 = dateStrToLocal(project.endDate);
+    const diffDays = Math.round((d2 - d1) / (1000*60*60*24));
+    if (diffDays > 0) duracion = Math.max(1, Math.round(diffDays / 30)) + ' ' + L.meses;
+  }
+
+  let rows = '';
+  rows += _twTableRow([L.fase, L.jornadas, L.duracionEstimada], true);
+  rows += _twTableRow([L.implantacion, String(impl.jornadas||0), duracion], false);
+  if ((aInt.jornadas||0) > 0)  rows += _twTableRow([L.auditInterna, String(aInt.jornadas||0), '-'], false);
+  if ((aCert.jornadas||0) > 0) rows += _twTableRow([L.auditCert, String(aCert.jornadas||0), '-'], false);
+  return _twTableWrap(rows);
+}
+
+// Tabla proteccion de datos (RGPD) - texto fijo corporativo, traducido por idioma
+function _buildRGPDTable(idioma) {
+  const L = _getProposalI18n(idioma);
+  let rows = '';
+  rows += _twTableRow([L.rgpdResponsableLabel,   L.rgpdResponsableValue], false);
+  rows += _twTableRow([L.rgpdFinalidadLabel,     L.rgpdFinalidadValue], false);
+  rows += _twTableRow([L.rgpdLegitimacionLabel,  L.rgpdLegitimacionValue], false);
+  rows += _twTableRow([L.rgpdDestinatariosLabel, L.rgpdDestinatariosValue], false);
+  rows += _twTableRow([L.rgpdDerechosLabel,      L.rgpdDerechosValue], false);
+  rows += _twTableRow([L.rgpdInfoLabel,          L.rgpdInfoValue], false);
+  return _twTableWrap(rows);
+}
+
+// ----------------------------------------------------------------
+// Motor de renderizado extendido para documentos largos (Propuesta Tecnica).
+// Soporta 2 niveles de encabezado reales (Heading1/Heading2, para el indice TOC)
+// y marcadores especiales que se sustituyen por tablas/saltos de pagina reales:
+//   ## Titulo        -> Heading1 (nivel 1 del indice)
+//   ### Titulo       -> Heading2 (nivel 2 del indice)
+//   [[TABLA_ECONOMICA]]        -> tabla economica real
+//   [[TABLA_PERIODIFICACION]]  -> tabla de periodificacion real
+//   [[TABLA_RGPD]]             -> tabla de proteccion de datos real
+//   [[SALTO_PAGINA]]           -> salto de pagina real
+//   - texto          -> parrafo con vineta
+// ----------------------------------------------------------------
+function _buildProposalDocBody(titulo, asunto, cuerpo, project, client, idioma) {
+  function escX(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  function para(text, opts) {
+    opts = opts || {};
+    const jc     = opts.center ? '<w:jc w:val="center"/>' : '';
+    const sz     = opts.sz ? `<w:sz w:val="${opts.sz}"/><w:szCs w:val="${opts.sz}"/>` : '<w:sz w:val="21"/><w:szCs w:val="21"/>';
+    const bold   = opts.bold ? '<w:b/>' : '';
+    const italic = opts.italic ? '<w:i/>' : '';
+    const color  = opts.color ? `<w:color w:val="${opts.color}"/>` : '';
+    const ind    = opts.indent ? `<w:ind w:left="${opts.indent}"/>` : '';
+    const space  = `<w:spacing w:before="${opts.spaceBefore||0}" w:after="${opts.spaceAfter!=null?opts.spaceAfter:140}"/>`;
+    const font   = '<w:rFonts w:ascii="Calibri" w:hAnsi="Calibri"/>';
+    return `<w:p><w:pPr>${jc}${ind}${space}</w:pPr>` +
+      `<w:r><w:rPr>${bold}${italic}${sz}${color}${font}</w:rPr>` +
+      `<w:t xml:space="preserve">${escX(text)}</w:t></w:r></w:p>`;
+  }
+
+  function heading1(text) {
+    return `<w:p><w:pPr><w:pStyle w:val="Heading1"/><w:spacing w:before="280" w:after="140"/></w:pPr>` +
+      `<w:r><w:rPr><w:b/><w:sz w:val="32"/><w:szCs w:val="32"/><w:color w:val="1A3A5C"/>` +
+      `<w:rFonts w:ascii="Calibri" w:hAnsi="Calibri"/></w:rPr>` +
+      `<w:t xml:space="preserve">${escX(text)}</w:t></w:r></w:p>`;
+  }
+  function heading2(text) {
+    return `<w:p><w:pPr><w:pStyle w:val="Heading2"/><w:spacing w:before="200" w:after="100"/></w:pPr>` +
+      `<w:r><w:rPr><w:b/><w:sz w:val="25"/><w:szCs w:val="25"/><w:color w:val="178DC2"/>` +
+      `<w:rFonts w:ascii="Calibri" w:hAnsi="Calibri"/></w:rPr>` +
+      `<w:t xml:space="preserve">${escX(text)}</w:t></w:r></w:p>`;
+  }
+  function hRule() {
+    return `<w:p><w:pPr><w:spacing w:before="60" w:after="60"/>` +
+      `<w:pBdr><w:bottom w:val="single" w:sz="8" w:space="1" w:color="00B4D8"/></w:pBdr></w:pPr></w:p>`;
+  }
+  function emptyPara() { return `<w:p><w:pPr><w:spacing w:before="0" w:after="80"/></w:pPr></w:p>`; }
+  function pageBreak() { return `<w:p><w:r><w:br w:type="page"/></w:r></w:p>`; }
+
+  let xml = '';
+  xml += heading1(titulo);
+  xml += hRule();
+  xml += emptyPara();
+  if (asunto) xml += para(asunto, { sz: 24, bold: true, color: '178DC2', spaceAfter: 200 });
+
+  const lines = cuerpo.split('\n');
+  for (const raw of lines) {
+    const line = raw.trimEnd();
+    const trimmed = line.trim();
+    if (trimmed === '') { xml += emptyPara(); continue; }
+    if (trimmed === '[[TABLA_ECONOMICA]]')       { xml += _buildEconomicTable(project, idioma);      xml += emptyPara(); continue; }
+    if (trimmed === '[[TABLA_PERIODIFICACION]]') { xml += _buildPeriodizacionTable(project, idioma); xml += emptyPara(); continue; }
+    if (trimmed === '[[TABLA_RGPD]]')            { xml += _buildRGPDTable(idioma);                   xml += emptyPara(); continue; }
+    if (trimmed === '[[SALTO_PAGINA]]')          { xml += pageBreak(); continue; }
+    if (trimmed.startsWith('## '))  { xml += heading1(trimmed.substring(3).trim()); continue; }
+    if (trimmed.startsWith('### ')) { xml += heading2(trimmed.substring(4).trim()); continue; }
+    if (trimmed.startsWith('- '))   { xml += para('•  ' + trimmed.substring(2).trim(), { sz: 21, indent: 240, spaceAfter: 80 }); continue; }
+    if (/^[a-z]\)\s/.test(trimmed)) { xml += para(trimmed, { sz: 21, indent: 240, spaceAfter: 80 }); continue; }
+    xml += para(trimmed, { sz: 21, spaceAfter: 120 });
+  }
+
+  xml += hRule();
+  xml += para('CODANOR (JAFA, S.L.) · NIF B08358327 · Barcelona, Catalunya',
+    { sz: 18, color: '7F8C8D', center: true, spaceBefore: 80, spaceAfter: 40 });
+  xml += para('www.codanor.com · info@codanor.com · (+34) 616 947 274',
+    { sz: 18, color: '178DC2', center: true, spaceAfter: 80 });
+
+  return xml;
+}
+
+// ----------------------------------------------------------------
+// S39 - Certificado de Ejecucion: mostrar/ocultar selectores adicionales
+// (normativa concreta + nivel ENS) segun el tipo de documento elegido.
+// ----------------------------------------------------------------
+function onClientDocTipoChange() {
+  const tipo = (document.getElementById('fClientDocTipo') || {}).value;
+  const optionsDiv = document.getElementById('fClientCertOptions');
+  if (!optionsDiv) return;
+  if (tipo === 'certificado_ejecucion') {
+    optionsDiv.style.display = 'flex';
+    _populateClientCertNormativa();
+  } else {
+    optionsDiv.style.display = 'none';
+  }
+}
+
+// Puebla el select de normativa con las normas marcadas en el proyecto activo del cliente abierto
+function _populateClientCertNormativa() {
+  const sel = document.getElementById('fClientCertNormativa');
+  if (!sel) return;
+  const clientId = parseInt(document.getElementById('editClientId').value);
+  const project = clientId ? getActiveProject(clientId) : null;
+  const norms = (project && Array.isArray(project.norms)) ? project.norms : [];
+  if (norms.length === 0) {
+    sel.innerHTML = '<option value="">Sin normativas en el proyecto activo</option>';
+  } else {
+    sel.innerHTML = norms.map(n => `<option value="${n}">${escHtml(NORM_LABELS[n] || n)}</option>`).join('');
+  }
+  onClientCertNormativaChange();
+}
+
+// Muestra el selector de nivel (Basico/Medio/Alto) solo cuando la normativa elegida es ENS
+function onClientCertNormativaChange() {
+  const normSel = document.getElementById('fClientCertNormativa');
+  const nivelSel = document.getElementById('fClientCertNivel');
+  if (!normSel || !nivelSel) return;
+  if (normSel.value === 'ens') {
+    nivelSel.style.display = 'block';
+  } else {
+    nivelSel.style.display = 'none';
+    nivelSel.value = '';
+  }
+}
+
+// ----------------------------------------------------------------
+// Genera y descarga el DOCX personalizado para un cliente concreto.
+// Llamado desde el boton "Generar DOCX" en el modal de cliente.
+// ----------------------------------------------------------------
+function generateClientDOCX(clientId) {
+  const client = appData.clients.find(c => c.id === clientId);
+  if (!client) { alert('Cliente no encontrado'); return; }
+
+  const project = getActiveProject(clientId);
+  const tipo    = (document.getElementById('fClientDocTipo') || {}).value || 'propuesta';
+  const idioma  = client.idioma || 'ESPAÑOL';
+  let effectiveIdioma = idioma;
+  // S38 - Los tipos "propuesta_tecnica"/"propuesta_iso27001" son documentos largos con
+  // tablas reales (economico/periodificacion/RGPD) e indice TOC automatico.
+  const isProposalLong = (tipo === 'propuesta_tecnica' || tipo === 'propuesta_iso27001');
+  // S39 - El Certificado de Ejecucion es una sola pagina, sin portada CODANOR separada.
+  const isSinglePageCert = (tipo === 'certificado_ejecucion');
+
+  // Obtener plantilla: editada > default
+  let tpl = (appData.wordTemplates || {})[tipo]?.[idioma]
+    || WORD_TEMPLATES_DEFAULT[tipo]?.[idioma];
+
+  // S38 Fase 1 - propuesta_tecnica/propuesta_iso27001 solo tienen contenido ES/CA por ahora.
+  // Si el idioma del cliente es ENGLISH/FRANÇAIS, hacer fallback temporal a ESPAÑOL avisando.
+  if (isProposalLong && (!tpl || !tpl.cuerpo)) {
+    const fallbackTpl = (appData.wordTemplates || {})[tipo]?.['ESPAÑOL']
+      || WORD_TEMPLATES_DEFAULT[tipo]?.['ESPAÑOL'];
+    if (fallbackTpl && fallbackTpl.cuerpo) {
+      alert('Esta plantilla todavia no esta traducida al idioma ' + idioma + '.\nSe generara en ESPAÑOL como alternativa temporal.');
+      tpl = fallbackTpl;
+      effectiveIdioma = 'ESPAÑOL';
+    }
+  }
+  if (!tpl || !tpl.cuerpo) { alert('Plantilla no disponible para el tipo e idioma seleccionados'); return; }
+
+  // Construir mapa de variables
+  const normativasStr = project && Array.isArray(project.norms) && project.norms.length > 0
+    ? project.norms.map(n => NORM_LABELS[n] || n).join(', ')
+    : 'N/A';
+  const today = dateToStr(new Date());
+
+  const vars = {
+    nombre_cliente: client.name || '',
+    razon_social:   client.razonSocial || client.name || '',
+    nif:            client.nif || 'N/A',
+    normativas:     normativasStr,
+    fecha_actual:   today,
+    anyo:           String(appData.year),
+    preceptor:      client.preceptorName || 'CODANOR',
+    fecha_reunion:  '',
+    hora_reunion:   '',
+    lugar_reunion:  ''
+  };
+
+  if (isProposalLong) {
+    // S38 - Variables adicionales especificas de Propuesta Tecnica
+    const pe = project?.propuestaEconomica || {};
+    const impl  = pe.implantacion || { jornadas: 0, importe: 0 };
+    const aInt  = pe.auditInterna || { jornadas: 0, importe: 0 };
+    const aCert = pe.auditCert    || { jornadas: 0, importe: 0 };
+    const jornadasTotales = (impl.jornadas||0) + (aInt.jornadas||0) + (aCert.jornadas||0);
+
+    let duracionMeses = '';
+    if (project && project.startDate && project.endDate) {
+      const d1 = dateStrToLocal(project.startDate);
+      const d2 = dateStrToLocal(project.endDate);
+      const diffDays = Math.round((d2 - d1) / (1000*60*60*24));
+      if (diffDays > 0) duracionMeses = String(Math.max(1, Math.round(diffDays / 30)));
+    }
+
+    vars.contacto_atencion       = client.contactName || client.name || '';
+    vars.numero_oferta           = `PROP-${appData.year}-${client.num || client.id}`;
+    vars.duracion_meses          = duracionMeses;
+    vars.jornadas_implantacion   = String(impl.jornadas || 0);
+    vars.importe_implantacion    = (impl.importe||0).toLocaleString('es-ES') + ' €';
+    vars.jornadas_audit_int      = String(aInt.jornadas || 0);
+    vars.importe_audit_int       = (aInt.importe||0).toLocaleString('es-ES') + ' €';
+    vars.jornadas_audit_cert     = String(aCert.jornadas || 0);
+    vars.importe_audit_cert      = (aCert.importe||0).toLocaleString('es-ES') + ' €';
+    vars.jornadas_totales        = String(jornadasTotales);
+  }
+
+  if (isSinglePageCert) {
+    // S39 - Variables especificas del Certificado de Ejecucion
+    const normSel  = document.getElementById('fClientCertNormativa');
+    const nivelSel = document.getElementById('fClientCertNivel');
+    const normCodigo  = normSel ? normSel.value : '';
+    const nivelCodigo = nivelSel ? nivelSel.value : '';
+    if (!normCodigo) { alert('Selecciona la normativa a certificar antes de generar el documento'); return; }
+
+    const direccionParts = [
+      client.direccion || '',
+      [client.codigoPostal, client.poblacion].filter(Boolean).join(' '),
+      client.provincia || ''
+    ].filter(Boolean);
+    vars.direccion_completa   = direccionParts.join(', ') || '[direccion_completa]';
+    vars.normativa_certificado = _certNormativaCompleta(effectiveIdioma, normCodigo, nivelCodigo);
+  }
+
+  const titulo = _applyTemplateVars(tpl.titulo, vars);
+  const asunto = _applyTemplateVars(tpl.asunto, vars);
+  const cuerpo = _applyTemplateVars(tpl.cuerpo, vars);
+
+  const body = isProposalLong
+    ? _buildProposalDocBody(titulo, asunto, cuerpo, project, client, effectiveIdioma)
+    : _buildClientDocBody(titulo, asunto, cuerpo, client);
+
+  const docx = buildDOCX(body, {
+    title:            titulo,
+    subtitle:         asunto,
+    year:             appData.year,
+    date:             today,
+    withCoverPage:    !isSinglePageCert,
+    withHeaderFooter: true,
+    withTOC:          isProposalLong
+  });
+
+  const tipoShort = WORD_TEMPLATE_TYPES[tipo]?.tipoShort || tipo;
+  const safeName  = (client.name || 'cliente').replace(/[^a-zA-Z0-9_\-áéíóúàèìòùñüÁÉÍÓÚÀÈÌÒÙÑÜ ]/g, '_').trim().replace(/ +/g,'_').slice(0, 30);
+  const filename  = `CODANOR_${tipoShort}_${safeName}_${today}.docx`;
+
+  downloadBlob(docx, filename, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
 }
 
 // ====================================================================
