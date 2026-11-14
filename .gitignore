@@ -36,6 +36,8 @@ clientes_codanor.json
 Datos/clientes/
 *.sqlite
 *.db
+*.db-shm
+*.db-wal
 
 # Secretos
 .env

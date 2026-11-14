@@ -244,3 +244,7 @@ Fallback offline → localStorage + IndexedDB
 - **Toast de feedback (showToast/hideToast)**: cartel verde 5s. Cubierto: downloadBlob(), exportData(), exportClientesOSSINT(), exportClientesPlataformaISO()
 - **syncCustomDatesFromSessions(projectId) (S20/S26/S29)**: reconstruye customDates[] desde TODAS las sesiones del proyecto en cualquier periodificacion. Invocar tras CUALQUIER mutacion de appData.sessions
 - **seriesAnchorDate (S30)**: ancla opcional de la serie periodica. Permite reanclar sin tocar el historico ni la startDate
+
+---
+
+> **Revisado 2026-11-13** — sin cambios de código en esta sesión (trabajo centrado en `Plataforma_Seguimiento_Proyectos`).
