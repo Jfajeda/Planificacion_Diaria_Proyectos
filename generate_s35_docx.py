@@ -49,7 +49,14 @@ TODAY     = date.today().strftime("%d de %B de %Y").replace(
 # ---------------------------------------------------------------------------
 
 def _download_logo():
-    ctx = ssl._create_unverified_context()
+    # Contexto TLS seguro: verifica certificado y hostname del servidor (SonarQube S4830/S5527).
+    # Usa el almacen de certificados de certifi (evita el fallo de macOS "unable to get
+    # local issuer certificate" sin recurrir a un contexto no verificado).
+    try:
+        import certifi
+        ctx = ssl.create_default_context(cafile=certifi.where())
+    except ImportError:
+        ctx = ssl.create_default_context()
     with urllib.request.urlopen(LOGO_URL, context=ctx) as r:
         return BytesIO(r.read())
 

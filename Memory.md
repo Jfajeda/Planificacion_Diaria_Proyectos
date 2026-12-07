@@ -248,3 +248,29 @@ Fallback offline → localStorage + IndexedDB
 ---
 
 > **Revisado 2026-11-13** — sin cambios de código en esta sesión (trabajo centrado en `Plataforma_Seguimiento_Proyectos`).
+
+---
+
+## Revision de seguridad SonarQube (2026-12-07)
+
+Analisis SonarQube Cloud (proyecto `Jfajeda_Planificacion_Diaria_Proyectos`) identifico
+este como el mas critico del portfolio: Seguridad E, Fiabilidad E, 5 vulnerabilidades,
+96 bugs, 380 code smells. Informe completo en `Errores/CODANOR - Informe SonarQube.html`.
+
+### Corregido
+- **TLS en `generate_s35_docx.py` → `_download_logo()`** (reglas S4830 + S5527):
+  se sustituyo `ssl._create_unverified_context()` (no verificaba nada) por
+  `ssl.create_default_context(cafile=certifi.where())` con fallback a
+  `create_default_context()`. Verifica certificado y hostname.
+  El motivo original del parche era el fallo de macOS "unable to get local issuer
+  certificate"; la solucion correcta es usar certifi (certificados raiz), no
+  desactivar la verificacion. Descarga del logo verificada OK (87 KB, HTTP 200).
+
+### Pendiente (decidir / marcar como falso positivo en SonarCloud)
+- **Binding `0.0.0.0`** (tracker_server.py, Blocker S8392): INTENCIONADO para acceso
+  LAN multiusuario. Accion recomendada: marcar como falso positivo en SonarCloud con
+  nota justificativa, NO cambiar el codigo.
+- **CORS `origins:"*"`** (tracker_server.py:59, Major S5122) y **CSRF** (S4502):
+  revisar si conviene acotar CORS a la red local; requiere saber que equipos acceden.
+- **Bugs Blocker** en `codanor-project-tracker.html:8333` (posibles bucles infinitos,
+  javascript:S2189): pendientes de revisar.
